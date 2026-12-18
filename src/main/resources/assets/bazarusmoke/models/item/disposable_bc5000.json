@@ -1,0 +1,14 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "bazarusmoke:disposables/bc5000-active"
+	},
+	"overrides": [
+		{
+			"predicate": {
+				"bazarusmoke:appearance": 1
+			},
+			"model": "bazarusmoke:item/disposable_bc5000_empty"
+		}
+	]
+}

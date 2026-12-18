@@ -1,0 +1,6 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "bazarusmoke:disposables/bc5000-empty"
+	}
+}

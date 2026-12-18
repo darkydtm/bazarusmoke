@@ -6,25 +6,25 @@
 	"overrides": [
 		{
 			"predicate": {
-				"bazarusmoke:appearance": 1
+				"bazarusmoke:appearance": 0.25
 			},
 			"model": "bazarusmoke:item/cigarette_capsule"
 		},
 		{
 			"predicate": {
-				"bazarusmoke:appearance": 2
+				"bazarusmoke:appearance": 0.5
 			},
 			"model": "bazarusmoke:item/cigarette_lit"
 		},
 		{
 			"predicate": {
-				"bazarusmoke:appearance": 3
+				"bazarusmoke:appearance": 0.75
 			},
 			"model": "bazarusmoke:item/cigarette_half"
 		},
 		{
 			"predicate": {
-				"bazarusmoke:appearance": 4
+				"bazarusmoke:appearance": 1
 			},
 			"model": "bazarusmoke:item/cigarette_spent"
 		}
