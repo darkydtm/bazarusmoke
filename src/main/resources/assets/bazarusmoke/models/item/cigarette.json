@@ -1,0 +1,32 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "bazarusmoke:tobacco/cigarette-unlit"
+	},
+	"overrides": [
+		{
+			"predicate": {
+				"bazarusmoke:appearance": 1
+			},
+			"model": "bazarusmoke:item/cigarette_capsule"
+		},
+		{
+			"predicate": {
+				"bazarusmoke:appearance": 2
+			},
+			"model": "bazarusmoke:item/cigarette_lit"
+		},
+		{
+			"predicate": {
+				"bazarusmoke:appearance": 3
+			},
+			"model": "bazarusmoke:item/cigarette_half"
+		},
+		{
+			"predicate": {
+				"bazarusmoke:appearance": 4
+			},
+			"model": "bazarusmoke:item/cigarette_spent"
+		}
+	]
+}
