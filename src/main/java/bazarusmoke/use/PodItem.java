@@ -2,6 +2,7 @@ package bazarusmoke.use;
 
 import bazarusmoke.catalog.Catalog;
 import bazarusmoke.catalog.ModItems;
+import bazarusmoke.item.InventoryService;
 import bazarusmoke.item.Liquid;
 import bazarusmoke.item.PartItem;
 import bazarusmoke.item.StackState;
@@ -9,6 +10,10 @@ import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
@@ -33,6 +38,12 @@ public class PodItem extends PuffItem {
 			return false;
 		}
 		return StackState.setPower(pod, steps.get(next));
+	}
+
+	@Override
+	public boolean overrideOtherStackedOnMe(ItemStack target, ItemStack cursorStack, Slot slot, ClickAction action,
+		Player player, SlotAccess cursor) {
+		return InventoryService.tryClick(target, cursorStack, slot, action, player, cursor);
 	}
 
 	@Override

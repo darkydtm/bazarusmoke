@@ -4,6 +4,10 @@ import bazarusmoke.catalog.Catalog;
 import java.util.List;
 import java.util.stream.Collectors;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -15,6 +19,12 @@ public class PartItem extends Item {
 	public PartItem(Catalog.Part part, Properties properties) {
 		super(properties);
 		this.part = part;
+	}
+
+	@Override
+	public boolean overrideOtherStackedOnMe(ItemStack target, ItemStack cursorStack, Slot slot, ClickAction action,
+		Player player, SlotAccess cursor) {
+		return part.kind() == Catalog.Kind.CARTRIDGE && InventoryService.tryClick(target, cursorStack, slot, action, player, cursor);
 	}
 
 	@Override
