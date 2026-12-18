@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"bazarusmoke:block/charger"},"facing=south":{"model":"bazarusmoke:block/charger","y":180},"facing=west":{"model":"bazarusmoke:block/charger","y":270},"facing=east":{"model":"bazarusmoke:block/charger","y":90}}}
