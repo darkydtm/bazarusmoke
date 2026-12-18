@@ -37,7 +37,15 @@ jobs:
               raise SystemExit(f'Expected one production JAR, found: {archives}')
           with ZipFile(archives[0]) as jar:
               names = set(jar.namelist())
-          missing = {'META-INF/mods.toml', 'bazarusmoke/Bazarusmoke.class', 'pack.mcmeta'} - names
+          required = {
+              'META-INF/mods.toml', 'bazarusmoke/Bazarusmoke.class', 'pack.mcmeta',
+              'assets/bazarusmoke/models/item/pod_xros.json',
+              'data/forge/loot_modifiers/global_loot_modifiers.json',
+          }
+          missing = required - names
+          recipe_count = sum(name.startswith('data/bazarusmoke/recipes/') and name.endswith('.json') for name in names)
+          if recipe_count != 241:
+              raise SystemExit(f'Expected 241 packaged recipes, found: {recipe_count}')
           leaked = {name for name in names if name.startswith(('bazarusmoke/gametest/', 'bazarusmoke/net/PowerPacketTests'))}
           leaked |= names & {'data/bazarusmoke/structures/empty.nbt'}
           if missing or leaked:
