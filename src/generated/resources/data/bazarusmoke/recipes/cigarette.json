@@ -1,0 +1,11 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": ["ABC"],
+	"key": {
+		"A": {"item": "bazarusmoke:filter"},
+		"B": {"item": "bazarusmoke:leaf_dried"},
+		"C": {"item": "minecraft:paper"}
+	},
+	"result": {"item": "bazarusmoke:cigarette", "count": 1}
+}

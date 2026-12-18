@@ -1,0 +1,10 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": ["A B", "A B"],
+	"key": {
+		"A": {"item": "minecraft:copper_ingot"},
+		"B": {"item": "minecraft:redstone"}
+	},
+	"result": {"item": "bazarusmoke:battery_xros_bx_24", "count": 1}
+}

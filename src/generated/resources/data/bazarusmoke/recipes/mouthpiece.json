@@ -1,0 +1,9 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": ["A"],
+	"key": {
+		"A": {"item": "minecraft:glass_pane"}
+	},
+	"result": {"item": "bazarusmoke:mouthpiece", "count": 1}
+}

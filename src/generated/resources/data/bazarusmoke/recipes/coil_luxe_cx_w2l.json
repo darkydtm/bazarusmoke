@@ -1,0 +1,10 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": ["A", "B", "A"],
+	"key": {
+		"A": {"item": "minecraft:iron_nugget"},
+		"B": {"item": "minecraft:copper_ingot"}
+	},
+	"result": {"item": "bazarusmoke:coil_luxe_cx_w2l", "count": 1}
+}

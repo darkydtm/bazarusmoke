@@ -1,0 +1,11 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": ["ABC", " C "],
+	"key": {
+		"A": {"item": "minecraft:gold_ingot"},
+		"B": {"item": "minecraft:quartz"},
+		"C": {"item": "minecraft:redstone"}
+	},
+	"result": {"item": "bazarusmoke:board_xros_px_350", "count": 1}
+}

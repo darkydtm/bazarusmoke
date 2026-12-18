@@ -1,0 +1,10 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": ["AB ", " AB"],
+	"key": {
+		"A": {"item": "minecraft:copper_ingot"},
+		"B": {"item": "minecraft:redstone"}
+	},
+	"result": {"item": "bazarusmoke:battery_novo_bx_32", "count": 1}
+}

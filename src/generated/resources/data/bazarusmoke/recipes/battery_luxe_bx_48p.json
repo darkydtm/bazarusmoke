@@ -1,0 +1,11 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": ["AAB", "CB "],
+	"key": {
+		"A": {"item": "minecraft:copper_ingot"},
+		"B": {"item": "minecraft:redstone"},
+		"C": {"item": "minecraft:gold_ingot"}
+	},
+	"result": {"item": "bazarusmoke:battery_luxe_bx_48p", "count": 1}
+}
