@@ -1,0 +1,10 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": ["A B", "B  "],
+	"key": {
+		"A": {"item": "minecraft:copper_ingot"},
+		"B": {"item": "minecraft:glass_pane"}
+	},
+	"result": {"item": "bazarusmoke:tank_wenax_t06", "count": 1}
+}

@@ -1,0 +1,8 @@
+{
+	"type": "minecraft:smelting",
+	"category": "misc",
+	"ingredient": {"item": "bazarusmoke:leaf_fresh"},
+	"result": "bazarusmoke:leaf_dried",
+	"experience": 0.0,
+	"cookingtime": 200
+}

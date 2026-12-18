@@ -1,0 +1,11 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": ["AAB", "CC "],
+	"key": {
+		"A": {"item": "minecraft:copper_ingot"},
+		"B": {"item": "minecraft:crafting_table"},
+		"C": {"item": "minecraft:iron_ingot"}
+	},
+	"result": {"item": "bazarusmoke:assembly", "count": 1}
+}

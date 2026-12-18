@@ -1,0 +1,11 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": ["AA ", "B C"],
+	"key": {
+		"A": {"item": "minecraft:gold_ingot"},
+		"B": {"item": "minecraft:iron_ingot"},
+		"C": {"item": "minecraft:quartz"}
+	},
+	"result": {"item": "bazarusmoke:coil_wenax_cx_m4", "count": 1}
+}

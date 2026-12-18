@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": ["ABB", "CDD", "E  "],
+	"key": {
+		"A": {"item": "minecraft:barrel"},
+		"B": {"item": "minecraft:copper_ingot"},
+		"C": {"item": "minecraft:glass"},
+		"D": {"item": "minecraft:iron_ingot"},
+		"E": {"item": "minecraft:redstone"}
+	},
+	"result": {"item": "bazarusmoke:mixer", "count": 1}
+}

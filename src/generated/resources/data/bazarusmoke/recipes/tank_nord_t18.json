@@ -1,0 +1,10 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": ["AAB", "BA "],
+	"key": {
+		"A": {"item": "minecraft:glass_pane"},
+		"B": {"item": "minecraft:iron_ingot"}
+	},
+	"result": {"item": "bazarusmoke:tank_nord_t18", "count": 1}
+}

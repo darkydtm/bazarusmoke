@@ -1,0 +1,11 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": ["A", "B", "C"],
+	"key": {
+		"A": {"item": "minecraft:copper_ingot"},
+		"B": {"item": "minecraft:redstone"},
+		"C": {"item": "minecraft:stone"}
+	},
+	"result": {"item": "bazarusmoke:board_luxe_px_200", "count": 1}
+}
