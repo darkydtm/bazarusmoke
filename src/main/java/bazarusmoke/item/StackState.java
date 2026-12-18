@@ -280,6 +280,7 @@ public final class StackState {
 		return switch (part.kind()) {
 			case BATTERY -> charge(stack) >= 0;
 			case COIL -> readCoil(stack) != null;
+			case TANK -> !hasState(stack) && Liquid.fits(stack, part.capacity());
 			case CARTRIDGE -> true;
 			default -> !hasState(stack);
 		};

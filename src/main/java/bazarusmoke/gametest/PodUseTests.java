@@ -5,6 +5,7 @@ import bazarusmoke.item.Liquid;
 import bazarusmoke.item.StackState;
 import bazarusmoke.use.PodItem;
 import com.mojang.authlib.GameProfile;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.gametest.framework.GameTest;
@@ -13,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -73,6 +75,28 @@ public final class PodUseTests {
 		assertResources(helper, pod, 96, 12, 96, 3);
 		assertResources(helper, replacement, 96, 12, 96, 3);
 		player.stopUsingItem();
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void missingCartridgeExplainsFailedStart(GameTestHelper helper) {
+		var messages = new ArrayList<String>();
+		FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "PodStartTest")) {
+			@Override
+			public void displayClientMessage(Component message, boolean actionBar) {
+				if (actionBar) {
+					messages.add(message.getString());
+				}
+			}
+		};
+		ItemStack pod = pod();
+		helper.assertTrue(StackState.setCartridge(pod, ItemStack.EMPTY), "invalid pod fixture");
+		ItemStack before = pod.copy();
+		player.setItemInHand(InteractionHand.MAIN_HAND, pod);
+		var result = pod.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+		helper.assertTrue(result.getResult() == InteractionResult.FAIL && !player.isUsingItem()
+			&& ItemStack.matches(pod, before), "missing cartridge must refuse use without changing the pod");
+		helper.assertTrue(messages.equals(List.of("Install a cartridge")), "failed start did not explain the missing cartridge");
 		helper.succeed();
 	}
 

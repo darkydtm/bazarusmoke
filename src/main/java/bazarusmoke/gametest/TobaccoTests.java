@@ -35,8 +35,10 @@ public final class TobaccoTests {
 		empty.setCount(4);
 		Slot slot = slot(empty);
 		ItemStack bottle = bottle("swiftness", 5);
-		helper.assertTrue(!click(slot, bottle, player), "five units filled a capsule");
-		helper.assertTrue(Liquid.units(bottle) == 5 && empty.getCount() == 4, "failed fill spent inputs");
+		ItemStack emptyBefore = empty.copy();
+		ItemStack bottleBefore = bottle.copy();
+		helper.assertTrue(click(slot, bottle, player) && ItemStack.matches(slot.getItem(), emptyBefore)
+			&& ItemStack.matches(bottle, bottleBefore) && player.getInventory().isEmpty(), "failed fill changed inputs or created a capsule");
 		Liquid.write(bottle, liquid("swiftness"), 12);
 		helper.assertTrue(click(slot, bottle, player), "full bottle did not fill a capsule");
 		ItemStack filled = player.getInventory().getItem(0);
@@ -65,7 +67,11 @@ public final class TobaccoTests {
 			"capsule did not attach");
 		ItemStack lighter = new ItemStack(Items.FLINT_AND_STEEL);
 		helper.assertTrue(click(slot, lighter, player) && CigaretteItem.appearance(cigarette) == 2, "cigarette did not light");
-		helper.assertTrue(!click(slot, lighter, player) && lighter.getDamageValue() == 1, "lighter was consumed twice");
+		ItemStack cigaretteBefore = cigarette.copy();
+		ItemStack lighterBefore = lighter.copy();
+		helper.assertTrue(lighter.getDamageValue() == 1 && click(slot, lighter, player)
+			&& ItemStack.matches(slot.getItem(), cigaretteBefore) && ItemStack.matches(lighter, lighterBefore),
+			"relighting changed the cigarette or lighter");
 		puff(player, cigarette, 25);
 		puff(player, cigarette, 25);
 		helper.assertTrue(CigaretteItem.fuel(cigarette) == 2 && CigaretteItem.appearance(cigarette) == 3,
