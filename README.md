@@ -1,0 +1,40 @@
+# Bazarusmoke
+
+A survival mod for Minecraft Java Edition 1.20.1 and Forge 47.4.28. Build and
+run it with JDK 17. On a dedicated server, put the same version of the mod JAR
+in the server's `mods/` folder and in every connecting client's `mods/` folder.
+
+## Build and run
+
+```sh
+./gradlew check build
+./gradlew runGameTestServer
+./gradlew runClient
+./gradlew runServer
+```
+
+Release JARs are written to `build/libs/`. `runGameTestServer` runs the headless
+Forge gameplay tests. `runServer` starts a development dedicated server; accept
+the Minecraft EULA in `run/eula.txt` if prompted before starting it again.
+
+## Playing
+
+- Craft parts using the vanilla recipe book. Use the Assembly Station to build
+  or take apart a pod or cartridge. Batteries start charged.
+- In the Liquid Mixer, combine a potion or water bottle with up to three doses
+  of nicotine concentrate. Right-click a cartridge or a pod with the liquid
+  bottle on the cursor to refill it. Right-click a pod with a compatible
+  cartridge on the cursor to insert or swap it, or use an empty cursor to remove
+  the installed cartridge.
+- Hold right-click with the device in hand, then release to take a puff. A tap
+  uses nothing; hold for about half a second for a short puff or at least 1.25
+  seconds for a long one. Higher pod power gives longer effects and consumes
+  more resources. Use `[` to lower power and `]` to raise it by default; both
+  keys can be rebound in Controls. An optional screen shows exact readings.
+- Put a battery or assembled pod and redstone in the Charger. Each charging
+  cycle takes eight seconds and spends one redstone. Replace a spent coil to
+  keep using the pod.
+- Grow and dry tobacco to craft cigarettes. A liquid-filled capsule can be
+  added before smoking; use flint and steel on the cigarette in your inventory
+  to light it. Village chests can contain disposables, which cannot be refilled
+  or recharged.
