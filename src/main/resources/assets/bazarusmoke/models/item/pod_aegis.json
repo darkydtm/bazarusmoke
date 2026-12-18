@@ -2,5 +2,8 @@
 	"parent": "minecraft:item/generated",
 	"textures": {
 		"layer0": "bazarusmoke:pod-devices/pod-aegis"
-	}
+	},
+	"overrides": [
+		{"predicate": {"bazarusmoke:has_screen": 1}, "model": "bazarusmoke:item/pod_aegis_screen"}
+	]
 }
