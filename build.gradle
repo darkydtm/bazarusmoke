@@ -1,0 +1,47 @@
+plugins {
+	id 'net.minecraftforge.gradle' version '6.0.54'
+}
+
+group = 'bazarusmoke'
+version = mod_version
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+	mappings channel: 'official', version: minecraft_version
+	copyIdeResources = true
+
+	runs {
+		configureEach {
+			workingDirectory project.file('run')
+			property 'forge.enabledGameTestNamespaces', 'bazarusmoke'
+			mods {
+				bazarusmoke {
+					source sourceSets.main
+				}
+			}
+		}
+
+		client {}
+		gameTestServer {
+			workingDirectory project.file('run/gametest')
+			property 'forge.logging.console.level', 'info'
+		}
+	}
+}
+
+dependencies {
+	minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+}
+
+tasks.named('processResources', ProcessResources).configure {
+	var metadata = [mod_version: mod_version, minecraft_version: minecraft_version, forge_version: forge_version]
+	inputs.properties metadata
+	filesMatching('META-INF/mods.toml') {
+		expand metadata
+	}
+}
+
+tasks.named('jar', Jar).configure {
+	exclude 'bazarusmoke/gametest/**', 'data/bazarusmoke/structures/empty.nbt'
+	finalizedBy 'reobfJar'
+}

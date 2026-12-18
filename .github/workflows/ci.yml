@@ -1,0 +1,42 @@
+name: Forge checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  forge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build and verify GameTest smoke
+        shell: bash
+        run: |
+          ./gradlew --no-daemon --console=plain check build runGameTestServer 2>&1 | tee "$RUNNER_TEMP/forge-checks.log"
+          grep -F 'GameTest loads passed: bazarusmoke is loaded' "$RUNNER_TEMP/forge-checks.log"
+      - name: Verify production JAR contents
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          archives = list(Path('build/libs').glob('bazarusmoke-*.jar'))
+          if len(archives) != 1:
+              raise SystemExit(f'Expected one production JAR, found: {archives}')
+          with ZipFile(archives[0]) as jar:
+              names = set(jar.namelist())
+          missing = {'META-INF/mods.toml', 'bazarusmoke/Bazarusmoke.class', 'pack.mcmeta'} - names
+          leaked = {name for name in names if name.startswith('bazarusmoke/gametest/')}
+          leaked |= names & {'data/bazarusmoke/structures/empty.nbt'}
+          if missing or leaked:
+              raise SystemExit(f'Missing entries: {sorted(missing)}; leaked GameTest entries: {sorted(leaked)}')
+          print(f'Verified production JAR: {archives[0]}')
+          PY
