@@ -17,6 +17,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Check tobacco and village resources
+        run: |
+          python3 -I -B tools/check_tobacco_resources.py
+          python3 -I -B src/check/python/village_loot_check.py
       - name: Build and verify GameTest smoke
         shell: bash
         run: |
@@ -34,7 +38,7 @@ jobs:
           with ZipFile(archives[0]) as jar:
               names = set(jar.namelist())
           missing = {'META-INF/mods.toml', 'bazarusmoke/Bazarusmoke.class', 'pack.mcmeta'} - names
-          leaked = {name for name in names if name.startswith('bazarusmoke/gametest/')}
+          leaked = {name for name in names if name.startswith(('bazarusmoke/gametest/', 'bazarusmoke/net/PowerPacketTests'))}
           leaked |= names & {'data/bazarusmoke/structures/empty.nbt'}
           if missing or leaked:
               raise SystemExit(f'Missing entries: {sorted(missing)}; leaked GameTest entries: {sorted(leaked)}')

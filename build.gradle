@@ -22,6 +22,7 @@ minecraft {
 		}
 
 		client {}
+		server { args '--nogui' }
 		gameTestServer {
 			workingDirectory project.file('run/gametest')
 			property 'forge.logging.console.level', 'info'
@@ -33,6 +34,38 @@ dependencies {
 	minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 }
 
+sourceSets {
+	main.resources.srcDir 'src/generated/resources'
+	checks {
+		java.srcDir 'src/check/java'
+		compileClasspath += sourceSets.main.output
+		runtimeClasspath += sourceSets.main.output
+	}
+}
+
+[
+	catalogCheck: ['bazarusmoke.catalog.CatalogCheck', file('src/main/resources/assets/bazarusmoke').absolutePath],
+	puffRulesCheck: ['bazarusmoke.use.PuffRulesCheck'],
+	torqueMotionCheck: ['bazarusmoke.client.TorqueMotionCheck'],
+	recipeCheck: ['bazarusmoke.data.ItemRecipesCheck',
+		layout.buildDirectory.dir('recipe-check').get().asFile.absolutePath,
+		file('src/generated/resources').absolutePath]
+].each { name, command ->
+	def checkTask = tasks.register(name, JavaExec) {
+		classpath = sourceSets.checks.runtimeClasspath
+		mainClass = command.first()
+		args command.drop(1)
+		enableAssertions = true
+	}
+	tasks.named('check').configure { dependsOn checkTask }
+}
+
+tasks.register('generateRecipes', JavaExec) {
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'bazarusmoke.data.ItemRecipes'
+	args file('src/generated/resources').absolutePath
+}
+
 tasks.named('processResources', ProcessResources).configure {
 	var metadata = [mod_version: mod_version, minecraft_version: minecraft_version, forge_version: forge_version]
 	inputs.properties metadata
@@ -42,6 +75,6 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 tasks.named('jar', Jar).configure {
-	exclude 'bazarusmoke/gametest/**', 'data/bazarusmoke/structures/empty.nbt'
+	exclude 'bazarusmoke/gametest/**', 'bazarusmoke/net/PowerPacketTests*.class', 'data/bazarusmoke/structures/empty.nbt'
 	finalizedBy 'reobfJar'
 }
