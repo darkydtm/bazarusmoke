@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube","textures":{"up":"bazarusmoke:workstations/mixer-top","down":"bazarusmoke:workstations/mixer-bottom","north":"bazarusmoke:workstations/mixer-front","south":"bazarusmoke:workstations/mixer-back","west":"bazarusmoke:workstations/mixer-left","east":"bazarusmoke:workstations/mixer-right","particle":"bazarusmoke:workstations/mixer-front"}}
