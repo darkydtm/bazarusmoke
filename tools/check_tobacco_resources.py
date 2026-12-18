@@ -13,16 +13,16 @@ class TobaccoResources(unittest.TestCase):
 		self.assertTrue(path.is_file(), f"Missing {path.relative_to(RESOURCES)}")
 		return json.loads(path.read_text(encoding="ascii"))
 
-	def check_texture(self, reference, name):
-		self.assertEqual(reference, f"bazarusmoke:tobacco/{name}")
+	def check_texture(self, reference, name, category="tobacco"):
+		self.assertEqual(reference, f"bazarusmoke:{category}/{name}")
 		texture = ASSETS / "textures" / f"{reference.split(':')[1]}.png"
 		with texture.open("rb") as image:
 			self.assertEqual(image.read(8), b"\x89PNG\r\n\x1a\n", str(texture))
 
-	def check_item_model(self, name, texture):
+	def check_item_model(self, name, texture, category="tobacco"):
 		model = self.load_json(ASSETS / "models/item" / f"{name}.json")
 		self.assertEqual(model["parent"], "minecraft:item/generated")
-		self.check_texture(model["textures"]["layer0"], texture)
+		self.check_texture(model["textures"]["layer0"], texture, category)
 		return model
 
 	def test_crop_ages_resolve_to_four_cutout_models(self):
@@ -63,12 +63,22 @@ class TobaccoResources(unittest.TestCase):
 		model = self.check_item_model("cigarette", "cigarette-unlit")
 		states = ("capsule", "lit", "half", "spent")
 		self.assertEqual(model["overrides"], [
-			{"predicate": {"bazarusmoke:appearance": value}, "model": f"bazarusmoke:item/cigarette_{state}"}
+			{"predicate": {"bazarusmoke:appearance": value / 4}, "model": f"bazarusmoke:item/cigarette_{state}"}
 			for value, state in enumerate(states, 1)
 		])
 		for state in states:
 			with self.subTest(state=state):
 				self.check_item_model(f"cigarette_{state}", f"cigarette-{state}")
+
+	def test_disposable_appearance_resolves_active_and_empty_models(self):
+		for variant in ("bc5000", "os5000"):
+			with self.subTest(variant=variant):
+				item = f"disposable_{variant}"
+				model = self.check_item_model(item, f"{variant}-active", "disposables")
+				self.assertEqual(model["overrides"], [
+					{"predicate": {"bazarusmoke:appearance": 1}, "model": f"bazarusmoke:item/{item}_empty"},
+				])
+				self.check_item_model(f"{item}_empty", f"{variant}-empty", "disposables")
 
 
 if __name__ == "__main__":
