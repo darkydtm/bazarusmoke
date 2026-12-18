@@ -48,11 +48,8 @@ final class PodHud {
 		ItemStack tank = parts.cartridge().flatMap(StackState::children).map(StackState.Parts::tank).orElse(ItemStack.EMPTY);
 		int charge = StackState.charge(battery);
 		int chargeCapacity = capacity(battery);
-		int units = Liquid.units(tank);
+		int units = tank.isEmpty() ? -1 : Liquid.units(tank);
 		int tankCapacity = capacity(tank);
-		if (tankCapacity == 0 || units > tankCapacity || (units == 0 && tank.hasTag() && tank.getTag().contains("Liquid"))) {
-			units = -1;
-		}
 
 		if (parts.screen().isPresent()) {
 			renderScreen(graphics, charge, chargeCapacity, units, tankCapacity, StackState.power(pod));

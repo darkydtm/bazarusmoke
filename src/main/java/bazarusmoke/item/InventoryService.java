@@ -19,50 +19,47 @@ public final class InventoryService {
 	private InventoryService() {}
 
 	public static boolean tryClick(ItemStack target, ItemStack cursorStack, Slot slot, ClickAction action, Player player, SlotAccess cursor) {
-		if (action != ClickAction.SECONDARY || target.getCount() != 1 || target == cursorStack
-			|| (!cursorStack.isEmpty() && cursorStack.getCount() != 1)
-			|| slot.getItem() != target || cursor.get() != cursorStack || !slot.isActive() || !slot.allowModification(player)) {
+		if (action != ClickAction.SECONDARY || target == cursorStack || slot.getItem() != target
+			|| cursor.get() != cursorStack || !slot.isActive() || !slot.allowModification(player)) {
 			return false;
 		}
-		var definition = ModItems.definition(target).orElse(null);
-		if (definition == null || (definition.kind() != Kind.POD && definition.kind() != Kind.CARTRIDGE)) {
+		Kind kind = kind(target);
+		boolean pod = kind == Kind.POD;
+		if (!pod && kind != Kind.CARTRIDGE) {
+			return false;
+		}
+		boolean refilling = !cursorStack.isEmpty() && LIQUID_BOTTLE.equals(ForgeRegistries.ITEMS.getKey(cursorStack.getItem()));
+		boolean swapping = pod && (cursorStack.isEmpty() || kind(cursorStack) == Kind.CARTRIDGE);
+		if (!refilling && !swapping) {
 			return false;
 		}
 		ItemStack updated = target.copy();
-		var parts = StackState.children(updated).orElse(null);
-		if (parts == null) {
+		ItemStack cartridge = pod ? StackState.children(updated).flatMap(StackState.Parts::cartridge).orElse(ItemStack.EMPTY) : updated;
+		if (cursorStack.isEmpty() && cartridge.isEmpty()) {
 			return false;
 		}
-		boolean pod = definition.kind() == Kind.POD;
-		ItemStack cartridge = pod ? parts.cartridge().orElse(ItemStack.EMPTY) : updated;
-		ItemStack remainder;
-		if (!cursorStack.isEmpty() && LIQUID_BOTTLE.equals(ForgeRegistries.ITEMS.getKey(cursorStack.getItem()))) {
+		if (!cursorStack.isEmpty() && cursorStack.getCount() != 1) {
+			return true;
+		}
+		ItemStack remainder = null;
+		if (refilling) {
 			remainder = refill(updated, pod, cartridge, cursorStack);
-		} else if (pod) {
-			remainder = swap(updated, cartridge, cursorStack);
-		} else {
-			return false;
+		} else if (StackState.setCartridge(updated, cursorStack.isEmpty() ? ItemStack.EMPTY : cursorStack)) {
+			remainder = cartridge;
 		}
-		if (remainder == null || !slot.mayPlace(updated) || !cursor.set(remainder)) {
+		if (!slot.mayPlace(updated)) {
 			return false;
 		}
 		// commit only after the cursor accepts the replacement
-		target.setTag(updated.getTag());
-		slot.setChanged();
+		if (remainder != null && cursor.set(remainder)) {
+			target.setTag(updated.getTag());
+			slot.setChanged();
+		}
 		return true;
 	}
 
-	private static ItemStack swap(ItemStack pod, ItemStack installed, ItemStack carried) {
-		if ((installed.isEmpty() && carried.isEmpty()) || (!installed.isEmpty() && !validTank(installed))
-			|| (!carried.isEmpty() && !validTank(carried))) {
-			return null;
-		}
-		return StackState.setCartridge(pod, carried.isEmpty() ? ItemStack.EMPTY : carried.copy()) ? installed : null;
-	}
-
-	private static boolean validTank(ItemStack cartridge) {
-		ItemStack tank = StackState.children(cartridge).map(StackState.Parts::tank).orElse(ItemStack.EMPTY);
-		return volume(tank, capacity(tank)) >= 0;
+	private static Kind kind(ItemStack stack) {
+		return ModItems.definition(stack).map(part -> part.kind()).orElse(null);
 	}
 
 	private static ItemStack refill(ItemStack target, boolean pod, ItemStack cartridge, ItemStack bottle) {
@@ -73,9 +70,9 @@ public final class InventoryService {
 			return null;
 		}
 		ItemStack tank = parts.tank();
-		int capacity = capacity(tank);
-		int filled = volume(tank, capacity);
-		if (filled < 0 || filled == capacity || (filled > 0 && !Liquid.read(tank).orElseThrow().equals(liquid))) {
+		int capacity = ModItems.definition(tank).orElseThrow().capacity();
+		int filled = Liquid.units(tank);
+		if (filled == capacity || (filled > 0 && !Liquid.read(tank).orElseThrow().equals(liquid))) {
 			return null;
 		}
 		int moved = Math.min(available, capacity - filled);
@@ -89,14 +86,5 @@ public final class InventoryService {
 		ItemStack remainder = bottle.copy();
 		Liquid.write(remainder, liquid, available - moved);
 		return remainder;
-	}
-
-	private static int capacity(ItemStack tank) {
-		return ModItems.definition(tank).filter(part -> part.kind() == Kind.TANK).map(part -> part.capacity()).orElse(0);
-	}
-
-	private static int volume(ItemStack tank, int capacity) {
-		int units = Liquid.units(tank);
-		return capacity <= 0 || units > capacity || (units == 0 && tank.hasTag() && tank.getTag().contains("Liquid")) ? -1 : units;
 	}
 }

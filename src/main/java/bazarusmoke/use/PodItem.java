@@ -1,6 +1,5 @@
 package bazarusmoke.use;
 
-import bazarusmoke.catalog.Catalog;
 import bazarusmoke.catalog.ModItems;
 import bazarusmoke.item.InventoryService;
 import bazarusmoke.item.Liquid;
@@ -10,6 +9,9 @@ import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
@@ -52,6 +54,16 @@ public class PodItem extends PuffItem {
 	}
 
 	@Override
+	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+		var result = super.use(level, player, hand);
+		if (!level.isClientSide && result.getResult() == InteractionResult.FAIL && !player.isUsingItem()) {
+			String reason = StackState.children(result.getObject()).isPresent() ? "Install a cartridge" : "Pod is invalid";
+			player.displayClientMessage(Component.literal(reason), true);
+		}
+		return result;
+	}
+
+	@Override
 	protected boolean canPuff(ItemStack stack) {
 		return StackState.children(stack).flatMap(StackState.Parts::cartridge).isPresent();
 	}
@@ -76,9 +88,8 @@ public class PodItem extends PuffItem {
 		int life = StackState.coilLife(coil);
 		int burntPuffs = StackState.burntPuffs(coil);
 		int units = Liquid.units(tank);
-		int capacity = ModItems.definition(tank).map(Catalog.Part::capacity).orElse(0);
-		if (liquid == null || units > capacity) {
-			player.displayClientMessage(Component.literal("Tank is empty or invalid"), true);
+		if (liquid == null) {
+			player.displayClientMessage(Component.literal("Tank is empty"), true);
 			return;
 		}
 		var puff = PuffRules.plan(heldTicks, power, units, charge, life, burntPuffs).orElse(null);

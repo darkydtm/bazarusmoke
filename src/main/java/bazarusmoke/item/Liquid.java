@@ -38,6 +38,15 @@ public record Liquid(ResourceLocation potionId, int nicotine) {
 		return read(stack).isPresent() ? stack.getTag().getCompound(LIQUID).getInt(UNITS) : 0;
 	}
 
+	static boolean hasPayload(ItemStack stack) {
+		return stack.hasTag() && stack.getTag().contains(LIQUID);
+	}
+
+	static boolean fits(ItemStack stack, int capacity) {
+		int units = units(stack);
+		return units <= capacity && (units > 0 || !hasPayload(stack));
+	}
+
 	public static void write(ItemStack stack, Liquid liquid, int units) {
 		if (stack.isEmpty() || units <= 0) {
 			throw new IllegalArgumentException("Liquid requires a nonempty holder and positive units");

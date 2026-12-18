@@ -51,19 +51,30 @@ public final class CigaretteItem extends PuffItem {
 	@Override
 	public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack cursor, Slot slot, ClickAction action,
 		Player player, SlotAccess cursorAccess) {
-		if (action != ClickAction.SECONDARY || fuel(stack) != CAPACITY || cursor.isEmpty()
+		if (action != ClickAction.SECONDARY || cursor.isEmpty()
 			|| slot.getItem() != stack || cursorAccess.get() != cursor || !slot.isActive() || !slot.allowModification(player)) {
 			return false;
 		}
-		if (cursor.is(Items.FLINT_AND_STEEL) && !isLit(stack)) {
+		boolean lighter = cursor.is(Items.FLINT_AND_STEEL);
+		boolean capsule = CapsuleItem.isFilled(cursor);
+		if (!lighter && !capsule) {
+			return false;
+		}
+		if (fuel(stack) != CAPACITY) {
+			return true;
+		}
+		if (lighter) {
+			if (isLit(stack)) {
+				return true;
+			}
 			cursor.hurtAndBreak(1, player, ignored -> {});
 			stack.getOrCreateTag().putBoolean(LIT, true);
-		} else if (cursor.getCount() == 1 && CapsuleItem.isFilled(cursor) && Liquid.units(cursor) == CapsuleItem.CAPACITY
-			&& Liquid.read(stack).isEmpty()) {
+		} else {
+			if (cursor.getCount() != 1 || Liquid.units(cursor) != CapsuleItem.CAPACITY || Liquid.hasPayload(stack)) {
+				return true;
+			}
 			Liquid.write(stack, Liquid.read(cursor).orElseThrow(), CapsuleItem.CAPACITY);
 			cursor.shrink(1);
-		} else {
-			return false;
 		}
 		slot.setChanged();
 		return true;
