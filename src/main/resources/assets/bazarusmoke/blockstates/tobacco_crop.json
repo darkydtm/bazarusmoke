@@ -1,0 +1,28 @@
+{
+	"variants": {
+		"age=0": {
+			"model": "bazarusmoke:block/tobacco_crop_stage0"
+		},
+		"age=1": {
+			"model": "bazarusmoke:block/tobacco_crop_stage0"
+		},
+		"age=2": {
+			"model": "bazarusmoke:block/tobacco_crop_stage1"
+		},
+		"age=3": {
+			"model": "bazarusmoke:block/tobacco_crop_stage1"
+		},
+		"age=4": {
+			"model": "bazarusmoke:block/tobacco_crop_stage2"
+		},
+		"age=5": {
+			"model": "bazarusmoke:block/tobacco_crop_stage2"
+		},
+		"age=6": {
+			"model": "bazarusmoke:block/tobacco_crop_stage2"
+		},
+		"age=7": {
+			"model": "bazarusmoke:block/tobacco_crop_stage3"
+		}
+	}
+}
