@@ -1,0 +1,22 @@
+modLoader = "javafml"
+loaderVersion = "[47,48)"
+license = "GPL-3.0-only"
+
+[[mods]]
+modId = "bazarusmoke"
+version = "${mod_version}"
+displayName = "Bazarusmoke"
+
+[[dependencies.bazarusmoke]]
+modId = "forge"
+mandatory = true
+versionRange = "[${forge_version},48)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.bazarusmoke]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "BOTH"
