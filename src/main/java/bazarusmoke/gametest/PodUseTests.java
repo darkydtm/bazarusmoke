@@ -80,12 +80,12 @@ public final class PodUseTests {
 
 	@GameTest(template = "empty")
 	public static void missingCartridgeExplainsFailedStart(GameTestHelper helper) {
-		var messages = new ArrayList<String>();
+		var messages = new ArrayList<Component>();
 		FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "PodStartTest")) {
 			@Override
 			public void displayClientMessage(Component message, boolean actionBar) {
 				if (actionBar) {
-					messages.add(message.getString());
+					messages.add(message);
 				}
 			}
 		};
@@ -96,7 +96,8 @@ public final class PodUseTests {
 		var result = pod.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
 		helper.assertTrue(result.getResult() == InteractionResult.FAIL && !player.isUsingItem()
 			&& ItemStack.matches(pod, before), "missing cartridge must refuse use without changing the pod");
-		helper.assertTrue(messages.equals(List.of("Install a cartridge")), "failed start did not explain the missing cartridge");
+		helper.assertTrue(messages.equals(List.of(Component.translatable("message.bazarusmoke.pod.install_cartridge"))),
+			"failed start did not explain the missing cartridge");
 		helper.succeed();
 	}
 

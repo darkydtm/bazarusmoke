@@ -23,6 +23,8 @@ jobs:
           python3 -I -B src/check/python/village_loot_check.py
       - name: Check model textures
         run: python3 -I -B tools/check_model_textures.py
+      - name: Check localization
+        run: python3 -I -B src/check/python/localization_check.py
       - name: Build and verify GameTest smoke
         shell: bash
         run: |

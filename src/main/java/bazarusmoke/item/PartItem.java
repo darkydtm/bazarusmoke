@@ -33,16 +33,22 @@ public class PartItem extends Item {
 	}
 
 	public static void appendPartTooltip(Catalog.Part part, List<Component> tooltip) {
-		tooltip.add(Component.literal("Model: " + part.model()));
+		Object model = switch (part.kind()) {
+			case SCREEN -> Component.translatable("item.bazarusmoke.screen");
+			case MOUTHPIECE -> Component.translatable("item.bazarusmoke.mouthpiece");
+			default -> part.model();
+		};
+		tooltip.add(Component.translatable("tooltip.bazarusmoke.part.model", model));
 		if (part.capacity() > 0) {
-			String label = part.kind() == Catalog.Kind.COIL ? "Coil life: " : "Capacity: ";
-			tooltip.add(Component.literal(label + part.capacity()));
+			String key = part.kind() == Catalog.Kind.COIL
+				? "tooltip.bazarusmoke.part.coil_life" : "tooltip.bazarusmoke.part.capacity";
+			tooltip.add(Component.translatable(key, part.capacity()));
 		}
 		if (!part.steps().isEmpty()) {
-			tooltip.add(Component.literal("Power steps: " + part.steps().stream().map(PartItem::formatStep)
-				.collect(Collectors.joining(", "))));
+			String steps = part.steps().stream().map(PartItem::formatStep).collect(Collectors.joining(", "));
+			tooltip.add(Component.translatable("tooltip.bazarusmoke.part.power_steps", steps));
 		} else if (part.maxStep() > 0) {
-			tooltip.add(Component.literal("Maximum power: " + formatStep(part.maxStep())));
+			tooltip.add(Component.translatable("tooltip.bazarusmoke.part.max_power", formatStep(part.maxStep())));
 		}
 	}
 

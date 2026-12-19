@@ -57,8 +57,9 @@ public class PodItem extends PuffItem {
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		var result = super.use(level, player, hand);
 		if (!level.isClientSide && result.getResult() == InteractionResult.FAIL && !player.isUsingItem()) {
-			String reason = StackState.children(result.getObject()).isPresent() ? "Install a cartridge" : "Pod is invalid";
-			player.displayClientMessage(Component.literal(reason), true);
+			String key = StackState.children(result.getObject()).isPresent()
+				? "message.bazarusmoke.pod.install_cartridge" : "message.bazarusmoke.pod.invalid";
+			player.displayClientMessage(Component.translatable(key), true);
 		}
 		return result;
 	}
@@ -89,14 +90,14 @@ public class PodItem extends PuffItem {
 		int burntPuffs = StackState.burntPuffs(coil);
 		int units = Liquid.units(tank);
 		if (liquid == null) {
-			player.displayClientMessage(Component.literal("Tank is empty"), true);
+			player.displayClientMessage(Component.translatable("message.bazarusmoke.pod.empty_tank"), true);
 			return;
 		}
 		var puff = PuffRules.plan(heldTicks, power, units, charge, life, burntPuffs).orElse(null);
 		if (puff == null) {
-			String reason = life == 0 && burntPuffs == 0 ? "Replace the coil"
-				: charge < (power + 1) / 2 ? "Not enough charge" : "Not enough liquid";
-			player.displayClientMessage(Component.literal(reason), true);
+			String key = life == 0 && burntPuffs == 0 ? "message.bazarusmoke.pod.replace_coil"
+				: charge < (power + 1) / 2 ? "message.bazarusmoke.pod.low_charge" : "message.bazarusmoke.pod.low_liquid";
+			player.displayClientMessage(Component.translatable(key), true);
 			return;
 		}
 		StackState.setCharge(battery, charge - puff.spentCharge());

@@ -270,5 +270,19 @@
 	"gui.bazarusmoke.assemble": "Assemble",
 	"gui.bazarusmoke.disassemble": "Disassemble",
 	"gui.bazarusmoke.mix": "Mix",
-	"gui.bazarusmoke.concentrate": "Concentrate"
+	"gui.bazarusmoke.concentrate": "Concentrate",
+	"tooltip.bazarusmoke.part.model": "Model: %1$s",
+	"tooltip.bazarusmoke.part.coil_life": "Coil life: %1$s",
+	"tooltip.bazarusmoke.part.capacity": "Capacity: %1$s",
+	"tooltip.bazarusmoke.part.power_steps": "Power steps: %1$s",
+	"tooltip.bazarusmoke.part.max_power": "Maximum power: %1$s",
+	"message.bazarusmoke.pod.install_cartridge": "Install a cartridge",
+	"message.bazarusmoke.pod.invalid": "Pod is invalid",
+	"message.bazarusmoke.pod.empty_tank": "Tank is empty",
+	"message.bazarusmoke.pod.replace_coil": "Replace the coil",
+	"message.bazarusmoke.pod.low_charge": "Not enough charge",
+	"message.bazarusmoke.pod.low_liquid": "Not enough liquid",
+	"hud.bazarusmoke.charge": "C %1$s",
+	"hud.bazarusmoke.liquid": "L %1$s",
+	"hud.bazarusmoke.power": "P %1$s"
 }

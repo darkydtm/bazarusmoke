@@ -9,6 +9,7 @@ import bazarusmoke.net.ModNetwork;
 import bazarusmoke.use.PodItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
@@ -73,10 +74,12 @@ final class PodHud {
 		pose.pushPose();
 		pose.translate(X + 4, Y + 2, 0);
 		pose.scale(0.875F, 0.875F, 1);
-		graphics.drawString(font, "C " + amount(charge, chargeCapacity), 0, 0, CHARGE_COLOR, false);
-		graphics.drawString(font, "L " + amount(units, tankCapacity), 0, 9, 0xff96cde3, false);
-		graphics.drawString(font, "P " + (power < 0 ? "-" : power / 2 + (power % 2 == 0 ? "" : ".5")),
-			0, 18, 0xffecd69b, false);
+		graphics.drawString(font, Component.translatable("hud.bazarusmoke.charge", amount(charge, chargeCapacity)),
+			0, 0, CHARGE_COLOR, false);
+		graphics.drawString(font, Component.translatable("hud.bazarusmoke.liquid", amount(units, tankCapacity)),
+			0, 9, 0xff96cde3, false);
+		String powerValue = power < 0 ? "-" : power / 2 + (power % 2 == 0 ? "" : ".5");
+		graphics.drawString(font, Component.translatable("hud.bazarusmoke.power", powerValue), 0, 18, 0xffecd69b, false);
 		pose.popPose();
 	}
 
