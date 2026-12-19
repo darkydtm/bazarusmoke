@@ -1,0 +1,34 @@
+{
+	"sources": [
+		{
+			"type": "directory",
+			"source": "disposables",
+			"prefix": "disposables/"
+		},
+		{
+			"type": "directory",
+			"source": "liquid",
+			"prefix": "liquid/"
+		},
+		{
+			"type": "directory",
+			"source": "pod-components",
+			"prefix": "pod-components/"
+		},
+		{
+			"type": "directory",
+			"source": "pod-devices",
+			"prefix": "pod-devices/"
+		},
+		{
+			"type": "directory",
+			"source": "tobacco",
+			"prefix": "tobacco/"
+		},
+		{
+			"type": "directory",
+			"source": "workstations",
+			"prefix": "workstations/"
+		}
+	]
+}
