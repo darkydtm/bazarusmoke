@@ -17,7 +17,14 @@ Release JARs are written to `build/libs/`. `runGameTestServer` runs the headless
 Forge gameplay tests. `runServer` starts a development dedicated server; accept
 the Minecraft EULA in `run/eula.txt` if prompted before starting it again.
 
+Run `./gradlew runClient -PwithJei` to enable JEI and its MezzConfig dependency
+in the development client. Leave off `-PwithJei` for headless runs.
+
 ## Playing
+
+JEI is optional and only needed on the client to browse workstation operations.
+With JEI 15.75.0.244 for Forge, install MezzConfig as well. You still place the
+items in each workstation yourself.
 
 - Craft parts using the vanilla recipe book. Use the Assembly Station to build
   or take apart a pod or cartridge. Batteries start charged.

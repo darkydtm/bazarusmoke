@@ -30,8 +30,24 @@ minecraft {
 	}
 }
 
+repositories {
+	maven {
+		url = 'https://maven.blamejared.com/'
+		content {
+			includeGroup 'mezz.jei'
+			includeGroup 'net.mezzdev.config'
+		}
+	}
+}
+
 dependencies {
 	minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+	compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
+	compileOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}") { transitive = false })
+	if (providers.gradleProperty('withJei').isPresent()) {
+		runtimeOnly(fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}") { transitive = false })
+		runtimeOnly fg.deobf("net.mezzdev.config:mezz_config-${minecraft_version}-forge:${mezz_config_version}")
+	}
 }
 
 sourceSets {

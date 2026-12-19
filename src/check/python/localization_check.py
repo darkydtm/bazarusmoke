@@ -7,6 +7,17 @@ from pathlib import Path
 LANG = Path(__file__).resolve().parents[2] / 'main' / 'resources' / 'assets' / 'bazarusmoke' / 'lang'
 LOCALES = ('en_us', 'ru_ru', 'fr_fr', 'es_es', 'zh_cn', 'ar_sa')
 FORMAT = re.compile(r'%%|%(?:([1-9][0-9]*)\$)?s|%')
+JEI_FORMATS = {
+	'gui.bazarusmoke.jei.charge': 0,
+	'tooltip.bazarusmoke.jei.assembly_example': 0,
+	'tooltip.bazarusmoke.jei.optional_screen': 0,
+	'tooltip.bazarusmoke.jei.returned_parts': 0,
+	'tooltip.bazarusmoke.jei.if_installed': 0,
+	'tooltip.bazarusmoke.jei.liquid': 3,
+	'tooltip.bazarusmoke.jei.charge': 2,
+	'tooltip.bazarusmoke.jei.needs_charge': 0,
+	'tooltip.bazarusmoke.jei.charge_example': 2,
+}
 
 
 def unique_keys(pairs):
@@ -57,6 +68,10 @@ def main():
 	if missing:
 		raise SystemExit(f'Missing localization files: {", ".join(missing)}')
 	reference = read_locale('en_us')
+	for key, count in JEI_FORMATS.items():
+		expected = Counter(range(1, count + 1))
+		if reference.get(key) != expected:
+			raise SystemExit(f'en_us: {key}: missing or does not have {count} format arguments')
 	for locale in LOCALES[1:]:
 		entries = read_locale(locale)
 		missing = reference.keys() - entries.keys()
