@@ -104,7 +104,6 @@ public final class TorqueView {
 				closeBlur();
 				blur = new Blur(client, main);
 			}
-			RenderSystem.disableDepthTest();
 			blur.process(event.getPartialTick(), radius);
 		} catch (IOException | RuntimeException exception) {
 			LOGGER.warn("Could not apply torque blur", exception);
@@ -115,8 +114,9 @@ public final class TorqueView {
 			RenderSystem.depthFunc(depthFunc);
 			if (depth) {
 				RenderSystem.enableDepthTest();
+			} else {
+				RenderSystem.disableDepthTest();
 			}
-			RenderSystem.defaultBlendFunc();
 			if (blend) {
 				RenderSystem.enableBlend();
 			} else {
@@ -186,7 +186,7 @@ public final class TorqueView {
 		}
 
 		private Uniform addPass(RenderTarget input, RenderTarget output, float x, float y) throws IOException {
-			PostPass pass = chain.addPass("blur", input, output);
+			PostPass pass = chain.addPass("bazarusmoke:torque_blur", input, output);
 			Uniform direction = pass.getEffect().getUniform("BlurDir");
 			Uniform radius = pass.getEffect().getUniform("Radius");
 			if (direction == null || radius == null) {
@@ -202,6 +202,8 @@ public final class TorqueView {
 			}
 			horizontalRadius.set(radius);
 			verticalRadius.set(radius);
+			RenderSystem.disableBlend();
+			RenderSystem.disableDepthTest();
 			chain.process(partialTick);
 			// copy only color after both passes succeed; keep the main depth buffer intact
 			GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, output.frameBufferId);

@@ -3,6 +3,7 @@ package bazarusmoke.client;
 import bazarusmoke.Bazarusmoke;
 import bazarusmoke.block.WorkstationBlockEntity;
 import bazarusmoke.menu.WorkstationMenu;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -14,8 +15,24 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
 final class WorkstationScreen extends AbstractContainerScreen<WorkstationMenu> {
+	private enum Hint {
+		HOUSING, TANK, POD, CARTRIDGE, BATTERY, COIL, BOARD, MOUTHPIECE, SCREEN, POTION, DRIED_LEAF, CONCENTRATE, REDSTONE
+	}
+
 	private static final int WORK_AREA_BOTTOM = 80;
+	private static final int HINT_SIZE = 16;
+	private static final int HINTS_WIDTH = Hint.values().length * HINT_SIZE;
+	private static final ResourceLocation SLOT_HINTS = new ResourceLocation(Bazarusmoke.MOD_ID, "textures/interface/slot-hints.png");
+	private static final Hint[][] ASSEMBLY_HINTS = {
+		{Hint.HOUSING, Hint.TANK, Hint.POD, Hint.CARTRIDGE}, {Hint.BATTERY, Hint.COIL},
+		{Hint.BOARD, Hint.MOUTHPIECE}, {Hint.SCREEN}
+	};
+	private static final Hint[][] MIXER_HINTS = {
+		{Hint.POTION, Hint.DRIED_LEAF}, {Hint.CONCENTRATE}, {Hint.CONCENTRATE}, {Hint.CONCENTRATE}
+	};
+	private static final Hint[][] CHARGER_HINTS = {{Hint.BATTERY, Hint.POD}, {Hint.REDSTONE}};
 	private final ResourceLocation panel;
+	private final Hint[][] slotHints;
 
 	WorkstationScreen(WorkstationMenu menu, Inventory inventory, Component title) {
 		super(menu, inventory, title);
@@ -24,6 +41,11 @@ final class WorkstationScreen extends AbstractContainerScreen<WorkstationMenu> {
 			case MIXER -> "mixer.png";
 			case CHARGER -> "charger.png";
 		});
+		slotHints = switch (menu.kind()) {
+			case ASSEMBLY -> ASSEMBLY_HINTS;
+			case MIXER -> MIXER_HINTS;
+			case CHARGER -> CHARGER_HINTS;
+		};
 	}
 
 	@Override
@@ -65,6 +87,15 @@ final class WorkstationScreen extends AbstractContainerScreen<WorkstationMenu> {
 			if (slot.isActive() && slot.y < WORK_AREA_BOTTOM) {
 				graphics.blit(panel, leftPos + slot.x - 1, topPos + slot.y - 1, first.x - 1, first.y - 1,
 					18, 18, imageWidth, imageHeight);
+			}
+		}
+		long hintFrame = Util.getMillis() / 1250;
+		for (int i = 0; i < slotHints.length; i++) {
+			Slot slot = menu.getSlot(i);
+			if (slot.isActive() && !slot.hasItem()) {
+				Hint[] hints = slotHints[i];
+				int u = hints[(int) (hintFrame % hints.length)].ordinal() * HINT_SIZE;
+				graphics.blit(SLOT_HINTS, leftPos + slot.x, topPos + slot.y, u, 0, HINT_SIZE, HINT_SIZE, HINTS_WIDTH, HINT_SIZE);
 			}
 		}
 		if (menu.kind() == WorkstationMenu.Kind.CHARGER) {
