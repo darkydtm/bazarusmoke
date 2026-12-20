@@ -1,6 +1,4 @@
 {
-	"parent": "minecraft:item/generated",
-	"textures": {
-		"layer0": "bazarusmoke:pod-components/tank-luxe-t18"
-	}
+	"parent": "bazarusmoke:item/tank_t24",
+	"render_type": "minecraft:translucent"
 }

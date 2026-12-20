@@ -1,6 +1,3 @@
 {
-	"parent": "minecraft:item/generated",
-	"textures": {
-		"layer0": "bazarusmoke:pod-components/battery-xros-bx-80x"
-	}
+	"parent": "bazarusmoke:item/battery_bx_64"
 }

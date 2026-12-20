@@ -13,19 +13,34 @@ class TobaccoResources(unittest.TestCase):
 		self.assertTrue(path.is_file(), f"Missing {path.relative_to(RESOURCES)}")
 		return json.loads(path.read_text(encoding="ascii"))
 
-	def check_texture(self, reference, name, category="tobacco"):
-		self.assertEqual(reference, f"bazarusmoke:{category}/{name}")
-		texture = ASSETS / "textures" / f"{reference.split(':')[1]}.png"
+	def check_model(self, model):
+		self.assertEqual(model["parent"], "minecraft:block/block")
+		self.assertEqual(model["textures"]["parts"], "bazarusmoke:item/parts")
+		texture = ASSETS / "textures/item/parts.png"
 		with texture.open("rb") as image:
 			self.assertEqual(image.read(8), b"\x89PNG\r\n\x1a\n", str(texture))
-
-	def check_item_model(self, name, texture, category="tobacco"):
-		model = self.load_json(ASSETS / "models/item" / f"{name}.json")
-		self.assertEqual(model["parent"], "minecraft:item/generated")
-		self.check_texture(model["textures"]["layer0"], texture, category)
+		self.assertTrue(model["elements"])
+		for element in model["elements"]:
+			self.assertEqual(len(element["from"]), 3)
+			self.assertEqual(len(element["to"]), 3)
+			for lower, upper in zip(element["from"], element["to"]):
+				self.assertTrue(-16 <= lower < upper <= 32)
+			self.assertTrue(element["faces"])
+			for face in element["faces"].values():
+				self.assertEqual(face["texture"], "#parts")
+				self.assertEqual(len(face["uv"]), 4)
+				self.assertTrue(all(0 <= value <= 16 for value in face["uv"]))
 		return model
 
-	def test_crop_ages_resolve_to_four_cutout_models(self):
+	def check_item_model(self, name):
+		model = self.check_model(self.load_json(ASSETS / "models/item" / f"{name}.json"))
+		for view in ("ground", "firstperson_righthand", "firstperson_lefthand", "thirdperson_righthand", "thirdperson_lefthand"):
+			self.assertEqual(len(model["display"][view]["scale"]), 3)
+			self.assertTrue(all(0 < scale < 1 for scale in model["display"][view]["scale"]))
+		return model
+
+	def test_crop_ages_resolve_to_four_3d_models(self):
+		heights = {}
 		state = self.load_json(ASSETS / "blockstates/tobacco_crop.json")
 		self.assertEqual(set(state["variants"]), {f"age={age}" for age in range(8)})
 		for age in range(8):
@@ -33,10 +48,10 @@ class TobaccoResources(unittest.TestCase):
 				stage = (0, 0, 1, 1, 2, 2, 2, 3)[age]
 				ref = state["variants"][f"age={age}"]["model"]
 				self.assertEqual(ref, f"bazarusmoke:block/tobacco_crop_stage{stage}")
-				model = self.load_json(ASSETS / "models" / f"{ref.split(':')[1]}.json")
-				self.assertEqual(model["parent"], "minecraft:block/crop")
-				self.assertEqual(model["render_type"], "minecraft:cutout")
-				self.check_texture(model["textures"]["crop"], f"crop-{stage}")
+				model = self.check_model(self.load_json(ASSETS / "models" / f"{ref.split(':')[1]}.json"))
+				heights[stage] = max(element["to"][1] for element in model["elements"])
+		self.assertEqual(len(heights), 4)
+		self.assertTrue(all(heights[stage] < heights[stage + 1] for stage in range(3)))
 
 	def test_harvest_always_has_seeds_but_only_mature_has_a_leaf(self):
 		loot = self.load_json(RESOURCES / "data/bazarusmoke/loot_tables/blocks/tobacco_crop.json")
@@ -57,10 +72,10 @@ class TobaccoResources(unittest.TestCase):
 	def test_material_models_use_supplied_textures(self):
 		for name in ("tobacco_seeds", "leaf_fresh", "leaf_dried", "filter", "capsule_empty", "capsule_filled"):
 			with self.subTest(item=name):
-				self.check_item_model(name, name.replace("_", "-"))
+				self.check_item_model(name)
 
 	def test_cigarette_appearance_thresholds_are_in_order(self):
-		model = self.check_item_model("cigarette", "cigarette-unlit")
+		model = self.check_item_model("cigarette")
 		states = ("capsule", "lit", "half", "spent")
 		self.assertEqual(model["overrides"], [
 			{"predicate": {"bazarusmoke:appearance": value / 4}, "model": f"bazarusmoke:item/cigarette_{state}"}
@@ -68,17 +83,17 @@ class TobaccoResources(unittest.TestCase):
 		])
 		for state in states:
 			with self.subTest(state=state):
-				self.check_item_model(f"cigarette_{state}", f"cigarette-{state}")
+				self.check_item_model(f"cigarette_{state}")
 
 	def test_disposable_appearance_resolves_active_and_empty_models(self):
 		for variant in ("bc5000", "os5000"):
 			with self.subTest(variant=variant):
 				item = f"disposable_{variant}"
-				model = self.check_item_model(item, f"{variant}-active", "disposables")
+				model = self.check_item_model(item)
 				self.assertEqual(model["overrides"], [
 					{"predicate": {"bazarusmoke:appearance": 1}, "model": f"bazarusmoke:item/{item}_empty"},
 				])
-				self.check_item_model(f"{item}_empty", f"{variant}-empty", "disposables")
+				self.check_item_model(f"{item}_empty")
 
 
 if __name__ == "__main__":

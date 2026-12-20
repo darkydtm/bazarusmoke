@@ -1,6 +1,3 @@
 {
-	"parent": "minecraft:item/generated",
-	"textures": {
-		"layer0": "bazarusmoke:pod-components/battery-wenax-bx-24"
-	}
+	"parent": "bazarusmoke:item/battery_bx_24"
 }

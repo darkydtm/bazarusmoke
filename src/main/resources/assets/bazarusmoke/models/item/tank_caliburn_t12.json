@@ -1,6 +1,4 @@
 {
-	"parent": "minecraft:item/generated",
-	"textures": {
-		"layer0": "bazarusmoke:pod-components/tank-caliburn-t12"
-	}
+	"parent": "bazarusmoke:item/tank_t12f",
+	"render_type": "minecraft:translucent"
 }

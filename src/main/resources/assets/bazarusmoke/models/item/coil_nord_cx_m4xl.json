@@ -1,6 +1,3 @@
 {
-	"parent": "minecraft:item/generated",
-	"textures": {
-		"layer0": "bazarusmoke:pod-components/coil-nord-cx-m4xl"
-	}
+	"parent": "bazarusmoke:item/coil_cx_m4"
 }

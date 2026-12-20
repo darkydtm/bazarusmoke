@@ -1,1 +1,78 @@
-{"parent":"minecraft:block/cube","textures":{"up":"bazarusmoke:workstations/assembly-top","down":"bazarusmoke:workstations/assembly-bottom","north":"bazarusmoke:workstations/assembly-front","south":"bazarusmoke:workstations/assembly-back","west":"bazarusmoke:workstations/assembly-left","east":"bazarusmoke:workstations/assembly-right","particle":"bazarusmoke:workstations/assembly-front"}}
+{
+	"parent": "minecraft:block/block",
+	"gui_light": "front",
+	"textures": {
+		"parts": "bazarusmoke:workstations/assembly-atlas",
+		"particle": "#parts"
+	},
+	"elements": [
+		{
+			"from": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"to": [
+				16.0,
+				16.0,
+				16.0
+			],
+			"faces": {
+				"north": {
+					"texture": "#parts",
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					]
+				},
+				"south": {
+					"texture": "#parts",
+					"uv": [
+						2,
+						0,
+						4,
+						2
+					]
+				},
+				"east": {
+					"texture": "#parts",
+					"uv": [
+						6,
+						0,
+						8,
+						2
+					]
+				},
+				"west": {
+					"texture": "#parts",
+					"uv": [
+						4,
+						0,
+						6,
+						2
+					]
+				},
+				"up": {
+					"texture": "#parts",
+					"uv": [
+						8,
+						0,
+						10,
+						2
+					]
+				},
+				"down": {
+					"texture": "#parts",
+					"uv": [
+						10,
+						0,
+						12,
+						2
+					]
+				}
+			}
+		}
+	]
+}

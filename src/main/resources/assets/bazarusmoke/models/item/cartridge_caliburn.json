@@ -1,6 +1,4 @@
 {
-	"parent": "minecraft:item/generated",
-	"textures": {
-		"layer0": "bazarusmoke:pod-components/cartridge-caliburn"
-	}
+	"parent": "bazarusmoke:item/cartridge",
+	"render_type": "minecraft:translucent"
 }

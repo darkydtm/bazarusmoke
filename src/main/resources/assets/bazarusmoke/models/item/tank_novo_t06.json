@@ -1,6 +1,4 @@
 {
-	"parent": "minecraft:item/generated",
-	"textures": {
-		"layer0": "bazarusmoke:pod-components/tank-novo-t06"
-	}
+	"parent": "bazarusmoke:item/tank_t08",
+	"render_type": "minecraft:translucent"
 }

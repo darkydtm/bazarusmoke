@@ -1,6 +1,8 @@
 package bazarusmoke.client;
 
 import bazarusmoke.Bazarusmoke;
+import bazarusmoke.catalog.Catalog;
+import bazarusmoke.catalog.ModItems;
 import bazarusmoke.item.CigaretteItem;
 import bazarusmoke.item.DisposableItem;
 import bazarusmoke.item.Liquid;
@@ -47,8 +49,16 @@ public final class ClientSetup {
 			for (String name : new String[]{"disposable_bc5000", "disposable_os5000"}) {
 				ItemProperties.register(item(name), APPEARANCE, (stack, level, entity, seed) -> DisposableItem.appearance(stack));
 			}
-			ItemProperties.register(item("pod_aegis"), id("has_screen"), (stack, level, entity, seed) ->
-				StackState.children(stack).flatMap(StackState.Parts::screen).isPresent() ? 1.0F : 0.0F);
+			for (Catalog.Part part : Catalog.parts()) {
+				if (part.kind() != Catalog.Kind.POD) {
+					continue;
+				}
+				Item pod = ModItems.part(part);
+				ItemProperties.register(pod, id("has_screen"), (stack, level, entity, seed) ->
+					StackState.children(stack).flatMap(StackState.Parts::screen).isPresent() ? 1.0F : 0.0F);
+				ItemProperties.register(pod, id("cartridge_missing"), (stack, level, entity, seed) ->
+					StackState.children(stack).map(parts -> parts.cartridge().isEmpty()).orElse(false) ? 1.0F : 0.0F);
+			}
 		});
 	}
 

@@ -1,6 +1,305 @@
 {
-	"parent": "minecraft:item/generated",
+	"parent": "minecraft:block/block",
+	"gui_light": "front",
 	"textures": {
-		"layer0": "bazarusmoke:tobacco/filter"
+		"parts": "bazarusmoke:item/parts",
+		"particle": "#parts"
+	},
+	"elements": [
+		{
+			"from": [
+				5.36889,
+				0.0,
+				4.44444
+			],
+			"to": [
+				10.63111,
+				16.0,
+				11.55556
+			],
+			"faces": {
+				"north": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				},
+				"south": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				},
+				"east": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				},
+				"west": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				},
+				"up": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				},
+				"down": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				}
+			}
+		},
+		{
+			"from": [
+				4.44444,
+				0.0,
+				5.36889
+			],
+			"to": [
+				5.36889,
+				16.0,
+				10.63111
+			],
+			"faces": {
+				"north": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				},
+				"south": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				},
+				"east": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				},
+				"west": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				},
+				"up": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				},
+				"down": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				}
+			}
+		},
+		{
+			"from": [
+				10.63111,
+				0.0,
+				5.36889
+			],
+			"to": [
+				11.55556,
+				16.0,
+				10.63111
+			],
+			"faces": {
+				"north": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				},
+				"south": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				},
+				"east": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				},
+				"west": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				},
+				"up": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				},
+				"down": {
+					"texture": "#parts",
+					"uv": [
+						12,
+						4,
+						14,
+						6
+					]
+				}
+			}
+		}
+	],
+	"display": {
+		"gui": {
+			"rotation": [
+				15,
+				-25,
+				0
+			],
+			"translation": [
+				0,
+				0.0,
+				0.0
+			],
+			"scale": [
+				0.7937329517311178,
+				0.7937329517311178,
+				0.7937329517311178
+			]
+		},
+		"ground": {
+			"translation": [
+				0,
+				2.5,
+				0
+			],
+			"scale": [
+				0.018,
+				0.018,
+				0.018
+			]
+		},
+		"fixed": {
+			"translation": [
+				0,
+				0.0,
+				0
+			],
+			"scale": [
+				0.6984849975233837,
+				0.6984849975233837,
+				0.6984849975233837
+			]
+		},
+		"firstperson_righthand": {
+			"rotation": [
+				10,
+				-12,
+				0
+			],
+			"scale": [
+				0.018,
+				0.018,
+				0.018
+			]
+		},
+		"firstperson_lefthand": {
+			"rotation": [
+				10,
+				12,
+				0
+			],
+			"scale": [
+				0.018,
+				0.018,
+				0.018
+			]
+		},
+		"thirdperson_righthand": {
+			"rotation": [
+				10,
+				-12,
+				0
+			],
+			"scale": [
+				0.018,
+				0.018,
+				0.018
+			]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [
+				10,
+				12,
+				0
+			],
+			"scale": [
+				0.018,
+				0.018,
+				0.018
+			]
+		}
 	}
 }

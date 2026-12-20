@@ -1,1 +1,78 @@
-{"parent":"minecraft:block/cube","textures":{"up":"bazarusmoke:workstations/charger-top","down":"bazarusmoke:workstations/charger-bottom","north":"bazarusmoke:workstations/charger-front","south":"bazarusmoke:workstations/charger-back","west":"bazarusmoke:workstations/charger-left","east":"bazarusmoke:workstations/charger-right","particle":"bazarusmoke:workstations/charger-front"}}
+{
+	"parent": "minecraft:block/block",
+	"gui_light": "front",
+	"textures": {
+		"parts": "bazarusmoke:workstations/charger-atlas",
+		"particle": "#parts"
+	},
+	"elements": [
+		{
+			"from": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"to": [
+				16.0,
+				16.0,
+				16.0
+			],
+			"faces": {
+				"north": {
+					"texture": "#parts",
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					]
+				},
+				"south": {
+					"texture": "#parts",
+					"uv": [
+						2,
+						0,
+						4,
+						2
+					]
+				},
+				"east": {
+					"texture": "#parts",
+					"uv": [
+						6,
+						0,
+						8,
+						2
+					]
+				},
+				"west": {
+					"texture": "#parts",
+					"uv": [
+						4,
+						0,
+						6,
+						2
+					]
+				},
+				"up": {
+					"texture": "#parts",
+					"uv": [
+						8,
+						0,
+						10,
+						2
+					]
+				},
+				"down": {
+					"texture": "#parts",
+					"uv": [
+						10,
+						0,
+						12,
+						2
+					]
+				}
+			}
+		}
+	]
+}
