@@ -21,7 +21,12 @@ class TobaccoResources(unittest.TestCase):
 
 	def check_item_model(self, name, texture, category="tobacco"):
 		model = self.load_json(ASSETS / "models/item" / f"{name}.json")
-		self.assertEqual(model["parent"], "minecraft:item/generated")
+		parent = "minecraft:item/generated"
+		if name == "cigarette" or name.startswith(("cigarette_", "disposable_")):
+			parent = "bazarusmoke:item/held_device"
+			base = self.load_json(ASSETS / "models/item/held_device.json")
+			self.assertEqual(base["parent"], "minecraft:item/generated")
+		self.assertEqual(model["parent"], parent)
 		self.check_texture(model["textures"]["layer0"], texture, category)
 		return model
 
