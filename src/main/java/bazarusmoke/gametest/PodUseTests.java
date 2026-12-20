@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -25,7 +26,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public final class PodUseTests {
 	@GameTest(template = "empty")
 	public static void consumesAndPersists(GameTestHelper helper) {
-		FakePlayer player = player(helper);
+		PuffPlayer player = player(helper);
 		ItemStack pod = pod();
 		helper.assertTrue(StackState.power(pod) == 2, "wrong initial step");
 		puff(player, pod, 10);
@@ -56,25 +57,94 @@ public final class PodUseTests {
 	}
 
 	@GameTest(template = "empty")
-	public static void rejectsCancelledAndSwapped(GameTestHelper helper) {
-		FakePlayer player = player(helper);
+	public static void puffStartsAndUpgradesWhileHeld(GameTestHelper helper) {
+		PuffPlayer player = player(helper);
 		ItemStack pod = pod();
-		puff(player, pod, 9);
-		assertResources(helper, pod, 96, 12, 96, 3);
-		PodItem item = (PodItem) pod.getItem();
-		player.setItemInHand(InteractionHand.MAIN_HAND, pod);
-		item.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+		helper.assertTrue(StackState.setCartridge(pod, cartridge("coil_cx_m4", 96, 3, 12, "swiftness")),
+			"could not install Swiftness cartridge");
+		helper.assertTrue(StackState.setPower(pod, 4), "could not set test power");
+		player.startPuff(pod);
+		assertResources(helper, pod, 94, 11, 94, 3);
+		var started = player.getEffect(MobEffects.MOVEMENT_SPEED);
+		helper.assertTrue(started != null && started.getDuration() == 30, "potion did not apply on press");
+		player.advanceUse(24);
+		assertResources(helper, pod, 94, 11, 94, 3);
+		player.advanceUse(1);
+		assertResources(helper, pod, 92, 10, 92, 3);
+		var upgraded = player.getEffect(MobEffects.MOVEMENT_SPEED);
+		helper.assertTrue(upgraded != null && upgraded.getDuration() == 25, "potion did not extend at tick 25");
+		player.advanceUse(30);
+		assertResources(helper, pod, 92, 10, 92, 3);
+		helper.assertTrue(!player.hasEffect(MobEffects.MOVEMENT_SPEED), "holding refreshed the potion after the upgrade");
+		player.releaseUsingItem();
+		assertResources(helper, pod, 92, 10, 92, 3);
+		helper.assertTrue(!player.hasEffect(MobEffects.MOVEMENT_SPEED), "release reapplied the potion");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void lastBurntPuffCanStillUpgrade(GameTestHelper helper) {
+		PuffPlayer player = player(helper);
+		ItemStack pod = pod();
+		helper.assertTrue(StackState.setCartridge(pod, cartridge("coil_cx_m4", 0, 1, 12)), "could not install burnt coil");
+		player.startPuff(pod);
+		assertResources(helper, pod, 95, 11, 0, 0);
+		player.advanceUse(25);
+		assertResources(helper, pod, 94, 10, 0, 0);
+		player.advanceUse(25);
+		player.releaseUsingItem();
+		assertResources(helper, pod, 94, 10, 0, 0);
+		puff(player, pod, 25);
+		assertResources(helper, pod, 94, 10, 0, 0);
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void cancellationAndSwapsKeepOnlyTheStartCost(GameTestHelper helper) {
+		PuffPlayer player = player(helper);
+		ItemStack pod = pod();
+		puff(player, pod, 0);
+		assertResources(helper, pod, 95, 11, 95, 3);
+		player.startPuff(pod);
+		player.advanceUse(24);
 		player.stopUsingItem();
-		item.releaseUsing(pod, helper.getLevel(), player, item.getUseDuration(pod) - 25);
-		assertResources(helper, pod, 96, 12, 96, 3);
-		item.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+		player.advanceUse(1);
+		assertResources(helper, pod, 94, 10, 94, 3);
+		player.startPuff(pod);
+		player.advanceUse(24);
 		ItemStack replacement = pod.copy();
 		player.setItemInHand(InteractionHand.MAIN_HAND, replacement);
-		helper.assertTrue(!item.canContinueUsing(pod, replacement), "replacement continued the use");
-		item.releaseUsing(pod, helper.getLevel(), player, item.getUseDuration(pod) - 25);
-		assertResources(helper, pod, 96, 12, 96, 3);
-		assertResources(helper, replacement, 96, 12, 96, 3);
-		player.stopUsingItem();
+		player.advanceUse(1);
+		player.releaseUsingItem();
+		assertResources(helper, pod, 93, 9, 93, 3);
+		assertResources(helper, replacement, 93, 9, 93, 3);
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void deathKeepsOnlyTheStartCost(GameTestHelper helper) {
+		PuffPlayer player = player(helper);
+		ItemStack pod = pod();
+		player.startPuff(pod);
+		player.advanceUse(24);
+		player.setHealth(0);
+		player.advanceUse(1);
+		player.releaseUsingItem();
+		assertResources(helper, pod, 95, 11, 95, 3);
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void mutationDoesNotOverwriteNewPower(GameTestHelper helper) {
+		PuffPlayer player = player(helper);
+		ItemStack pod = pod();
+		player.startPuff(pod);
+		player.advanceUse(24);
+		helper.assertTrue(PodItem.changePower(pod, 1), "could not change power mid-puff");
+		player.advanceUse(1);
+		player.releaseUsingItem();
+		assertResources(helper, pod, 95, 11, 95, 3);
+		helper.assertTrue(StackState.power(pod) == 3, "upgrade replaced the changed power");
 		helper.succeed();
 	}
 
@@ -101,19 +171,36 @@ public final class PodUseTests {
 		helper.succeed();
 	}
 
-	private static FakePlayer player(GameTestHelper helper) {
-		FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "PodUseTest"));
-		var pos = helper.absolutePos(net.minecraft.core.BlockPos.ZERO);
-		player.setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
-		return player;
+	private static PuffPlayer player(GameTestHelper helper) {
+		return new PuffPlayer(helper);
 	}
 
-	private static void puff(FakePlayer player, ItemStack pod, int ticks) {
-		PodItem item = (PodItem) pod.getItem();
-		player.setItemInHand(InteractionHand.MAIN_HAND, pod);
-		item.use(player.level(), player, InteractionHand.MAIN_HAND);
-		item.releaseUsing(pod, player.level(), player, item.getUseDuration(pod) - ticks);
-		player.stopUsingItem();
+	private static void puff(PuffPlayer player, ItemStack pod, int ticks) {
+		player.startPuff(pod);
+		player.advanceUse(ticks);
+		player.releaseUsingItem();
+	}
+
+	private static final class PuffPlayer extends FakePlayer {
+		private PuffPlayer(GameTestHelper helper) {
+			super(helper.getLevel(), new GameProfile(UUID.randomUUID(), "PodUseTest"));
+			var pos = helper.absolutePos(net.minecraft.core.BlockPos.ZERO);
+			setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
+		}
+
+		private void startPuff(ItemStack pod) {
+			setItemInHand(InteractionHand.MAIN_HAND, pod);
+			pod.getItem().use(level(), this, InteractionHand.MAIN_HAND);
+		}
+
+		private void advanceUse(int ticks) {
+			for (int tick = 0; tick < ticks; tick++) {
+				tickEffects();
+				if (isUsingItem()) {
+					updateUsingItem(getItemInHand(getUsedItemHand()));
+				}
+			}
+		}
 	}
 
 	private static ItemStack pod() {
@@ -129,10 +216,14 @@ public final class PodUseTests {
 	}
 
 	private static ItemStack cartridge(String coilId, int life, int burntPuffs, int units) {
+		return cartridge(coilId, life, burntPuffs, units, "water");
+	}
+
+	private static ItemStack cartridge(String coilId, int life, int burntPuffs, int units, String potion) {
 		ItemStack coil = stack(coilId);
 		StackState.setCoilState(coil, life, burntPuffs);
 		ItemStack tank = stack("tank_t12");
-		Liquid.write(tank, new Liquid(new ResourceLocation("minecraft", "water"), 0), units);
+		Liquid.write(tank, new Liquid(new ResourceLocation("minecraft", potion), 0), units);
 		return StackState.assemble(ModItems.byId("cartridge"), List.of(tank, coil, stack("mouthpiece")));
 	}
 

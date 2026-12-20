@@ -18,13 +18,14 @@ public final class PuffRulesCheck {
 		checkCoilExhaustion();
 		checkDryPuffs();
 		checkInvalidInputs();
+		checkLiveStrength();
 		System.out.println("PuffRulesCheck passed");
 	}
 
 	private static void checkHoldTimes() {
-		assert plan(9, 2, 8, 24, 40, 3).isEmpty() : "release before 10 ticks";
 		Puff shortPuff = new Puff(false, 1, 1, 1, 20, false);
-		expect(shortPuff, plan(10, 2, 8, 24, 40, 3));
+		expect(shortPuff, plan(0, 2, 8, 24, 40, 3));
+		expect(shortPuff, plan(9, 2, 8, 24, 40, 3));
 		expect(shortPuff, plan(24, 2, 8, 24, 40, 3));
 		Puff longPuff = new Puff(true, 2, 2, 2, 40, false);
 		expect(longPuff, plan(25, 2, 8, 24, 40, 3));
@@ -74,6 +75,36 @@ public final class PuffRulesCheck {
 		assert plan(25, 2, 8, 24, -1, 3).isEmpty() : "negative coil life";
 		assert plan(25, 2, 8, 24, 40, -1).isEmpty() : "negative burnt allowance";
 		assert plan(25, 2, 8, 24, 0, 4).isEmpty() : "burnt allowance above range";
+	}
+
+	private static void checkLiveStrength() {
+		var low = new PuffRules.Draw(2, 0, false, false, 4, 40, 40).at(0);
+		var strong = new PuffRules.Draw(8, 3, false, false, 8, 160, 160);
+		var start = strong.at(0);
+		var mid = strong.at(10);
+		var peak = strong.at(25);
+		assert low.particles() > 8 : "low power vapor must beat the old one-shot count";
+		assert start.particles() > 20 && start.strength() > 48 : "high power must beat the old short puff";
+		assert peak.particles() > 40 && peak.strength() > 72 : "high power must beat the old long puff";
+		assert start.particles() < mid.particles() && mid.particles() < peak.particles() : "vapor did not ramp up";
+		assert start.strength() < mid.strength() && mid.strength() < peak.strength() : "throat hit did not ramp up";
+		assert peak.equals(strong.at(Integer.MAX_VALUE)) : "hold intensity must stop growing";
+		var morePower = new PuffRules.Draw(4, 0, false, false, 4, 40, 40).at(0);
+		var moreNicotine = new PuffRules.Draw(2, 1, false, false, 4, 40, 40).at(0);
+		var betterCoil = new PuffRules.Draw(2, 0, false, false, 8, 96, 96).at(0);
+		var worn = new PuffRules.Draw(2, 0, false, false, 4, 40, 1).at(0);
+		var burnt = new PuffRules.Draw(2, 0, false, true, 4, 40, 0).at(0);
+		var smoke = new PuffRules.Draw(2, 0, true, false, 4, 40, 40).at(0);
+		var cigarette = new PuffRules.Draw(2, 3, true, false, 0, 0, 0);
+		assert cigarette.at(0).strength() > 64 && cigarette.at(25).strength() > 96 : "strong smoke must beat the old hit";
+		for (var output : new PuffRules.Strength[] {morePower, moreNicotine, betterCoil, smoke}) {
+			assert output.particles() > low.particles() && output.strength() > low.strength() : output;
+		}
+		assert worn.particles() < low.particles() && worn.strength() > low.strength() : worn;
+		assert burnt.particles() < worn.particles() && burnt.strength() > worn.strength() : burnt;
+		var extreme = new PuffRules.Draw(100, 100, true, true, 100, Integer.MAX_VALUE, Integer.MAX_VALUE).at(100);
+		assert extreme.particles() > 0 && extreme.particles() <= 64 : extreme;
+		assert extreme.strength() > 0 && extreme.strength() <= 100 && extreme.ticks() > 0 && extreme.ticks() <= 100 : extreme;
 	}
 
 	private static void expect(Puff expected, Optional<Puff> actual) {

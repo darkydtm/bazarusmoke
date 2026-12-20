@@ -1,16 +1,26 @@
 package bazarusmoke.gametest;
 
+import bazarusmoke.catalog.ModItems;
+import bazarusmoke.item.DisposableItem;
 import bazarusmoke.item.Liquid;
+import bazarusmoke.item.StackState;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -108,6 +118,88 @@ public final class LiquidTests {
 		ItemStack arrow = PotionUtils.setPotion(new ItemStack(Items.TIPPED_ARROW), Potions.WATER);
 		helper.assertTrue(Liquid.fromPotion(arrow, 0).isEmpty(), "mixer must reject other items with potion data");
 		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void liquidContainerTooltipsShowRealContents(GameTestHelper helper) {
+		ItemStack bottle = stack("liquid_bottle");
+		ItemStack capsule = stack("capsule_filled");
+		ItemStack emptyCapsule = stack("capsule_empty");
+		ItemStack disposable = stack("disposable_bc5000");
+		ItemStack cigarette = stack("cigarette");
+		for (ItemStack empty : List.of(bottle, capsule, emptyCapsule, disposable, cigarette)) {
+			helper.assertTrue(tooltip(helper, empty, "contents.composition") == null,
+				"empty or uninitialized item should not advertise a composition");
+		}
+		Liquid liquid = new Liquid(new ResourceLocation("minecraft", "strong_swiftness"), 2);
+		Liquid.write(bottle, liquid, 7);
+		Liquid.write(capsule, liquid, 6);
+		DisposableItem.initialize(disposable, liquid);
+		Liquid.write(cigarette, liquid, 6);
+		for (ItemStack filled : List.of(bottle, capsule, disposable, cigarette)) {
+			assertTooltip(helper, filled, "contents.composition", Component.translatable("tooltip.bazarusmoke.contents.strong",
+				Component.translatable("item.minecraft.potion.effect.swiftness")), 2);
+		}
+		assertTooltip(helper, bottle, "contents.liquid", 7, 12);
+		assertTooltip(helper, capsule, "contents.liquid", 6, 6);
+		assertTooltip(helper, emptyCapsule, "contents.liquid", 0, 6);
+		assertTooltip(helper, disposable, "contents.liquid", 6, 6);
+		assertTooltip(helper, cigarette, "contents.tobacco", 6, 6);
+		Liquid.write(capsule, liquid, 5);
+		helper.assertTrue(tooltip(helper, capsule, "contents.composition") == null, "invalid capsule fill should not be shown");
+		Liquid.clear(disposable);
+		assertTooltip(helper, disposable, "contents.liquid", 0, 6);
+		helper.assertTrue(tooltip(helper, disposable, "contents.composition") == null, "spent disposable should not advertise a composition");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void assembledDeviceTooltipsShowInstalledState(GameTestHelper helper) {
+		ItemStack shell = stack("pod_xros");
+		assertTooltip(helper, shell, "device.unassembled");
+		helper.assertTrue(tooltip(helper, shell, "device.power") == null, "unassembled pod should not advertise power");
+		ItemStack battery = stack("battery_bx_48p");
+		StackState.setCharge(battery, 7);
+		assertTooltip(helper, battery, "device.charge", 7, 48);
+		ItemStack pod = StackState.assemble(shell.getItem(), List.of(stack("housing_xros"), battery, stack("board_px_350")));
+		assertTooltip(helper, pod, "device.no_cartridge");
+		helper.assertTrue(tooltip(helper, pod, "contents.liquid") == null, "missing cartridge should not appear as an empty tank");
+		ItemStack tank = stack("tank_t08");
+		ItemStack coil = stack("coil_cx_m3");
+		StackState.setCoilState(coil, 9, 3);
+		assertTooltip(helper, coil, "device.coil_life", 9, 64);
+		assertTooltip(helper, tank, "contents.liquid", 0, 8);
+		Liquid.write(tank, new Liquid(new ResourceLocation("minecraft", "water"), 0), 3);
+		ItemStack cartridge = StackState.assemble(stack("cartridge").getItem(), List.of(tank, coil, stack("mouthpiece")));
+		helper.assertTrue(StackState.setCartridge(pod, cartridge) && StackState.setPower(pod, 3), "fixture must accept cartridge and power");
+		assertTooltip(helper, cartridge, "contents.liquid", 3, 8);
+		assertTooltip(helper, pod, "device.power", "1.5");
+		assertTooltip(helper, pod, "device.charge", 7, 48);
+		assertTooltip(helper, pod, "device.coil_life", 9, 64);
+		assertTooltip(helper, pod, "contents.liquid", 3, 8);
+		assertTooltip(helper, pod, "contents.composition", Component.translatable("item.minecraft.potion.effect.water"), 0);
+		helper.succeed();
+	}
+
+	private static ItemStack stack(String id) {
+		return new ItemStack(ModItems.byId(id));
+	}
+
+	private static TranslatableContents tooltip(GameTestHelper helper, ItemStack stack, String key) {
+		CompoundTag tag = stack.getTag();
+		CompoundTag before = tag == null ? null : tag.copy();
+		List<Component> lines = new ArrayList<>();
+		stack.getItem().appendHoverText(stack, null, lines, TooltipFlag.Default.NORMAL);
+		helper.assertTrue(Objects.equals(before, stack.getTag()), "hover must not mutate " + stack);
+		return lines.stream().map(Component::getContents).filter(TranslatableContents.class::isInstance)
+			.map(TranslatableContents.class::cast).filter(line -> line.getKey().equals("tooltip.bazarusmoke." + key))
+			.findFirst().orElse(null);
+	}
+
+	private static void assertTooltip(GameTestHelper helper, ItemStack stack, String key, Object... arguments) {
+		var line = tooltip(helper, stack, key);
+		helper.assertTrue(line != null && Arrays.equals(line.getArgs(), arguments),
+			"missing tooltip line or wrong arguments for " + key + " in " + stack);
 	}
 
 	private static void assertEmptyLiquid(GameTestHelper helper, ItemStack holder, String message) {

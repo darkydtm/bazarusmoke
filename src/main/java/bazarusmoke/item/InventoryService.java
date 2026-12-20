@@ -13,8 +13,8 @@ import net.minecraft.world.item.Items;
 import net.minecraftforge.registries.ForgeRegistries;
 
 public final class InventoryService {
+	public static final int BOTTLE_CAPACITY = 12;
 	private static final ResourceLocation LIQUID_BOTTLE = new ResourceLocation(Bazarusmoke.MOD_ID, "liquid_bottle");
-	private static final int BOTTLE_CAPACITY = 12;
 
 	private InventoryService() {}
 

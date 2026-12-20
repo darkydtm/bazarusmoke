@@ -2,16 +2,13 @@ package bazarusmoke.use;
 
 import bazarusmoke.catalog.ModItems;
 import bazarusmoke.item.InventoryService;
+import bazarusmoke.item.ItemDetails;
 import bazarusmoke.item.Liquid;
 import bazarusmoke.item.PartItem;
 import bazarusmoke.item.StackState;
 import java.util.List;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
@@ -51,17 +48,14 @@ public class PodItem extends PuffItem {
 	@Override
 	public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
 		ModItems.definition(stack).ifPresent(part -> PartItem.appendPartTooltip(part, tooltip));
+		ItemDetails.appendPod(stack, tooltip);
 	}
 
 	@Override
-	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-		var result = super.use(level, player, hand);
-		if (!level.isClientSide && result.getResult() == InteractionResult.FAIL && !player.isUsingItem()) {
-			String key = StackState.children(result.getObject()).isPresent()
-				? "message.bazarusmoke.pod.install_cartridge" : "message.bazarusmoke.pod.invalid";
-			player.displayClientMessage(Component.translatable(key), true);
-		}
-		return result;
+	protected void explainFailedStart(ItemStack stack, ServerPlayer player) {
+		String key = StackState.children(stack).isPresent()
+			? "message.bazarusmoke.pod.install_cartridge" : "message.bazarusmoke.pod.invalid";
+		player.displayClientMessage(Component.translatable(key), true);
 	}
 
 	@Override
@@ -70,39 +64,36 @@ public class PodItem extends PuffItem {
 	}
 
 	@Override
-	protected void onPuff(ItemStack stack, ServerLevel level, ServerPlayer player, int heldTicks) {
-		var parts = StackState.children(stack).orElse(null);
-		if (parts == null) {
-			return;
-		}
-		ItemStack cartridge = parts.cartridge().orElse(ItemStack.EMPTY);
-		var cartridgeParts = StackState.children(cartridge).orElse(null);
-		if (cartridgeParts == null) {
-			return;
-		}
+	protected Dose preparePuff(ItemStack draft, ServerPlayer player, int heldTicks) {
+		var parts = StackState.children(draft).orElseThrow();
+		ItemStack cartridge = parts.cartridge().orElseThrow();
+		var cartridgeParts = StackState.children(cartridge).orElseThrow();
 		ItemStack battery = parts.battery();
 		ItemStack coil = cartridgeParts.coil();
 		ItemStack tank = cartridgeParts.tank();
 		Liquid liquid = Liquid.read(tank).orElse(null);
-		int power = StackState.power(stack);
+		int power = StackState.power(draft);
 		int charge = StackState.charge(battery);
 		int life = StackState.coilLife(coil);
 		int burntPuffs = StackState.burntPuffs(coil);
 		int units = Liquid.units(tank);
 		if (liquid == null) {
 			player.displayClientMessage(Component.translatable("message.bazarusmoke.pod.empty_tank"), true);
-			return;
+			return null;
 		}
 		var puff = PuffRules.plan(heldTicks, power, units, charge, life, burntPuffs).orElse(null);
 		if (puff == null) {
 			String key = life == 0 && burntPuffs == 0 ? "message.bazarusmoke.pod.replace_coil"
 				: charge < (power + 1) / 2 ? "message.bazarusmoke.pod.low_charge" : "message.bazarusmoke.pod.low_liquid";
 			player.displayClientMessage(Component.translatable(key), true);
-			return;
+			return null;
+		}
+		if (heldTicks >= PuffRules.LONG_PUFF_TICKS && !puff.longPuff()) {
+			return null;
 		}
 		StackState.setCharge(battery, charge - puff.spentCharge());
 		if (!StackState.setCoilState(coil, life - puff.spentLife(), puff.burnt() ? burntPuffs - 1 : burntPuffs)) {
-			return;
+			return null;
 		}
 		int remainingUnits = units - puff.spentLiquid();
 		if (remainingUnits == 0) {
@@ -110,14 +101,12 @@ public class PodItem extends PuffItem {
 		} else {
 			Liquid.write(tank, liquid, remainingUnits);
 		}
-		ItemStack candidate = stack.copy();
 		if (!StackState.setTank(cartridge, tank) || !StackState.setCoil(cartridge, coil)
-			|| !StackState.setCartridge(candidate, cartridge) || !StackState.setBattery(candidate, battery)) {
-			return;
+			|| !StackState.setCartridge(draft, cartridge) || !StackState.setBattery(draft, battery)) {
+			return null;
 		}
-		stack.setTag(candidate.getTag());
-		player.getInventory().setChanged();
-		applyPuff(level, player, liquid.resolvePotion(), puff.durationTicks(), puff.spentLiquid(), puff.burnt());
-		PuffVisuals.emit(level, player, PuffVisuals.Kind.VAPOR, power, puff.longPuff(), liquid.nicotine(), puff.burnt());
+		var coilPart = ModItems.definition(coil).orElseThrow();
+		return new Dose(puff, liquid.resolvePotion(), new PuffRules.Draw(power, liquid.nicotine(), false, puff.burnt(),
+			coilPart.maxStep(), coilPart.capacity(), life));
 	}
 }

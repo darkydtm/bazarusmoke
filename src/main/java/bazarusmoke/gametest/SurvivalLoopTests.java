@@ -136,7 +136,7 @@ public final class SurvivalLoopTests {
 	}
 
 	private static void assertPuff(GameTestHelper helper, PuffPlayer player, ItemStack pod, int duration) {
-		player.shortPuff(helper, pod);
+		helper.assertTrue(player.shortPuff(helper, pod), "player did not start using the registered pod");
 		var effect = player.getEffect(MobEffects.MOVEMENT_SPEED);
 		helper.assertTrue(effect != null && effect.getAmplifier() == 1 && effect.getDuration() == duration,
 			"expected Swiftness II for " + duration + " ticks");
@@ -144,9 +144,8 @@ public final class SurvivalLoopTests {
 
 	private static void assertBlockedPuff(GameTestHelper helper, PuffPlayer player, ItemStack pod) {
 		var before = pod.copy();
-		player.shortPuff(helper, pod);
-		helper.assertTrue(!player.hasEffect(MobEffects.MOVEMENT_SPEED) && ItemStack.matches(pod, before),
-			"blocked puff changed the pod or applied an effect");
+		helper.assertTrue(!player.shortPuff(helper, pod) && !player.hasEffect(MobEffects.MOVEMENT_SPEED)
+			&& ItemStack.matches(pod, before), "blocked puff started, changed the pod, or applied an effect");
 	}
 
 	private static WorkstationBlockEntity station(GameTestHelper helper, BlockPos pos, Block block) {
@@ -204,18 +203,15 @@ public final class SurvivalLoopTests {
 			return result;
 		}
 
-		private void shortPuff(GameTestHelper helper, ItemStack pod) {
+		private boolean shortPuff(GameTestHelper helper, ItemStack pod) {
 			removeEffect(MobEffects.MOVEMENT_SPEED);
 			setItemInHand(InteractionHand.MAIN_HAND, pod);
 			helper.assertTrue(getMainHandItem() == pod, "pod is not in the selected hotbar slot");
 			pod.getItem().use(level(), this, InteractionHand.MAIN_HAND);
-			helper.assertTrue(isUsingItem() && getUseItem() == pod, "player did not start using the registered pod");
-			// advance only item use; a fake player does not tick on its own
-			for (int tick = 0; tick < 10; tick++) {
-				updateUsingItem(pod);
-			}
+			boolean started = isUsingItem() && getUseItem() == pod;
 			releaseUsingItem();
 			helper.assertTrue(!isUsingItem(), "player did not release the pod");
+			return started;
 		}
 	}
 }

@@ -18,6 +18,18 @@ JEI_FORMATS = {
 	'tooltip.bazarusmoke.jei.needs_charge': 0,
 	'tooltip.bazarusmoke.jei.charge_example': 2,
 }
+ITEM_FORMATS = {
+	'tooltip.bazarusmoke.contents.liquid': 2,
+	'tooltip.bazarusmoke.contents.composition': 2,
+	'tooltip.bazarusmoke.contents.strong': 1,
+	'tooltip.bazarusmoke.contents.extended': 1,
+	'tooltip.bazarusmoke.contents.tobacco': 2,
+	'tooltip.bazarusmoke.device.charge': 2,
+	'tooltip.bazarusmoke.device.coil_life': 2,
+	'tooltip.bazarusmoke.device.power': 1,
+	'tooltip.bazarusmoke.device.unassembled': 0,
+	'tooltip.bazarusmoke.device.no_cartridge': 0,
+}
 
 
 def unique_keys(pairs):
@@ -68,7 +80,7 @@ def main():
 	if missing:
 		raise SystemExit(f'Missing localization files: {", ".join(missing)}')
 	reference = read_locale('en_us')
-	for key, count in JEI_FORMATS.items():
+	for key, count in (JEI_FORMATS | ITEM_FORMATS).items():
 		expected = Counter(range(1, count + 1))
 		if reference.get(key) != expected:
 			raise SystemExit(f'en_us: {key}: missing or does not have {count} format arguments')

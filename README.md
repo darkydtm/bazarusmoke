@@ -33,11 +33,12 @@ items in each workstation yourself.
   bottle on the cursor to refill it. Right-click a pod with a compatible
   cartridge on the cursor to insert or swap it, or use an empty cursor to remove
   the installed cartridge.
-- Hold right-click with the device in hand, then release to take a puff. A tap
-  uses nothing; hold for about half a second for a short puff or at least 1.25
-  seconds for a long one. Higher pod power gives longer effects and consumes
-  more resources. Use `[` to lower power and `]` to raise it by default; both
-  keys can be rebound in Controls. An optional screen shows exact readings.
+- Press right-click with the device in hand to take a short puff immediately.
+  Smoke or vapor and throat hit build while you hold. At 1.25 seconds, the puff
+  becomes a long one if the device had enough resources when you started.
+  Higher pod power gives longer effects and consumes more resources. Use `[` to
+  lower power and `]` to raise it by default; both keys can be rebound in
+  Controls. An optional screen shows exact readings.
 - Put a battery or assembled pod and redstone in the Charger. Each charging
   cycle takes eight seconds and spends one redstone. Replace a spent coil to
   keep using the pod.
