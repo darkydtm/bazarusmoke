@@ -21,15 +21,15 @@ public final class PowerPacketTests {
 		var player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "PowerPacketTest"));
 		ModNetwork.changePower(player, 1);
 		helper.assertTrue(ModNetwork.selectedPod(player).isEmpty(), "expected no selected pod");
-		ItemStack limited = pod("battery_xros_bx_96x", "coil_xros_cx_w2");
-		ItemStack full = pod("battery_xros_bx_96x", "coil_xros_cx_m4");
+		ItemStack limited = pod("battery_bx_96x", "coil_cx_w2");
+		ItemStack full = pod("battery_bx_96x", "coil_cx_m4");
 		player.setItemInHand(InteractionHand.MAIN_HAND, limited);
 		player.setItemInHand(InteractionHand.OFF_HAND, full);
 		helper.assertTrue(ModNetwork.selectedPod(player) == limited, "main hand must win when idle");
 		helper.assertTrue(StackState.setPower(limited, 4) && StackState.setPower(full, 4), "could not set initial power");
 		ModNetwork.changePower(player, 1);
 		helper.assertTrue(StackState.power(limited) == 4 && StackState.power(full) == 4, "must not bypass the coil limit");
-		ItemStack batteryLimited = pod("battery_xros_bx_24", "coil_xros_cx_m4");
+		ItemStack batteryLimited = pod("battery_bx_24", "coil_cx_m4");
 		helper.assertTrue(StackState.setPower(batteryLimited, 4), "could not set battery-limited power");
 		player.setItemInHand(InteractionHand.MAIN_HAND, batteryLimited);
 		ModNetwork.changePower(player, 1);
@@ -51,8 +51,8 @@ public final class PowerPacketTests {
 
 	private static ItemStack pod(String battery, String coil) {
 		ItemStack pod = StackState.assemble(ModItems.byId("pod_xros"), List.of(stack("housing_xros"),
-			stack(battery), stack("board_xros_px_450")));
-		ItemStack cartridge = StackState.assemble(ModItems.byId("cartridge_xros"), List.of(stack("tank_xros_t12"),
+			stack(battery), stack("board_px_450")));
+		ItemStack cartridge = StackState.assemble(ModItems.byId("cartridge"), List.of(stack("tank_t12"),
 			stack(coil), stack("mouthpiece")));
 		if (!StackState.setCartridge(pod, cartridge)) {
 			throw new IllegalStateException("cannot assemble test pod");
