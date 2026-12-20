@@ -27,9 +27,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.MissingMappingsEvent;
 import net.minecraftforge.registries.RegistryObject;
 
 public final class ModItems {
@@ -82,6 +84,16 @@ public final class ModItems {
 		BLOCKS.register(bus);
 		ITEMS.register(bus);
 		TABS.register(bus);
+		MinecraftForge.EVENT_BUS.addListener(ModItems::remapLegacyParts);
+	}
+
+	private static void remapLegacyParts(MissingMappingsEvent event) {
+		for (var mapping : event.getMappings(Registries.ITEM, Bazarusmoke.MOD_ID)) {
+			String canonical = Catalog.legacyIds().get(mapping.getKey().getPath());
+			if (canonical != null) {
+				mapping.remap(byId(canonical));
+			}
+		}
 	}
 
 	public static Item part(Catalog.Part part) {

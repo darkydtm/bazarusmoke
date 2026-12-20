@@ -4,6 +4,7 @@ import bazarusmoke.catalog.Catalog;
 import bazarusmoke.catalog.Catalog.Family;
 import bazarusmoke.catalog.Catalog.Kind;
 import bazarusmoke.catalog.ModItems;
+import bazarusmoke.item.Liquid;
 import bazarusmoke.item.StackState;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,11 +29,11 @@ public final class CatalogTests {
 		for (Family family : Family.values()) {
 			var parts = Catalog.parts().stream().filter(part -> part.family() == family).toList();
 			if (family == Family.UNIVERSAL) {
-				helper.assertTrue(parts.size() == 2 && parts.stream().anyMatch(part -> part.kind() == Kind.SCREEN)
+				helper.assertTrue(parts.size() == 31 && parts.stream().anyMatch(part -> part.kind() == Kind.SCREEN)
 					&& parts.stream().anyMatch(part -> part.kind() == Kind.MOUTHPIECE), "wrong universal parts");
 			} else {
-				helper.assertTrue(parts.size() == 31, "expected 28 variants and three shells for " + family);
-				for (Kind kind : List.of(Kind.HOUSING, Kind.POD, Kind.CARTRIDGE)) {
+				helper.assertTrue(parts.size() == 2, "expected two shells for " + family);
+				for (Kind kind : List.of(Kind.HOUSING, Kind.POD)) {
 					helper.assertTrue(parts.stream().filter(part -> part.kind() == kind).count() == 1, "missing or duplicate " + kind);
 				}
 			}
@@ -55,15 +56,15 @@ public final class CatalogTests {
 
 	@GameTest(template = "empty")
 	public static void assemblesOnlyCompatibleSingleParts(GameTestHelper helper) {
-		ItemStack battery = stack("battery_xros_bx_24");
-		helper.assertTrue(StackState.charge(battery) == 24 && StackState.charge(stack("battery_xros_bx_96x")) == 96,
+		ItemStack battery = stack("battery_bx_24");
+		helper.assertTrue(StackState.charge(battery) == 24 && StackState.charge(stack("battery_bx_96x")) == 96,
 			"fresh battery charge differs from catalog");
 		StackState.setCharge(battery, 7);
 		battery.getOrCreateTag().putString("custom_marker", "preserve me");
 		ItemStack housing = stack("housing_xros");
-		ItemStack board = stack("board_xros_px_200");
+		ItemStack board = stack("board_px_200");
 		for (List<ItemStack> invalid : List.of(List.of(housing, battery), List.of(housing, battery, battery),
-			List.of(housing, battery, stack("board_aegis_px_200")), List.of(housing, battery, stack("mouthpiece")),
+			List.of(stack("housing_aegis"), battery, board), List.of(housing, battery, stack("mouthpiece")),
 			List.of(housing, battery, board, stack("screen"), stack("screen")))) {
 			helper.assertTrue(StackState.assemble(ModItems.byId("pod_xros"), invalid).isEmpty(), "invalid assembly accepted");
 		}
@@ -87,8 +88,8 @@ public final class CatalogTests {
 	public static void rejectsExplicitCorruption(GameTestHelper helper) {
 		ItemStack pod = pod();
 		List<ItemStack> invalid = new ArrayList<>();
-		for (String id : List.of("bazarusmoke:not_a_battery", "minecraft:stick", "bazarusmoke:board_xros_px_450",
-			"bazarusmoke:battery_aegis_bx_96x", "bazarusmoke:battery_xros_bx_96x/")) {
+		for (String id : List.of("bazarusmoke:not_a_battery", "minecraft:stick", "bazarusmoke:board_px_450",
+			"bazarusmoke:battery_unknown_bx_96x", "bazarusmoke:battery_xros_bx_96x/")) {
 			ItemStack bad = pod.copy();
 			state(bad).getCompound("battery").putString("id", id);
 			invalid.add(bad);
@@ -128,7 +129,7 @@ public final class CatalogTests {
 			helper.assertTrue(StackState.children(bad).isEmpty() && StackState.power(bad) == -1
 				&& StackState.powerSteps(bad).isEmpty(), "decoded malformed pod: " + bad);
 		}
-		ItemStack battery = stack("battery_xros_bx_24");
+		ItemStack battery = stack("battery_bx_24");
 		battery.getOrCreateTag().putString(STATE, "not a compound");
 		StackState.setCharge(battery, 7);
 		helper.assertTrue(StackState.charge(battery) == -1 && battery.getTag().getString(STATE).equals("not a compound"),
@@ -138,7 +139,7 @@ public final class CatalogTests {
 		helper.assertTrue(StackState.charge(battery) == -1, "incorrect charge type accepted");
 		state(battery).remove("charge");
 		helper.assertTrue(StackState.charge(battery) == -1, "explicit empty state treated as fresh");
-		ItemStack coil = stack("coil_xros_cx_w2");
+		ItemStack coil = stack("coil_cx_w2");
 		coil.getOrCreateTag().put(STATE, new CompoundTag());
 		state(coil).putInt("coil_life", 0);
 		helper.assertTrue(StackState.coilLife(coil) == -1 && StackState.burntPuffs(coil) == -1
@@ -147,23 +148,60 @@ public final class CatalogTests {
 	}
 
 	@GameTest(template = "empty")
+	public static void readsLegacyNestedPartsWithoutChangingStoredTags(GameTestHelper helper) {
+		ItemStack pod = pod();
+		ItemStack coil = stack("coil_cx_m4xl");
+		helper.assertTrue(StackState.setCoilState(coil, 13, 1), "could not prepare used coil");
+		ItemStack cartridge = cartridge(coil);
+		ItemStack tank = StackState.children(cartridge).orElseThrow().tank();
+		Liquid liquid = new Liquid(new ResourceLocation("minecraft", "water"), 2);
+		Liquid.write(tank, liquid, 5);
+		helper.assertTrue(StackState.setTank(cartridge, tank) && StackState.setCartridge(pod, cartridge)
+			&& StackState.setPower(pod, 7), "could not prepare loaded pod");
+
+		CompoundTag podTag = state(pod);
+		podTag.getCompound("battery").putString("id", "bazarusmoke:battery_xros_bx_96x");
+		podTag.getCompound("board").putString("id", "bazarusmoke:board_xros_px_450");
+		CompoundTag cartridgeStack = podTag.getCompound("cartridge");
+		cartridgeStack.putString("id", "bazarusmoke:cartridge_xros");
+		CompoundTag cartridgeTag = cartridgeStack.getCompound("tag").getCompound(STATE);
+		cartridgeTag.getCompound("coil").putString("id", "bazarusmoke:coil_xros_cx_m4xl");
+		cartridgeTag.getCompound("tank").putString("id", "bazarusmoke:tank_xros_t06");
+		CompoundTag before = podTag.copy();
+
+		var parts = StackState.children(pod).orElseThrow();
+		ItemStack restored = parts.cartridge().orElseThrow();
+		var stored = StackState.children(restored).orElseThrow();
+		helper.assertTrue(parts.battery().is(ModItems.byId("battery_bx_96x")) && StackState.charge(parts.battery()) == 7
+			&& parts.board().is(ModItems.byId("board_px_450")) && StackState.power(pod) == 7, "legacy pod state was lost");
+		helper.assertTrue(restored.is(ModItems.byId("cartridge")) && ItemStack.matches(stored.tank(), tank)
+			&& ItemStack.matches(stored.coil(), coil), "legacy cartridge state was lost");
+		helper.assertTrue(before.equals(podTag), "legacy read changed the incoming tag");
+
+		cartridgeTag.getCompound("coil").putInt("Count", 257);
+		helper.assertTrue(StackState.children(pod).isEmpty(), "legacy child bypassed count validation");
+		cartridgeTag.getCompound("coil").putByte("Count", (byte) 1);
+		cartridgeTag.getCompound("coil").putString("id", "bazarusmoke:tank_xros_t06");
+		helper.assertTrue(StackState.children(pod).isEmpty(), "legacy child bypassed slot validation");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
 	public static void swapsWithoutRefillingNestedParts(GameTestHelper helper) {
 		ItemStack pod = pod();
-		ItemStack coil = stack("coil_xros_cx_m4xl");
+		ItemStack coil = stack("coil_cx_m4xl");
 		helper.assertTrue(StackState.coilLife(coil) == 160 && StackState.burntPuffs(coil) == 3, "wrong fresh coil defaults");
 		helper.assertTrue(StackState.setCoilState(coil, 0, 1) && !StackState.setCoilState(coil, 161, 1)
 			&& !StackState.setCoilState(coil, 0, 4), "coil bounds not enforced");
 		coil.getOrCreateTag().putString("custom_marker", "used coil");
 		ItemStack first = cartridge(coil);
-		ItemStack second = cartridge(stack("coil_xros_cx_w2"));
+		ItemStack second = cartridge(stack("coil_cx_w2"));
 		helper.assertTrue(StackState.power(pod) == 2 && StackState.setCartridge(pod, first)
 			&& StackState.setPower(pod, 7), "could not install cartridge or select a half step");
 		StackState.setCoilState(coil, 0, 0);
 		pod = reload(pod);
 		ItemStack before = pod.copy();
-		ItemStack wrongFamily = StackState.assemble(ModItems.byId("cartridge_aegis"), List.of(
-			stack("tank_aegis_t06"), stack("coil_aegis_cx_w2"), stack("mouthpiece")));
-		helper.assertTrue(!StackState.setCartridge(pod, wrongFamily) && !StackState.setPower(pod, 9)
+		helper.assertTrue(!StackState.setCartridge(pod, stack("battery_bx_96x")) && !StackState.setPower(pod, 9)
 			&& ItemStack.matches(pod, before), "failed swap or power change mutated the pod");
 		ItemStack removed = StackState.children(pod).orElseThrow().cartridge().orElseThrow();
 		helper.assertTrue(StackState.setCartridge(pod, second) && StackState.power(pod) == 4
@@ -190,7 +228,7 @@ public final class CatalogTests {
 	@GameTest(template = "empty")
 	public static void updatesNestedPartsWithoutReassembling(GameTestHelper helper) {
 		ItemStack pod = pod();
-		ItemStack coil = stack("coil_xros_cx_m4xl");
+		ItemStack coil = stack("coil_cx_m4xl");
 		ItemStack cartridge = cartridge(coil);
 		helper.assertTrue(StackState.setCartridge(pod, cartridge) && StackState.setPower(pod, 7), "could not prepare pod");
 		var parts = StackState.children(cartridge).orElseThrow();
@@ -207,8 +245,8 @@ public final class CatalogTests {
 		StackState.setCharge(battery, 1);
 		ItemStack before = pod.copy();
 		ItemStack beforeCartridge = cartridge.copy();
-		helper.assertTrue(!StackState.setBattery(pod, stack("battery_xros_bx_24"))
-			&& !StackState.setTank(cartridge, stack("tank_xros_t08")) && !StackState.setCoil(cartridge, stack("coil_xros_cx_w2"))
+		helper.assertTrue(!StackState.setBattery(pod, stack("battery_bx_24"))
+			&& !StackState.setTank(cartridge, stack("tank_t08")) && !StackState.setCoil(cartridge, stack("coil_cx_w2"))
 			&& ItemStack.matches(before, pod) && ItemStack.matches(beforeCartridge, cartridge), "different model replaced a nested part");
 		pod = reload(pod);
 		var persisted = StackState.children(pod).orElseThrow();
@@ -220,15 +258,15 @@ public final class CatalogTests {
 	}
 
 	private static ItemStack pod() {
-		ItemStack battery = stack("battery_xros_bx_96x");
+		ItemStack battery = stack("battery_bx_96x");
 		StackState.setCharge(battery, 7);
-		return StackState.assemble(ModItems.byId("pod_xros"), List.of(stack("housing_xros"), battery, stack("board_xros_px_450")));
+		return StackState.assemble(ModItems.byId("pod_xros"), List.of(stack("housing_xros"), battery, stack("board_px_450")));
 	}
 
 	private static ItemStack cartridge(ItemStack coil) {
-		ItemStack tank = stack("tank_xros_t06");
+		ItemStack tank = stack("tank_t06");
 		tank.getOrCreateTag().putString("custom_marker", "tank tag");
-		return StackState.assemble(ModItems.byId("cartridge_xros"), List.of(tank, coil, stack("mouthpiece")));
+		return StackState.assemble(ModItems.byId("cartridge"), List.of(tank, coil, stack("mouthpiece")));
 	}
 
 	private static ItemStack stack(String id) {

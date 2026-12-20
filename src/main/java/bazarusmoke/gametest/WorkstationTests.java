@@ -5,6 +5,8 @@ import bazarusmoke.block.ModBlocks;
 import bazarusmoke.block.WorkstationBlock;
 import bazarusmoke.block.WorkstationBlockEntity;
 import bazarusmoke.block.WorkstationBlockEntity.Action;
+import bazarusmoke.catalog.Catalog;
+import bazarusmoke.catalog.Catalog.Kind;
 import bazarusmoke.catalog.ModItems;
 import bazarusmoke.item.Liquid;
 import bazarusmoke.item.StackState;
@@ -127,23 +129,53 @@ public final class WorkstationTests {
 	}
 
 	@GameTest(template = "empty")
+	public static void universalPartsFitEveryHousing(GameTestHelper helper) {
+		helper.setBlock(POS, ModBlocks.ASSEMBLY.get());
+		var station = entity(helper);
+		var inv = station.inventory();
+		inv.setItem(0, part("tank_t08"));
+		inv.setItem(1, part("coil_cx_w2"));
+		inv.setItem(2, part("mouthpiece"));
+		helper.assertTrue(station.tryRun(Action.ASSEMBLE), "universal cartridge did not assemble");
+		var cartridge = inv.removeItemNoUpdate(WorkstationBlockEntity.RESULT);
+		helper.assertTrue(cartridge.is(ModItems.byId("cartridge")), "wrong cartridge output");
+		for (var housing : Catalog.parts()) {
+			if (housing.kind() != Kind.HOUSING) {
+				continue;
+			}
+			inv.setItem(0, part(housing.id()));
+			inv.setItem(1, part("battery_bx_96x"));
+			inv.setItem(2, part("board_px_450"));
+			inv.setItem(3, part("screen"));
+			helper.assertTrue(station.tryRun(Action.ASSEMBLE), "universal parts did not fit " + housing.id());
+			var pod = inv.removeItemNoUpdate(WorkstationBlockEntity.RESULT);
+			var output = ModItems.definition(pod).orElseThrow();
+			helper.assertTrue(output.kind() == Kind.POD && output.family() == housing.family(), "wrong pod output");
+			helper.assertTrue(StackState.setCartridge(pod, cartridge)
+				&& ItemStack.matches(StackState.children(pod).orElseThrow().cartridge().orElseThrow(), cartridge),
+				"universal cartridge did not fit " + housing.id());
+		}
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
 	public static void podRoundTripPreservesParts(GameTestHelper helper) {
 		helper.setBlock(POS, ModBlocks.ASSEMBLY.get());
 		var station = entity(helper);
 		var inv = station.inventory();
-		var battery = part("battery_xros_bx_96x");
+		var battery = part("battery_bx_96x");
 		StackState.setCharge(battery, 7);
-		var components = List.of(part("housing_xros"), battery, part("board_xros_px_450"), part("screen"));
+		var components = List.of(part("housing_xros"), battery, part("board_px_450"), part("screen"));
 		for (int slot = 0; slot < components.size(); slot++) {
 			inv.setItem(slot, components.get(slot));
 		}
-		inv.setItem(1, part("battery_aegis_bx_96x"));
+		inv.setItem(1, part("coil_cx_m4"));
 		assertBlocked(helper, station, Action.ASSEMBLE);
 		inv.setItem(1, battery);
 		helper.assertTrue(station.tryRun(Action.ASSEMBLE), "compatible pod did not assemble");
 		var pod = inv.removeItemNoUpdate(8);
-		var cartridge = StackState.assemble(ModItems.byId("cartridge_xros"),
-			List.of(part("tank_xros_t08"), part("coil_xros_cx_w2"), part("mouthpiece")));
+		var cartridge = StackState.assemble(ModItems.byId("cartridge"),
+			List.of(part("tank_t08"), part("coil_cx_w2"), part("mouthpiece")));
 		helper.assertTrue(StackState.setCartridge(pod, cartridge), "could not equip the pod");
 		inv.setItem(0, pod);
 		inv.setItem(7, new ItemStack(Items.STONE));
@@ -211,7 +243,7 @@ public final class WorkstationTests {
 		var inv = station.inventory();
 		var player = helper.makeMockPlayer();
 		var menu = station.createMenu(1, player.getInventory(), player);
-		var battery = part("battery_xros_bx_96x");
+		var battery = part("battery_bx_96x");
 		StackState.setCharge(battery, 7);
 		inv.setItem(0, battery);
 		inv.setItem(1, new ItemStack(Items.REDSTONE));
@@ -243,10 +275,10 @@ public final class WorkstationTests {
 		var inv = station.inventory();
 		var player = helper.makeMockPlayer();
 		var menu = station.createMenu(1, player.getInventory(), player);
-		var battery = part("battery_xros_bx_24");
+		var battery = part("battery_bx_24");
 		StackState.setCharge(battery, 20);
 		var pod = StackState.assemble(ModItems.byId("pod_xros"),
-			List.of(part("housing_xros"), battery, part("board_xros_px_250")));
+			List.of(part("housing_xros"), battery, part("board_px_250")));
 		var expected = pod.copy();
 		StackState.setCharge(battery, 24);
 		helper.assertTrue(StackState.setBattery(expected, battery), "could not build expected pod");
@@ -279,9 +311,9 @@ public final class WorkstationTests {
 		helper.setBlock(POS, ModBlocks.ASSEMBLY.get());
 		var station = entity(helper);
 		var inv = station.inventory();
-		var tank = part("tank_xros_t08");
+		var tank = part("tank_t08");
 		Liquid.write(tank, new Liquid(new ResourceLocation("minecraft", "water"), 2), 4);
-		var coil = part("coil_xros_cx_w2");
+		var coil = part("coil_cx_w2");
 		StackState.setCoilState(coil, 12, 2);
 		var components = List.of(tank, coil, part("mouthpiece"));
 		for (int slot = 0; slot < components.size(); slot++) {

@@ -71,31 +71,31 @@ public final class WorkstationJeiPlugin implements IModPlugin {
 		List<Display> displays = new ArrayList<>();
 		List<ItemStack> screens = parts(Family.UNIVERSAL, Kind.SCREEN);
 		List<ItemStack> mouthpieces = parts(Family.UNIVERSAL, Kind.MOUTHPIECE);
+		List<ItemStack> batteries = parts(Family.UNIVERSAL, Kind.BATTERY);
+		List<ItemStack> boards = parts(Family.UNIVERSAL, Kind.BOARD);
+		List<ItemStack> tanks = parts(Family.UNIVERSAL, Kind.TANK);
+		List<ItemStack> coils = parts(Family.UNIVERSAL, Kind.COIL);
+		ItemStack cartridge = assemble(Family.UNIVERSAL, Kind.CARTRIDGE, tanks.get(0), coils.get(0), mouthpieces.get(0));
+		List<Slot> cartridgeParts = List.of(new Slot(tanks), new Slot(coils), new Slot(mouthpieces));
+		displays.add(new Display(action("assemble"), cartridgeParts, List.of(new Slot(cartridge, note("assembly_example")))));
+		displays.add(new Display(action("disassemble"), List.of(new Slot(cartridge, note("returned_parts"))), cartridgeParts));
 		for (Family family : Family.values()) {
 			if (family == Family.UNIVERSAL) {
 				continue;
 			}
 			ItemStack housing = parts(family, Kind.HOUSING).get(0);
-			List<ItemStack> batteries = parts(family, Kind.BATTERY);
-			List<ItemStack> boards = parts(family, Kind.BOARD);
-			List<ItemStack> tanks = parts(family, Kind.TANK);
-			List<ItemStack> coils = parts(family, Kind.COIL);
 			ItemStack pod = assemble(family, Kind.POD, housing, batteries.get(0), boards.get(0), screens.get(0));
-			ItemStack cartridge = assemble(family, Kind.CARTRIDGE, tanks.get(0), coils.get(0), mouthpieces.get(0));
 			List<Slot> podParts = List.of(new Slot(housing), new Slot(batteries), new Slot(boards));
-			List<Slot> cartridgeParts = List.of(new Slot(tanks), new Slot(coils), new Slot(mouthpieces));
 
 			displays.add(new Display(action("assemble"),
 				List.of(podParts.get(0), podParts.get(1), podParts.get(2), new Slot(screens, note("optional_screen"))),
 				List.of(new Slot(pod, note("assembly_example")))));
-			displays.add(new Display(action("assemble"), cartridgeParts, List.of(new Slot(cartridge, note("assembly_example")))));
 
 			ItemStack loadedPod = pod.copy();
 			StackState.setCartridge(loadedPod, cartridge);
 			displays.add(new Display(action("disassemble"), List.of(new Slot(loadedPod, note("returned_parts"))),
 				List.of(podParts.get(0), podParts.get(1), podParts.get(2), new Slot(screens, note("if_installed")),
 					new Slot(cartridge, note("if_installed")))));
-			displays.add(new Display(action("disassemble"), List.of(new Slot(cartridge, note("returned_parts"))), cartridgeParts));
 		}
 		return displays;
 	}
@@ -137,11 +137,11 @@ public final class WorkstationJeiPlugin implements IModPlugin {
 				displays.add(charge(depleted, charged, charged));
 			} else if (part.kind() == Kind.POD) {
 				Family family = part.family();
-				List<ItemStack> batteries = parts(family, Kind.BATTERY);
+				List<ItemStack> batteries = parts(Family.UNIVERSAL, Kind.BATTERY);
 				ItemStack battery = batteries.get(batteries.size() - 1);
 				StackState.setCharge(battery, 0);
 				ItemStack depleted = assemble(family, Kind.POD, parts(family, Kind.HOUSING).get(0), battery,
-					parts(family, Kind.BOARD).get(0));
+					parts(Family.UNIVERSAL, Kind.BOARD).get(0));
 				ItemStack charged = depleted.copy();
 				StackState.setCharge(battery, CHARGE_PER_REDSTONE);
 				StackState.setBattery(charged, battery);

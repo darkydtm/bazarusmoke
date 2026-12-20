@@ -49,7 +49,7 @@ public final class RecipeTests {
 			helper.assertTrue(recipe.getId().equals(ForgeRegistries.ITEMS.getKey(output.getItem())),
 				"Unexpected output for " + recipe.getId());
 		}
-		helper.assertTrue(count == 240, "Expected 240 generated shaped recipes, found " + count);
+		helper.assertTrue(count == 44, "Expected 44 generated shaped recipes, found " + count);
 		helper.succeed();
 	}
 }

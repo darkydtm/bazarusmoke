@@ -39,10 +39,10 @@ public final class SurvivalLoopTests {
 		var player = new PuffPlayer(helper);
 		var assembly = station(helper, ASSEMBLY, ModBlocks.ASSEMBLY.get());
 		var mixer = station(helper, MIXER, ModBlocks.MIXER.get());
-		var base = assemble(helper, assembly, part("housing_xros"), part("battery_xros_bx_24"), part("board_xros_px_200"));
-		var top = assemble(helper, assembly, part("housing_xros"), part("battery_xros_bx_96x"), part("board_xros_px_450"), part("screen"));
-		player.clickPod(base, assemble(helper, assembly, part("tank_xros_t08"), part("coil_xros_cx_w2"), part("mouthpiece")));
-		player.clickPod(top, assemble(helper, assembly, part("tank_xros_t24"), part("coil_xros_cx_m4xl"), part("mouthpiece")));
+		var base = assemble(helper, assembly, part("housing_xros"), part("battery_bx_24"), part("board_px_200"));
+		var top = assemble(helper, assembly, part("housing_xros"), part("battery_bx_96x"), part("board_px_450"), part("screen"));
+		player.clickPod(base, assemble(helper, assembly, part("tank_t08"), part("coil_cx_w2"), part("mouthpiece")));
+		player.clickPod(top, assemble(helper, assembly, part("tank_t24"), part("coil_cx_m4xl"), part("mouthpiece")));
 		player.clickPod(base, mix(helper, mixer));
 		player.clickPod(top, mix(helper, mixer));
 
@@ -100,14 +100,14 @@ public final class SurvivalLoopTests {
 		var assembly = station(helper, ASSEMBLY, ModBlocks.ASSEMBLY.get());
 		var mixer = station(helper, MIXER, ModBlocks.MIXER.get());
 		var charger = station(helper, CHARGER, ModBlocks.CHARGER.get());
-		var battery = part("battery_xros_bx_24");
+		var battery = part("battery_bx_24");
 		StackState.setCharge(battery, 1);
-		var coil = part("coil_xros_cx_w2");
+		var coil = part("coil_cx_w2");
 		helper.assertTrue(StackState.setCoilState(coil, 1, 3), "could not set up a worn coil");
 		var bottle = mix(helper, mixer);
-		var tank = part("tank_xros_t08");
+		var tank = part("tank_t08");
 		Liquid.write(tank, Liquid.read(bottle).orElseThrow(), 4);
-		var pod = assemble(helper, assembly, part("housing_xros"), battery, part("board_xros_px_200"));
+		var pod = assemble(helper, assembly, part("housing_xros"), battery, part("board_px_200"));
 		player.clickPod(pod, assemble(helper, assembly, tank, coil, part("mouthpiece")));
 		assertPuff(helper, player, pod, 20);
 		var empty = resources(pod);

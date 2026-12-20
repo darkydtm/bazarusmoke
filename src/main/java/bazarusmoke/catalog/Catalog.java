@@ -1,26 +1,26 @@
 package bazarusmoke.catalog;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public final class Catalog {
 	public enum Family {
-		XROS("XROS", "Vaporesso XROS"),
-		AEGIS("Aegis", "Geekvape Aegis Boost"),
-		CALIBURN("Caliburn", "Uwell Caliburn"),
-		ARGUS("Argus", "VOOPOO Argus"),
-		NOVO("Novo", "SMOK Novo"),
-		NORD("Nord", "SMOK Nord"),
-		LUXE("Luxe", "Vaporesso Luxe"),
-		WENAX("Wenax", "Geekvape Wenax"),
-		UNIVERSAL("", "");
+		XROS("Vaporesso XROS"),
+		AEGIS("Geekvape Aegis Boost"),
+		CALIBURN("Uwell Caliburn"),
+		ARGUS("VOOPOO Argus"),
+		NOVO("SMOK Novo"),
+		NORD("SMOK Nord"),
+		LUXE("Vaporesso Luxe"),
+		WENAX("Geekvape Wenax"),
+		UNIVERSAL("");
 
-		private final String format;
 		private final String device;
 
-		Family(String format, String device) {
-			this.format = format;
+		Family(String device) {
 			this.device = device;
 		}
 	}
@@ -37,11 +37,32 @@ public final class Catalog {
 	}
 
 	private static final List<Part> PARTS = buildParts();
+	private static final Map<String, String> LEGACY_IDS = buildLegacyIds();
 
 	private Catalog() {}
 
 	public static List<Part> parts() {
 		return PARTS;
+	}
+
+	public static Map<String, String> legacyIds() {
+		return LEGACY_IDS;
+	}
+
+	private static Map<String, String> buildLegacyIds() {
+		Map<String, String> ids = new HashMap<>();
+		for (String family : List.of("xros", "aegis", "caliburn", "argus", "novo", "nord", "luxe", "wenax")) {
+			ids.put("cartridge_" + family, "cartridge");
+			for (String id : List.of(
+				"battery_bx_24", "battery_bx_32", "battery_bx_48", "battery_bx_48p", "battery_bx_64p", "battery_bx_64x", "battery_bx_80x", "battery_bx_96x",
+				"board_px_200", "board_px_250", "board_px_300", "board_px_350", "board_px_400", "board_px_450",
+				"tank_t06", "tank_t08", "tank_t12", "tank_t16", "tank_t18", "tank_t24",
+				"coil_cx_w2", "coil_cx_w2l", "coil_cx_w2xl", "coil_cx_m3", "coil_cx_m3l", "coil_cx_m4", "coil_cx_m4l", "coil_cx_m4xl")) {
+				int split = id.indexOf('_');
+				ids.put(id.substring(0, split) + "_" + family + id.substring(split), id);
+			}
+		}
+		return Map.copyOf(ids);
 	}
 
 	private static List<Part> buildParts() {
@@ -52,47 +73,46 @@ public final class Catalog {
 			}
 			parts.add(part(family, Kind.HOUSING, family.device, 0, 0, List.of()));
 			parts.add(part(family, Kind.POD, family.device, 0, 0, List.of()));
-			parts.add(part(family, Kind.CARTRIDGE, family.format, 0, 0, List.of()));
-
-			parts.add(part(family, Kind.BATTERY, "BX-24", 24, 4, List.of()));
-			parts.add(part(family, Kind.BATTERY, "BX-32", 32, 4, List.of()));
-			parts.add(part(family, Kind.BATTERY, "BX-48", 48, 4, List.of()));
-			parts.add(part(family, Kind.BATTERY, "BX-48P", 48, 6, List.of()));
-			parts.add(part(family, Kind.BATTERY, "BX-64P", 64, 6, List.of()));
-			parts.add(part(family, Kind.BATTERY, "BX-64X", 64, 8, List.of()));
-			parts.add(part(family, Kind.BATTERY, "BX-80X", 80, 8, List.of()));
-			parts.add(part(family, Kind.BATTERY, "BX-96X", 96, 8, List.of()));
-
-			parts.add(board(family, "PX-200", List.of(2, 4)));
-			parts.add(board(family, "PX-250", List.of(2, 3, 4)));
-			parts.add(board(family, "PX-300", List.of(2, 4, 6)));
-			parts.add(board(family, "PX-350", List.of(2, 3, 4, 5, 6)));
-			parts.add(board(family, "PX-400", List.of(2, 4, 6, 8)));
-			parts.add(board(family, "PX-450", List.of(2, 3, 4, 5, 6, 7, 8)));
-
-			parts.add(part(family, Kind.TANK, "T06", 6, 0, List.of()));
-			parts.add(part(family, Kind.TANK, "T08", 8, 0, List.of()));
-			parts.add(part(family, Kind.TANK, "T12", 12, 0, List.of()));
-			parts.add(part(family, Kind.TANK, "T16", 16, 0, List.of()));
-			parts.add(part(family, Kind.TANK, "T18", 18, 0, List.of()));
-			parts.add(part(family, Kind.TANK, "T24", 24, 0, List.of()));
-
-			parts.add(part(family, Kind.COIL, "CX-W2", 40, 4, List.of()));
-			parts.add(part(family, Kind.COIL, "CX-W2L", 64, 4, List.of()));
-			parts.add(part(family, Kind.COIL, "CX-W2XL", 96, 4, List.of()));
-			parts.add(part(family, Kind.COIL, "CX-M3", 64, 6, List.of()));
-			parts.add(part(family, Kind.COIL, "CX-M3L", 96, 6, List.of()));
-			parts.add(part(family, Kind.COIL, "CX-M4", 96, 8, List.of()));
-			parts.add(part(family, Kind.COIL, "CX-M4L", 128, 8, List.of()));
-			parts.add(part(family, Kind.COIL, "CX-M4XL", 160, 8, List.of()));
 		}
+		parts.add(part(Family.UNIVERSAL, Kind.CARTRIDGE, "Cartridge", 0, 0, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-24", 24, 4, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-32", 32, 4, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-48", 48, 4, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-48P", 48, 6, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-64P", 64, 6, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-64X", 64, 8, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-80X", 80, 8, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-96X", 96, 8, List.of()));
+
+		parts.add(board("PX-200", List.of(2, 4)));
+		parts.add(board("PX-250", List.of(2, 3, 4)));
+		parts.add(board("PX-300", List.of(2, 4, 6)));
+		parts.add(board("PX-350", List.of(2, 3, 4, 5, 6)));
+		parts.add(board("PX-400", List.of(2, 4, 6, 8)));
+		parts.add(board("PX-450", List.of(2, 3, 4, 5, 6, 7, 8)));
+
+		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T06", 6, 0, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T08", 8, 0, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T12", 12, 0, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T16", 16, 0, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T18", 18, 0, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T24", 24, 0, List.of()));
+
+		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-W2", 40, 4, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-W2L", 64, 4, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-W2XL", 96, 4, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-M3", 64, 6, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-M3L", 96, 6, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-M4", 96, 8, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-M4L", 128, 8, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-M4XL", 160, 8, List.of()));
 		parts.add(part(Family.UNIVERSAL, Kind.SCREEN, "Screen", 0, 0, List.of()));
 		parts.add(part(Family.UNIVERSAL, Kind.MOUTHPIECE, "Mouthpiece", 0, 0, List.of()));
 		return List.copyOf(parts);
 	}
 
-	private static Part board(Family family, String model, List<Integer> steps) {
-		return part(family, Kind.BOARD, model, 0, steps.get(steps.size() - 1), steps);
+	private static Part board(String model, List<Integer> steps) {
+		return part(Family.UNIVERSAL, Kind.BOARD, model, 0, steps.get(steps.size() - 1), steps);
 	}
 
 	private static Part part(Family family, Kind kind, String model, int capacity, int maxStep, List<Integer> steps) {
