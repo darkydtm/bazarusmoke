@@ -9,14 +9,13 @@ import bazarusmoke.net.ModNetwork;
 import bazarusmoke.use.PodItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 
 final class PodHud {
-	private static final ResourceLocation GAUGES = texture("hud-empty");
-	private static final ResourceLocation SCREEN = texture("hud-screen-empty");
+	private static final ResourceLocation GAUGES = texture("pod-gauges");
+	private static final ResourceLocation SCREEN = texture("pod-display");
 	private static final int X = 8;
 	private static final int Y = 8;
 	private static final int HEIGHT = 28;
@@ -67,20 +66,15 @@ final class PodHud {
 
 	private static void renderScreen(GuiGraphics graphics, int charge, int chargeCapacity, int units, int tankCapacity, int power) {
 		graphics.blit(SCREEN, X, Y, 0, 0, 68, HEIGHT, 68, HEIGHT);
-		// mask the baked sample readings before drawing live values
-		graphics.fill(X + 2, Y + 1, X + 66, Y + 27, 0xff232630);
-		var font = Minecraft.getInstance().font;
-		var pose = graphics.pose();
-		pose.pushPose();
-		pose.translate(X + 4, Y + 2, 0);
-		pose.scale(0.875F, 0.875F, 1);
-		graphics.drawString(font, Component.translatable("hud.bazarusmoke.charge", amount(charge, chargeCapacity)),
-			0, 0, CHARGE_COLOR, false);
-		graphics.drawString(font, Component.translatable("hud.bazarusmoke.liquid", amount(units, tankCapacity)),
-			0, 9, 0xff96cde3, false);
 		String powerValue = power < 0 ? "-" : power / 2 + (power % 2 == 0 ? "" : ".5");
-		graphics.drawString(font, Component.translatable("hud.bazarusmoke.power", powerValue), 0, 18, 0xffecd69b, false);
-		pose.popPose();
+		renderReading(graphics, Y + 2, amount(charge, chargeCapacity), 0xffa8c9bc);
+		renderReading(graphics, Y + 10, amount(units, tankCapacity), 0xff96cde3);
+		renderReading(graphics, Y + 18, powerValue, 0xffecd69b);
+	}
+
+	private static void renderReading(GuiGraphics graphics, int y, String value, int color) {
+		var font = Minecraft.getInstance().font;
+		graphics.drawString(font, value, X + 62 - font.width(value), y, color, false);
 	}
 
 	private static void renderGauge(GuiGraphics graphics, int y, int value, int capacity, int color) {
@@ -92,7 +86,7 @@ final class PodHud {
 	}
 
 	private static String amount(int value, int capacity) {
-		return value < 0 ? "-" : value + "/" + capacity;
+		return value < 0 || capacity <= 0 ? "-" : Math.round(100.0 * Math.min(value, capacity) / capacity) + "%";
 	}
 
 	private static int capacity(ItemStack part) {

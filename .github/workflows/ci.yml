@@ -17,8 +17,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Check tobacco and village resources
+      - name: Check HUD, tobacco, and village resources
         run: |
+          python3 -I -B tools/check_hud_resources.py
           python3 -I -B tools/check_tobacco_resources.py
           python3 -I -B src/check/python/village_loot_check.py
       - name: Check model textures

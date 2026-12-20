@@ -1,5 +1,5 @@
 {
-	"parent": "minecraft:block/block",
+	"parent": "bazarusmoke:item/held_device",
 	"gui_light": "front",
 	"textures": {
 		"parts": "bazarusmoke:item/parts",
@@ -1611,74 +1611,6 @@
 				0.716122284628651,
 				0.716122284628651,
 				0.716122284628651
-			]
-		},
-		"firstperson_righthand": {
-			"rotation": [
-				0,
-				-90,
-				25
-			],
-			"scale": [
-				0.0948,
-				0.0948,
-				0.0948
-			],
-			"translation": [
-				1.13,
-				3.2,
-				1.13
-			]
-		},
-		"firstperson_lefthand": {
-			"rotation": [
-				0,
-				-90,
-				25
-			],
-			"scale": [
-				0.0948,
-				0.0948,
-				0.0948
-			],
-			"translation": [
-				1.13,
-				3.2,
-				1.13
-			]
-		},
-		"thirdperson_righthand": {
-			"rotation": [
-				0,
-				0,
-				0
-			],
-			"scale": [
-				0.0869,
-				0.0869,
-				0.0869
-			],
-			"translation": [
-				0,
-				3,
-				1
-			]
-		},
-		"thirdperson_lefthand": {
-			"rotation": [
-				0,
-				0,
-				0
-			],
-			"scale": [
-				0.0869,
-				0.0869,
-				0.0869
-			],
-			"translation": [
-				0,
-				3,
-				1
 			]
 		}
 	},
