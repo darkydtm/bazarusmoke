@@ -11,7 +11,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -85,14 +85,16 @@ public final class PotionEffectsTests {
 
 	@GameTest(template = "empty")
 	public static void separatedHarmingDosesRespectVanillaCooldown(GameTestHelper helper) {
-		helper.setBlock(1, 0, 1, Blocks.STONE);
-		var target = helper.spawnWithNoFreeWill(EntityType.PIG, 1, 1, 1);
+		var target = helper.spawnWithNoFreeWill(EntityType.PIG, 2, 2, 2);
+		target.setNoGravity(true);
 		target.setHealth(4.0F);
 		PotionEffects.apply(helper.getLevel(), target, Potions.HARMING, 20, 1, false);
 		assertHealth(helper, target, 3.5F, "start damage");
 		PotionEffects.apply(helper.getLevel(), target, Potions.HARMING, 20, 1, false);
 		assertHealth(helper, target, 3.5F, "vanilla blocked equal damage in the same tick");
+		target.setDeltaMovement(Vec3.ZERO);
 		helper.runAfterDelay(PuffRules.LONG_PUFF_TICKS, () -> {
+			assertHealth(helper, target, 3.5F, "before upgrade damage");
 			PotionEffects.apply(helper.getLevel(), target, Potions.HARMING, 20, 1, false);
 			assertHealth(helper, target, 3.0F, "upgrade damage");
 			helper.succeed();
