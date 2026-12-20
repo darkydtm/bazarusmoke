@@ -23,8 +23,15 @@ def check_held_scale(models):
 				raise SystemExit(f"Invalid item model inheritance: {name} -> {current}")
 			seen.add(current)
 			model = models[current]
-			for context, transform in model.get("display", {}).items():
-				display.setdefault(context, transform)
+			transforms = model.get("display", {})
+			for view in ("firstperson", "thirdperson"):
+				right = f"{view}_righthand"
+				left = f"{view}_lefthand"
+				if right in transforms:
+					display.setdefault(right, transforms[right])
+					display.setdefault(left, transforms.get(left, transforms[right]))
+				elif left in transforms:
+					display.setdefault(left, transforms[left])
 			parent = model.get("parent", "")
 			if not parent.startswith("bazarusmoke:item/"):
 				break
