@@ -23,7 +23,7 @@ public final class CatalogCheck {
 
 	public static void main(String[] args) {
 		List<Part> parts = Catalog.parts();
-		require(parts.size() == 250, "expected 250 parts, got " + parts.size());
+		require(parts.size() == 47, "expected 47 parts, got " + parts.size());
 		Map<String, Expected> expected = expectedParts();
 		for (Part part : parts) {
 			String id = part.id();
@@ -31,7 +31,7 @@ public final class CatalogCheck {
 			require(stats != null, "duplicate or unexpected ID: " + id);
 			String[] fields = id.split("_", 3);
 			require(part.kind() == Kind.valueOf(fields[0].toUpperCase(Locale.ROOT)), id + ": kind");
-			Family family = fields.length == 1 ? Family.UNIVERSAL : Family.valueOf(fields[1].toUpperCase(Locale.ROOT));
+			Family family = part.kind() == Kind.HOUSING || part.kind() == Kind.POD ? Family.valueOf(fields[1].toUpperCase(Locale.ROOT)) : Family.UNIVERSAL;
 			require(part.family() == family, id + ": family");
 			require(stats.equals(new Expected(part.model(), part.capacity(), part.maxStep(), part.steps())), id + ": stats");
 			String group = switch (part.kind()) {
@@ -46,9 +46,21 @@ public final class CatalogCheck {
 			}
 		}
 		require(expected.isEmpty(), "missing parts: " + expected.keySet());
+		Map<String, String> expectedLegacy = new HashMap<>();
+		for (String family : FAMILIES.keySet()) {
+			for (String id : expectedParts().keySet()) {
+				if (id.equals("cartridge")) {
+					expectedLegacy.put("cartridge_" + family, id);
+				} else if (id.startsWith("battery_") || id.startsWith("board_") || id.startsWith("tank_") || id.startsWith("coil_")) {
+					int split = id.indexOf('_');
+					expectedLegacy.put(id.substring(0, split) + "_" + family + id.substring(split), id);
+				}
+			}
+		}
+		require(expectedLegacy.size() == 232 && Catalog.legacyIds().equals(expectedLegacy), "wrong legacy mapping");
 		immutable(parts);
-		immutable(parts.stream().filter(part -> part.id().equals("board_xros_px_450")).findFirst().orElseThrow().steps());
-		System.out.println("CatalogCheck passed: 250 exact parts" + (args.length > 0 ? " with PNGs and item models" : ""));
+		immutable(parts.stream().filter(part -> part.id().equals("board_px_450")).findFirst().orElseThrow().steps());
+		System.out.println("CatalogCheck passed: 47 exact parts" + (args.length > 0 ? " with PNGs and item models" : ""));
 	}
 
 	private static Map<String, Expected> expectedParts() {
@@ -57,22 +69,22 @@ public final class CatalogCheck {
 			String key = family.getKey();
 			expected.put("housing_" + key, new Expected(family.getValue(), 0, 0, List.of()));
 			expected.put("pod_" + key, new Expected(family.getValue(), 0, 0, List.of()));
-			expected.put("cartridge_" + key, new Expected(key.equals("xros") ? "XROS" : key.substring(0, 1).toUpperCase(Locale.ROOT) + key.substring(1), 0, 0, List.of()));
-			rows(expected, key, "battery", "BX-24:24:4 BX-32:32:4 BX-48:48:4 BX-48P:48:6 BX-64P:64:6 BX-64X:64:8 BX-80X:80:8 BX-96X:96:8");
-			rows(expected, key, "board", "PX-200:0:4:24 PX-250:0:4:234 PX-300:0:6:246 PX-350:0:6:23456 PX-400:0:8:2468 PX-450:0:8:2345678");
-			rows(expected, key, "tank", "T06:6:0 T08:8:0 T12:12:0 T16:16:0 T18:18:0 T24:24:0");
-			rows(expected, key, "coil", "CX-W2:40:4 CX-W2L:64:4 CX-W2XL:96:4 CX-M3:64:6 CX-M3L:96:6 CX-M4:96:8 CX-M4L:128:8 CX-M4XL:160:8");
 		}
+		expected.put("cartridge", new Expected("Cartridge", 0, 0, List.of()));
+		rows(expected, "battery", "BX-24:24:4 BX-32:32:4 BX-48:48:4 BX-48P:48:6 BX-64P:64:6 BX-64X:64:8 BX-80X:80:8 BX-96X:96:8");
+		rows(expected, "board", "PX-200:0:4:24 PX-250:0:4:234 PX-300:0:6:246 PX-350:0:6:23456 PX-400:0:8:2468 PX-450:0:8:2345678");
+		rows(expected, "tank", "T06:6:0 T08:8:0 T12:12:0 T16:16:0 T18:18:0 T24:24:0");
+		rows(expected, "coil", "CX-W2:40:4 CX-W2L:64:4 CX-W2XL:96:4 CX-M3:64:6 CX-M3L:96:6 CX-M4:96:8 CX-M4L:128:8 CX-M4XL:160:8");
 		expected.put("screen", new Expected("Screen", 0, 0, List.of()));
 		expected.put("mouthpiece", new Expected("Mouthpiece", 0, 0, List.of()));
 		return expected;
 	}
 
-	private static void rows(Map<String, Expected> expected, String family, String kind, String data) {
+	private static void rows(Map<String, Expected> expected, String kind, String data) {
 		for (String row : data.split(" ")) {
 			String[] fields = row.split(":");
 			String model = fields[0];
-			String id = kind + "_" + family + "_" + model.toLowerCase(Locale.ROOT).replace('-', '_');
+			String id = kind + "_" + model.toLowerCase(Locale.ROOT).replace('-', '_');
 			List<Integer> steps = fields.length == 4 ? fields[3].chars().mapToObj(ch -> ch - '0').toList() : List.of();
 			expected.put(id, new Expected(model, Integer.parseInt(fields[1]), Integer.parseInt(fields[2]), steps));
 		}

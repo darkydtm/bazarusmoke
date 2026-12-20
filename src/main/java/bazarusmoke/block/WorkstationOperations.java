@@ -2,6 +2,7 @@ package bazarusmoke.block;
 
 import bazarusmoke.Bazarusmoke;
 import bazarusmoke.catalog.Catalog;
+import bazarusmoke.catalog.Catalog.Family;
 import bazarusmoke.catalog.Catalog.Kind;
 import bazarusmoke.catalog.ModItems;
 import bazarusmoke.item.Liquid;
@@ -48,8 +49,9 @@ final class WorkstationOperations {
 			return false;
 		}
 		Kind outputKind = base.kind() == Kind.HOUSING ? Kind.POD : Kind.CARTRIDGE;
+		Family outputFamily = outputKind == Kind.POD ? base.family() : Family.UNIVERSAL;
 		Item output = Catalog.parts().stream()
-			.filter(part -> part.family() == base.family() && part.kind() == outputKind)
+			.filter(part -> part.family() == outputFamily && part.kind() == outputKind)
 			.findFirst().map(ModItems::part).orElse(Items.AIR);
 		List<ItemStack> components = new ArrayList<>();
 		for (int slot = 0; slot < 4; slot++) {

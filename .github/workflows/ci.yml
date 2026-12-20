@@ -48,8 +48,8 @@ jobs:
           }
           missing = required - names
           recipe_count = sum(name.startswith('data/bazarusmoke/recipes/') and name.endswith('.json') for name in names)
-          if recipe_count != 241:
-              raise SystemExit(f'Expected 241 packaged recipes, found: {recipe_count}')
+          if recipe_count != 45:
+              raise SystemExit(f'Expected 45 packaged recipes, found: {recipe_count}')
           leaked = {name for name in names if name.startswith(('bazarusmoke/gametest/', 'bazarusmoke/net/PowerPacketTests'))}
           leaked |= names & {'data/bazarusmoke/structures/empty.nbt'}
           if missing or leaked:

@@ -29,7 +29,7 @@ public final class InventoryServiceTests {
 	@GameTest(template = "empty")
 	public static void swapsAndRemovesCartridges(GameTestHelper helper) {
 		ItemStack pod = pod();
-		ItemStack first = cartridge("xros", "cx_m4xl");
+		ItemStack first = cartridge("cx_m4xl");
 		fill(first, water(2), 3);
 		ItemStack original = first.copy();
 		Click click = new Click(helper, pod, first);
@@ -37,7 +37,7 @@ public final class InventoryServiceTests {
 		first.getOrCreateTag().putInt("marker", 1);
 		helper.assertTrue(ItemStack.matches(installed(pod), original) && StackState.setPower(pod, 7),
 			"insertion must preserve the cartridge independently of the old cursor stack");
-		ItemStack second = cartridge("xros", "cx_w2");
+		ItemStack second = cartridge("cx_w2");
 		click.cursor.set(second);
 		helper.assertTrue(click.secondary() && ItemStack.matches(click.cursor.get(), original)
 			&& StackState.power(pod) == 4 && ItemStack.matches(installed(pod), second), "swap must preserve the old cartridge and cap power");
@@ -49,7 +49,7 @@ public final class InventoryServiceTests {
 
 	@GameTest(template = "empty")
 	public static void refillsLooseAndInstalledCartridges(GameTestHelper helper) {
-		ItemStack cartridge = cartridge("xros", "cx_w2");
+		ItemStack cartridge = cartridge("cx_w2");
 		ItemStack source = bottle(water(2), 12);
 		Click loose = new Click(helper, cartridge, source);
 		helper.assertTrue(loose.secondary() && Liquid.units(tank(cartridge)) == 8
@@ -59,7 +59,7 @@ public final class InventoryServiceTests {
 		loose.assertConsumedRefusal(helper, "full tank");
 
 		ItemStack pod = pod();
-		ItemStack installed = cartridge("xros", "cx_w2");
+		ItemStack installed = cartridge("cx_w2");
 		fill(installed, water(2), 2);
 		helper.assertTrue(StackState.setCartridge(pod, installed) && StackState.setPower(pod, 4), "invalid pod fixture");
 		Click nested = new Click(helper, pod, bottle(water(3), 4));
@@ -81,7 +81,7 @@ public final class InventoryServiceTests {
 	@GameTest(template = "empty")
 	public static void rejectsInvalidClicksWithoutChanges(GameTestHelper helper) {
 		ItemStack pod = pod();
-		ItemStack cartridge = cartridge("xros", "cx_w2");
+		ItemStack cartridge = cartridge("cx_w2");
 		Click click = new Click(helper, pod, cartridge);
 		helper.assertTrue(!click.attempt(ClickAction.PRIMARY), "primary click must not service the pod");
 		click.mayPickup = false;
@@ -95,9 +95,9 @@ public final class InventoryServiceTests {
 		click.acceptCursor = true;
 		click.cursor.set(ItemStack.EMPTY);
 		click.assertUnchanged(helper, false, "empty pod and cursor");
-		click.cursor.set(cartridge("aegis", "cx_w2"));
-		click.assertConsumedRefusal(helper, "wrong family");
-		click.cursor.set(part("cartridge_xros"));
+		click.cursor.set(part("tank_t08"));
+		click.assertUnchanged(helper, false, "wrong kind");
+		click.cursor.set(part("cartridge"));
 		click.assertConsumedRefusal(helper, "missing cartridge assembly");
 		click.cursor.set(cartridge.copyWithCount(2));
 		click.assertConsumedRefusal(helper, "stacked cartridges");
@@ -120,13 +120,13 @@ public final class InventoryServiceTests {
 	@GameTest(template = "empty")
 	public static void refusedPodGesturesDoNotSwap(GameTestHelper helper) {
 		ItemStack pod = pod();
-		ItemStack cartridge = cartridge("xros", "cx_w2");
-		assertNoSwap(helper, pod, cartridge("aegis", "cx_w2"), "incompatible cartridge");
+		ItemStack cartridge = cartridge("cx_w2");
+		assertNoSwap(helper, pod, part("cartridge"), "unassembled cartridge");
 		assertNoSwap(helper, pod, bottle(water(2), 4), "refill without a cartridge");
 
 		fill(cartridge, water(2), 8);
 		assertNoSwap(helper, cartridge, bottle(water(2), 4), "full tank");
-		ItemStack partial = cartridge("xros", "cx_w2");
+		ItemStack partial = cartridge("cx_w2");
 		fill(partial, water(2), 2);
 		helper.assertTrue(StackState.setCartridge(pod, partial), "invalid pod fixture");
 		assertNoSwap(helper, pod, bottle(water(3), 4), "different composition");
@@ -175,7 +175,7 @@ public final class InventoryServiceTests {
 		helper.assertTrue(ItemStack.matches(unrelated.target.getItem(), stone) && ItemStack.matches(unrelated.getCarried(), pod),
 			"unrelated right-click must swap normally");
 
-		helper.assertTrue(StackState.setCartridge(pod, cartridge("xros", "cx_w2")), "invalid pod fixture");
+		helper.assertTrue(StackState.setCartridge(pod, cartridge("cx_w2")), "invalid pod fixture");
 		MenuClick result = new MenuClick(pod.copy(), true, false);
 		result.secondary(ItemStack.EMPTY, player);
 		helper.assertTrue(!result.target.hasItem() && ItemStack.matches(result.getCarried(), pod),
@@ -193,7 +193,7 @@ public final class InventoryServiceTests {
 
 	@GameTest(template = "empty")
 	public static void tankComponentsRequireValidLiquid(GameTestHelper helper) {
-		ItemStack cartridge = cartridge("xros", "cx_w2");
+		ItemStack cartridge = cartridge("cx_w2");
 		helper.assertTrue(Liquid.units(tank(cartridge)) == 0, "a fresh tank must be valid and empty");
 		ItemStack tank = tank(cartridge);
 		Liquid.write(tank, water(2), 8);
@@ -203,8 +203,8 @@ public final class InventoryServiceTests {
 			tank.getTag().getCompound("Liquid").putInt("Units", units);
 			helper.assertTrue(!StackState.setTank(cartridge, tank) && ItemStack.matches(cartridge, before),
 				"invalid tank replacement must leave the cartridge unchanged: " + units);
-			helper.assertTrue(StackState.assemble(ModItems.byId("cartridge_xros"), List.of(
-				tank, part("coil_xros_cx_w2"), part("mouthpiece"))).isEmpty(), "assembled invalid tank: " + units);
+			helper.assertTrue(StackState.assemble(ModItems.byId("cartridge"), List.of(
+				tank, part("coil_cx_w2"), part("mouthpiece"))).isEmpty(), "assembled invalid tank: " + units);
 		}
 		corruptTank(cartridge);
 		helper.assertTrue(StackState.children(cartridge).isEmpty(), "read a cartridge with a malformed tank tag");
@@ -247,12 +247,12 @@ public final class InventoryServiceTests {
 
 	private static ItemStack pod() {
 		return StackState.assemble(ModItems.byId("pod_xros"), List.of(
-			part("housing_xros"), part("battery_xros_bx_96x"), part("board_xros_px_450")));
+			part("housing_xros"), part("battery_bx_96x"), part("board_px_450")));
 	}
 
-	private static ItemStack cartridge(String family, String coil) {
-		return StackState.assemble(ModItems.byId("cartridge_" + family), List.of(
-			part("tank_" + family + "_t08"), part("coil_" + family + "_" + coil), part("mouthpiece")));
+	private static ItemStack cartridge(String coil) {
+		return StackState.assemble(ModItems.byId("cartridge"), List.of(
+			part("tank_t08"), part("coil_" + coil), part("mouthpiece")));
 	}
 
 	private static ItemStack part(String id) {

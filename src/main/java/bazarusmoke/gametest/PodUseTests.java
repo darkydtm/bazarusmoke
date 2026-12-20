@@ -39,7 +39,7 @@ public final class PodUseTests {
 			helper.assertTrue(PodItem.changePower(pod, 1), "power did not increase");
 		}
 		helper.assertTrue(StackState.power(pod) == 8, "wrong maximum step");
-		helper.assertTrue(StackState.setCartridge(pod, cartridge("coil_xros_cx_w2", 1, 3, 12)), "cartridge swap failed");
+		helper.assertTrue(StackState.setCartridge(pod, cartridge("coil_cx_w2", 1, 3, 12)), "cartridge swap failed");
 		helper.assertTrue(StackState.power(pod) == 4, "step did not cap to coil");
 		puff(player, pod, 25);
 		assertResources(helper, pod, 93, 11, 0, 3);
@@ -49,7 +49,7 @@ public final class PodUseTests {
 		assertResources(helper, pod, 87, 8, 0, 0);
 		puff(player, pod, 25);
 		assertResources(helper, pod, 87, 8, 0, 0);
-		helper.assertTrue(StackState.setCartridge(pod, cartridge("coil_xros_cx_w2", 40, 3, 12)), "coil replacement failed");
+		helper.assertTrue(StackState.setCartridge(pod, cartridge("coil_cx_w2", 40, 3, 12)), "coil replacement failed");
 		puff(player, pod, 10);
 		assertResources(helper, pod, 85, 11, 38, 3);
 		helper.succeed();
@@ -118,8 +118,8 @@ public final class PodUseTests {
 
 	private static ItemStack pod() {
 		ItemStack pod = StackState.assemble(ModItems.byId("pod_xros"), List.of(stack("housing_xros"),
-			stack("battery_xros_bx_96x"), stack("board_xros_px_450")));
-		ItemStack cartridge = cartridge("coil_xros_cx_m4", 96, 3, 12);
+			stack("battery_bx_96x"), stack("board_px_450")));
+		ItemStack cartridge = cartridge("coil_cx_m4", 96, 3, 12);
 		cartridge.setHoverName(Component.literal("Test cartridge"));
 		cartridge.getOrCreateTag().putString("custom_marker", "preserve me");
 		if (!StackState.setCartridge(pod, cartridge)) {
@@ -131,9 +131,9 @@ public final class PodUseTests {
 	private static ItemStack cartridge(String coilId, int life, int burntPuffs, int units) {
 		ItemStack coil = stack(coilId);
 		StackState.setCoilState(coil, life, burntPuffs);
-		ItemStack tank = stack("tank_xros_t12");
+		ItemStack tank = stack("tank_t12");
 		Liquid.write(tank, new Liquid(new ResourceLocation("minecraft", "water"), 0), units);
-		return StackState.assemble(ModItems.byId("cartridge_xros"), List.of(tank, coil, stack("mouthpiece")));
+		return StackState.assemble(ModItems.byId("cartridge"), List.of(tank, coil, stack("mouthpiece")));
 	}
 
 	private static ItemStack stack(String id) {

@@ -37,16 +37,16 @@ public final class ItemRecipesCheck {
 			var other = variants.putIfAbsent(part.kind() + ":" + (part.kind() == Kind.HOUSING ? "" : part.model()), ingredients);
 			check(other == null || other.equals(ingredients), "Different family cost: " + part.id());
 		}
-		check(recipes.size() == 240, "Expected 232 format parts, two universal parts and six simple recipes: " + recipes.size());
+		check(recipes.size() == 44, "Expected 8 housings, 30 universal components and six simple recipes: " + recipes.size());
 		budget(recipes, "housing_xros", 1, "copper_ingot copper_ingot copper_ingot iron_ingot iron_ingot");
-		budget(recipes, "battery_xros_bx_24", 1, "copper_ingot copper_ingot redstone redstone");
-		budget(recipes, "battery_xros_bx_96x", 1, "copper_ingot copper_ingot gold_ingot gold_ingot redstone redstone redstone");
-		budget(recipes, "board_xros_px_200", 1, "copper_ingot redstone stone");
-		budget(recipes, "board_xros_px_450", 1, "gold_ingot gold_ingot redstone redstone quartz diamond");
-		budget(recipes, "tank_xros_t08", 1, "copper_ingot glass_pane glass_pane");
-		budget(recipes, "tank_xros_t24", 1, "iron_ingot iron_ingot glass_pane glass_pane glass_pane glass_pane");
-		budget(recipes, "coil_xros_cx_w2", 1, "copper_ingot iron_nugget");
-		budget(recipes, "coil_xros_cx_m4xl", 1, "gold_ingot gold_ingot quartz quartz iron_ingot");
+		budget(recipes, "battery_bx_24", 1, "copper_ingot copper_ingot redstone redstone");
+		budget(recipes, "battery_bx_96x", 1, "copper_ingot copper_ingot gold_ingot gold_ingot redstone redstone redstone");
+		budget(recipes, "board_px_200", 1, "copper_ingot redstone stone");
+		budget(recipes, "board_px_450", 1, "gold_ingot gold_ingot redstone redstone quartz diamond");
+		budget(recipes, "tank_t08", 1, "copper_ingot glass_pane glass_pane");
+		budget(recipes, "tank_t24", 1, "iron_ingot iron_ingot glass_pane glass_pane glass_pane glass_pane");
+		budget(recipes, "coil_cx_w2", 1, "copper_ingot iron_nugget");
+		budget(recipes, "coil_cx_m4xl", 1, "gold_ingot gold_ingot quartz quartz iron_ingot");
 		budget(recipes, "screen", 1, "glass_pane redstone");
 		budget(recipes, "mouthpiece", 1, "glass_pane");
 		budget(recipes, "assembly", 1, "crafting_table copper_ingot copper_ingot iron_ingot iron_ingot");
@@ -127,8 +127,8 @@ public final class ItemRecipesCheck {
 			checkMatchingGrid(grids, entry.getKey(), input);
 		}
 		var metals = Map.of('C', "minecraft:copper_ingot", 'G', "minecraft:gold_ingot", 'R', "minecraft:redstone");
-		checkMatchingGrid(grids, "battery_xros_bx_24", resolve(metals, "   ", "R C", "R C"));
-		checkMatchingGrid(grids, "battery_xros_bx_96x", resolve(metals, "CCG", "G R", "R R"));
+		checkMatchingGrid(grids, "battery_bx_24", resolve(metals, "   ", " CC", " RR"));
+		checkMatchingGrid(grids, "battery_bx_96x", resolve(metals, "GCC", "RRG", "  R"));
 	}
 
 	private static void checkMatchingGrid(Map<String, List<List<String>>> recipes, String output, List<List<String>> input) {

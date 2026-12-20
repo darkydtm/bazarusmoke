@@ -1,6 +1,7 @@
 package bazarusmoke.item;
 
 import bazarusmoke.Bazarusmoke;
+import bazarusmoke.catalog.Catalog;
 import bazarusmoke.catalog.Catalog.Family;
 import bazarusmoke.catalog.Catalog.Kind;
 import bazarusmoke.catalog.Catalog.Part;
@@ -188,7 +189,7 @@ public final class StackState {
 			return true;
 		}
 		Part cartridgePart = singlePart(cartridgeOrEmpty);
-		if (cartridgePart == null || cartridgePart.kind() != Kind.CARTRIDGE || cartridgePart.family() != singlePart(pod).family()) {
+		if (cartridgePart == null || cartridgePart.kind() != Kind.CARTRIDGE || cartridgePart.family() != Family.UNIVERSAL) {
 			return false;
 		}
 		Assembly cartridge = readAssembly(cartridgeOrEmpty);
@@ -274,7 +275,7 @@ public final class StackState {
 	}
 
 	private static boolean isComponent(ItemStack stack, Part part, Family family) {
-		if (part.family() != (part.kind() == Kind.SCREEN || part.kind() == Kind.MOUTHPIECE ? Family.UNIVERSAL : family)) {
+		if (part.family() != (part.kind() == Kind.HOUSING ? family : Family.UNIVERSAL)) {
 			return false;
 		}
 		return switch (part.kind()) {
@@ -302,11 +303,16 @@ public final class StackState {
 			}
 		}
 		ResourceLocation id = ResourceLocation.tryParse(child.getString("id"));
-		if (id == null || !id.getNamespace().equals(Bazarusmoke.MOD_ID)
-			|| ModItems.definition(new ItemStack(ModItems.byId(id.getPath()))).isEmpty()) {
+		if (id == null || !id.getNamespace().equals(Bazarusmoke.MOD_ID)) {
 			return ItemStack.EMPTY;
 		}
-		return ItemStack.of(child.copy());
+		String canonical = Catalog.legacyIds().getOrDefault(id.getPath(), id.getPath());
+		if (ModItems.definition(new ItemStack(ModItems.byId(canonical))).isEmpty()) {
+			return ItemStack.EMPTY;
+		}
+		CompoundTag copy = child.copy();
+		copy.putString("id", Bazarusmoke.MOD_ID + ":" + canonical);
+		return ItemStack.of(copy);
 	}
 
 	private static List<Kind> required(Kind kind) {
