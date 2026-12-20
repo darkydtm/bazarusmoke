@@ -1,5 +1,5 @@
 {
-	"parent": "minecraft:item/generated",
+	"parent": "bazarusmoke:item/held_device",
 	"textures": {
 		"layer0": "bazarusmoke:tobacco/cigarette-unlit"
 	},

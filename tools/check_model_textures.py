@@ -10,20 +10,51 @@ MOD_ASSETS = "assets/bazarusmoke"
 BLOCK_ATLAS = "assets/minecraft/atlases/blocks.json"
 
 
+def check_held_scale(models):
+	devices = [name for name in models if name == "cigarette" or name.startswith(("cigarette_", "disposable_", "pod_"))]
+	if not devices:
+		raise SystemExit("No smoking device models found")
+	for name in devices:
+		display = {}
+		seen = set()
+		current = name
+		while True:
+			if current in seen or current not in models:
+				raise SystemExit(f"Invalid item model inheritance: {name} -> {current}")
+			seen.add(current)
+			model = models[current]
+			for context, transform in model.get("display", {}).items():
+				display.setdefault(context, transform)
+			parent = model.get("parent", "")
+			if not parent.startswith("bazarusmoke:item/"):
+				break
+			current = parent.removeprefix("bazarusmoke:item/")
+		for view, minimum in (("firstperson", 1.0), ("thirdperson", 0.8)):
+			for hand in ("left", "right"):
+				context = f"{view}_{hand}hand"
+				if min(display.get(context, {}).get("scale", [0])) < minimum:
+					raise SystemExit(f"Held model is too small: {name} ({context})")
+
+
 def check_model_textures(resources):
 	models = sorted((RESOURCES / MOD_ASSETS / "models").rglob("*.json"))
 	if not models:
 		raise SystemExit("No mod models found")
 
 	textures = {}
+	item_models = {}
 	for path in models:
 		name = path.relative_to(RESOURCES).as_posix()
 		model = resources.joinpath(name)
 		if not model.is_file():
 			raise SystemExit(f"Missing model: {name}")
-		for reference in json.loads(model.read_bytes()).get("textures", {}).values():
+		data = json.loads(model.read_bytes())
+		if path.parent.name == "item":
+			item_models[path.stem] = data
+		for reference in data.get("textures", {}).values():
 			if reference.startswith("bazarusmoke:"):
 				textures.setdefault(reference, name)
+	check_held_scale(item_models)
 	if not textures:
 		raise SystemExit("No mod model textures found")
 
