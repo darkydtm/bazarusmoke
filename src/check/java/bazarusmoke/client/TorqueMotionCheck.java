@@ -5,7 +5,7 @@ public final class TorqueMotionCheck {
 
 	public static void main(String[] args) {
 		boundsAndExpiry();
-		fadeAndBlurRadius();
+		fade();
 		wrappedAngles();
 		frameTime();
 		System.out.println("TorqueMotionCheck: 4 checks passed");
@@ -38,12 +38,10 @@ public final class TorqueMotionCheck {
 		check(!motion.active(), "clear must cancel active torque");
 	}
 
-	private static void fadeAndBlurRadius() {
+	private static void fade() {
 		TorqueMotion motion = new TorqueMotion();
 		motion.pulse(50, 20);
 		near(motion.amount(0), 0.5F, "half strength");
-		check(TorqueMotion.blurRadius(1) > TorqueMotion.blurRadius(0.5F), "blur must scale with strength");
-		check(TorqueMotion.blurRadius(0) == 0, "zero strength must not blur");
 		for (int tick = 0; tick < 20; tick++) {
 			motion.tick();
 		}

@@ -4,7 +4,6 @@ final class TorqueMotion {
 	private static final int MAX_STRENGTH = 100;
 	private static final int MAX_TICKS = 100;
 	private static final int FADE_TICKS = 6;
-	private static final int MAX_RADIUS = 6;
 
 	private float strength;
 	private int ticks;
@@ -42,10 +41,6 @@ final class TorqueMotion {
 	float amount(float partialTick) {
 		float progress = fresh ? 0 : Math.max(0, Math.min(partialTick, 1));
 		return active() ? strength * Math.min((ticks - progress) / fadeTicks, 1) : 0;
-	}
-
-	static int blurRadius(float amount) {
-		return (int) Math.ceil(amount * MAX_RADIUS);
 	}
 
 	static float dampAngle(float previous, float target, double seconds, float amount) {
