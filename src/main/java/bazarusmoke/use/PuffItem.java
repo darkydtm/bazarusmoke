@@ -81,7 +81,7 @@ public abstract class PuffItem extends Item {
 			player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 80));
 			player.hurt(server.damageSources().magic(), 1.0F);
 		} else {
-			start.apply(server, player, start.puff().durationTicks(), start.puff().spentLiquid());
+			start.apply(server, serverPlayer, start.puff().durationTicks(), start.puff().spentLiquid());
 		}
 		return InteractionResultHolder.consume(stack);
 	}
