@@ -1,12 +1,8 @@
 package bazarusmoke.item;
 
-import bazarusmoke.use.PotionEffects;
 import bazarusmoke.use.PuffItem;
 import bazarusmoke.use.PuffRules;
-import bazarusmoke.use.PuffVisuals;
-import java.util.Optional;
 import net.minecraft.nbt.Tag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
@@ -14,6 +10,7 @@ import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potions;
 
 public final class CigaretteItem extends PuffItem {
 	private static final int CAPACITY = 6;
@@ -86,20 +83,17 @@ public final class CigaretteItem extends PuffItem {
 	}
 
 	@Override
-	protected void onPuff(ItemStack stack, ServerLevel level, ServerPlayer player, int heldTicks) {
-		int remaining = fuel(stack);
-		PuffRules.plan(heldTicks, STEP, remaining, remaining, remaining, 0).ifPresent(puff -> {
-			Optional<Liquid> liquid = Liquid.units(stack) == CapsuleItem.CAPACITY ? Liquid.read(stack) : Optional.empty();
-			int after = remaining - puff.spentLiquid();
-			stack.getOrCreateTag().putInt(TOBACCO, after);
-			if (after == 0) {
-				Liquid.clear(stack);
-			}
-			liquid.ifPresent(composition -> PotionEffects.apply(level, player, composition.resolvePotion(),
-				puff.durationTicks(), puff.spentLiquid(), false));
-			PuffVisuals.emit(level, player, PuffVisuals.Kind.SMOKE, STEP, puff.longPuff(),
-				liquid.map(Liquid::nicotine).orElse(0), false);
-		});
+	protected Dose preparePuff(ItemStack draft, ServerPlayer player, int heldTicks) {
+		int remaining = fuel(draft);
+		var puff = PuffRules.plan(heldTicks, STEP, remaining, remaining, remaining, 0).orElseThrow();
+		Liquid liquid = Liquid.units(draft) == CapsuleItem.CAPACITY ? Liquid.read(draft).orElseThrow() : null;
+		int after = remaining - puff.spentLiquid();
+		draft.getOrCreateTag().putInt(TOBACCO, after);
+		if (after == 0) {
+			Liquid.clear(draft);
+		}
+		return new Dose(puff, liquid == null ? Potions.WATER : liquid.resolvePotion(),
+			new PuffRules.Draw(STEP, liquid == null ? 0 : liquid.nicotine(), true, false, 0, 0, 0));
 	}
 
 	private static boolean isLit(ItemStack stack) {

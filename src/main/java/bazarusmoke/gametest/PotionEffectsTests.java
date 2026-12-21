@@ -1,6 +1,7 @@
 package bazarusmoke.gametest;
 
 import bazarusmoke.use.PotionEffects;
+import bazarusmoke.use.PuffRules;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -10,6 +11,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -79,6 +81,22 @@ public final class PotionEffectsTests {
 		assertHealth(helper, target, 3.5F, "ordinary Harming");
 		assertMagicDamage(helper, target);
 		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void separatedHarmingDosesRespectVanillaCooldown(GameTestHelper helper) {
+		helper.setBlock(1, 0, 1, Blocks.STONE);
+		var target = helper.spawnWithNoFreeWill(EntityType.PIG, 1, 1, 1);
+		target.setHealth(4.0F);
+		PotionEffects.apply(helper.getLevel(), target, Potions.HARMING, 20, 1, false);
+		assertHealth(helper, target, 3.5F, "start damage");
+		PotionEffects.apply(helper.getLevel(), target, Potions.HARMING, 20, 1, false);
+		assertHealth(helper, target, 3.5F, "vanilla blocked equal damage in the same tick");
+		helper.runAfterDelay(PuffRules.LONG_PUFF_TICKS, () -> {
+			PotionEffects.apply(helper.getLevel(), target, Potions.HARMING, 20, 1, false);
+			assertHealth(helper, target, 3.0F, "upgrade damage");
+			helper.succeed();
+		});
 	}
 
 	@GameTest(template = "empty")

@@ -3,7 +3,6 @@ package bazarusmoke.gametest;
 import bazarusmoke.item.CigaretteItem;
 import bazarusmoke.item.DisposableItem;
 import bazarusmoke.item.Liquid;
-import bazarusmoke.use.PuffItem;
 import com.mojang.authlib.GameProfile;
 import java.util.Objects;
 import java.util.UUID;
@@ -30,7 +29,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 public final class TobaccoTests {
 	@GameTest(template = "empty")
 	public static void fillsOneCapsuleFromStack(GameTestHelper helper) {
-		FakePlayer player = player(helper);
+		TobaccoPlayer player = new TobaccoPlayer(helper);
 		ItemStack empty = stack("capsule_empty");
 		empty.setCount(4);
 		Slot slot = slot(empty);
@@ -55,7 +54,7 @@ public final class TobaccoTests {
 
 	@GameTest(template = "empty")
 	public static void cigaretteFinalPuffAppliesCapsule(GameTestHelper helper) {
-		FakePlayer player = player(helper);
+		TobaccoPlayer player = new TobaccoPlayer(helper);
 		ItemStack cigarette = stack("cigarette");
 		Slot slot = slot(cigarette);
 		Slot capsuleSlot = slot(stack("capsule_empty"));
@@ -72,26 +71,26 @@ public final class TobaccoTests {
 		helper.assertTrue(lighter.getDamageValue() == 1 && click(slot, lighter, player)
 			&& ItemStack.matches(slot.getItem(), cigaretteBefore) && ItemStack.matches(lighter, lighterBefore),
 			"relighting changed the cigarette or lighter");
-		puff(player, cigarette, 25);
-		puff(player, cigarette, 25);
+		player.puff(cigarette, 25);
+		player.puff(cigarette, 25);
 		helper.assertTrue(CigaretteItem.fuel(cigarette) == 2 && CigaretteItem.appearance(cigarette) == 3,
 			"two long puffs did not leave a half-smoked cigarette");
-		puff(player, cigarette, 10);
+		player.puff(cigarette, 10);
 		player.removeEffect(MobEffects.MOVEMENT_SPEED);
 		cigarette = ItemStack.of(cigarette.save(new CompoundTag()));
-		puff(player, cigarette, 25);
+		player.puff(cigarette, 0);
 		var effect = player.getEffect(MobEffects.MOVEMENT_SPEED);
 		helper.assertTrue(CigaretteItem.fuel(cigarette) == 0 && CigaretteItem.appearance(cigarette) == 4
 			&& effect != null && effect.getDuration() == 20, "last unit did not apply a short capsule puff");
 		player.removeEffect(MobEffects.MOVEMENT_SPEED);
-		puff(player, cigarette, 25);
+		player.puff(cigarette, 25);
 		helper.assertTrue(!player.hasEffect(MobEffects.MOVEMENT_SPEED), "spent cigarette still applies effects");
 		helper.succeed();
 	}
 
 	@GameTest(template = "empty")
 	public static void disposableStaysEmpty(GameTestHelper helper) {
-		FakePlayer player = player(helper);
+		TobaccoPlayer player = new TobaccoPlayer(helper);
 		for (String id : new String[]{"disposable_bc5000", "disposable_os5000"}) {
 			ItemStack disposable = stack(id);
 			helper.assertTrue(DisposableItem.fuel(disposable) == 0 && DisposableItem.appearance(disposable) == 1,
@@ -99,15 +98,19 @@ public final class TobaccoTests {
 			DisposableItem.initialize(disposable, liquid("swiftness"));
 			helper.assertTrue(DisposableItem.fuel(disposable) == 6 && DisposableItem.appearance(disposable) == 0,
 				"initialized disposable has wrong fuel");
-			puff(player, disposable, 9);
-			helper.assertTrue(DisposableItem.fuel(disposable) == 6, "brief use spent fuel");
-			for (int fuel : new int[]{4, 2, 0}) {
+			player.puff(disposable, 0);
+			helper.assertTrue(DisposableItem.fuel(disposable) == 5 && player.hasEffect(MobEffects.MOVEMENT_SPEED),
+				"tap did not spend fuel and apply the effect");
+			for (int fuel : new int[]{3, 1}) {
 				player.removeEffect(MobEffects.MOVEMENT_SPEED);
-				puff(player, disposable, 25);
+				player.puff(disposable, 25);
 				var effect = player.getEffect(MobEffects.MOVEMENT_SPEED);
-				helper.assertTrue(DisposableItem.fuel(disposable) == fuel && effect != null && effect.getDuration() == 40,
-					"long puff did not spend two units and apply its effect");
+				helper.assertTrue(DisposableItem.fuel(disposable) == fuel && effect != null && effect.getDuration() == 20,
+					"long puff did not spend two units and apply its remaining effect");
 			}
+			player.puff(disposable, 25);
+			helper.assertTrue(DisposableItem.fuel(disposable) == 0 && !player.hasEffect(MobEffects.MOVEMENT_SPEED),
+				"last unit gave a long puff");
 			disposable = ItemStack.of(disposable.save(new CompoundTag()));
 			DisposableItem.initialize(disposable, liquid("water"));
 			ItemStack bottle = bottle("swiftness", 12);
@@ -120,19 +123,24 @@ public final class TobaccoTests {
 		helper.succeed();
 	}
 
-	private static FakePlayer player(GameTestHelper helper) {
-		FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "TobaccoTest"));
-		BlockPos pos = helper.absolutePos(BlockPos.ZERO);
-		player.setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
-		return player;
-	}
+	private static final class TobaccoPlayer extends FakePlayer {
+		private TobaccoPlayer(GameTestHelper helper) {
+			super(helper.getLevel(), new GameProfile(UUID.randomUUID(), "TobaccoTest"));
+			BlockPos pos = helper.absolutePos(BlockPos.ZERO);
+			setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
+		}
 
-	private static void puff(FakePlayer player, ItemStack stack, int ticks) {
-		PuffItem item = (PuffItem) stack.getItem();
-		player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-		item.use(player.level(), player, InteractionHand.MAIN_HAND);
-		item.releaseUsing(stack, player.level(), player, item.getUseDuration(stack) - ticks);
-		player.stopUsingItem();
+		private void puff(ItemStack stack, int ticks) {
+			setItemInHand(InteractionHand.MAIN_HAND, stack);
+			stack.getItem().use(level(), this, InteractionHand.MAIN_HAND);
+			for (int tick = 0; tick < ticks; tick++) {
+				tickEffects();
+				if (isUsingItem()) {
+					updateUsingItem(stack);
+				}
+			}
+			releaseUsingItem();
+		}
 	}
 
 	private static ItemStack bottle(String potion, int units) {

@@ -1,11 +1,8 @@
 package bazarusmoke.item;
 
-import bazarusmoke.use.PotionEffects;
 import bazarusmoke.use.PuffItem;
 import bazarusmoke.use.PuffRules;
-import bazarusmoke.use.PuffVisuals;
 import net.minecraft.nbt.Tag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
@@ -46,18 +43,16 @@ public final class DisposableItem extends PuffItem {
 	}
 
 	@Override
-	protected void onPuff(ItemStack stack, ServerLevel level, ServerPlayer player, int heldTicks) {
-		int remaining = fuel(stack);
-		PuffRules.plan(heldTicks, STEP, remaining, remaining, remaining, 0).ifPresent(puff -> {
-			Liquid liquid = Liquid.read(stack).orElseThrow();
-			int after = remaining - puff.spentLiquid();
-			if (after == 0) {
-				Liquid.clear(stack);
-			} else {
-				Liquid.write(stack, liquid, after);
-			}
-			PotionEffects.apply(level, player, liquid.resolvePotion(), puff.durationTicks(), puff.spentLiquid(), false);
-			PuffVisuals.emit(level, player, PuffVisuals.Kind.VAPOR, STEP, puff.longPuff(), liquid.nicotine(), false);
-		});
+	protected Dose preparePuff(ItemStack draft, ServerPlayer player, int heldTicks) {
+		int remaining = fuel(draft);
+		var puff = PuffRules.plan(heldTicks, STEP, remaining, remaining, remaining, 0).orElseThrow();
+		Liquid liquid = Liquid.read(draft).orElseThrow();
+		int after = remaining - puff.spentLiquid();
+		if (after == 0) {
+			Liquid.clear(draft);
+		} else {
+			Liquid.write(draft, liquid, after);
+		}
+		return new Dose(puff, liquid.resolvePotion(), new PuffRules.Draw(STEP, liquid.nicotine(), false, false, 0, 0, 0));
 	}
 }
