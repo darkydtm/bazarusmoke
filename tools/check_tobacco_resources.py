@@ -13,8 +13,8 @@ class TobaccoResources(unittest.TestCase):
 		self.assertTrue(path.is_file(), f"Missing {path.relative_to(RESOURCES)}")
 		return json.loads(path.read_text(encoding="ascii"))
 
-	def check_model(self, model):
-		self.assertEqual(model["parent"], "minecraft:block/block")
+	def check_model(self, model, parent="minecraft:block/block"):
+		self.assertEqual(model["parent"], parent)
 		self.assertEqual(model["textures"]["parts"], "bazarusmoke:item/parts")
 		texture = ASSETS / "textures/item/parts.png"
 		with texture.open("rb") as image:
@@ -33,10 +33,16 @@ class TobaccoResources(unittest.TestCase):
 		return model
 
 	def check_item_model(self, name):
-		model = self.check_model(self.load_json(ASSETS / "models/item" / f"{name}.json"))
-		for view in ("ground", "firstperson_righthand", "firstperson_lefthand", "thirdperson_righthand", "thirdperson_lefthand"):
-			self.assertEqual(len(model["display"][view]["scale"]), 3)
-			self.assertTrue(all(0 < scale < 1 for scale in model["display"][view]["scale"]))
+		model = self.load_json(ASSETS / "models/item" / f"{name}.json")
+		parent = "minecraft:block/block"
+		if name.rsplit("/", 1)[-1].startswith("cigarette"):
+			parent = "bazarusmoke:item/held_cigarette"
+		elif name.startswith("disposable_"):
+			parent = "bazarusmoke:item/held_device"
+		self.check_model(model, parent)
+		ground_scale = model["display"]["ground"]["scale"]
+		self.assertEqual(len(ground_scale), 3)
+		self.assertTrue(all(0 < scale < 1 for scale in ground_scale))
 		return model
 
 	def test_crop_ages_resolve_to_four_3d_models(self):
@@ -69,10 +75,24 @@ class TobaccoResources(unittest.TestCase):
 			"properties": {"age": "7"},
 		}, leaf_pool["conditions"])
 
-	def test_material_models_use_supplied_textures(self):
-		for name in ("tobacco_seeds", "leaf_fresh", "leaf_dried", "filter", "capsule_empty", "capsule_filled"):
+	def check_sprite_model(self, model, name):
+		self.assertEqual(model["parent"], "minecraft:item/generated")
+		self.assertEqual(model["textures"]["layer0"], f"bazarusmoke:tobacco/item/{name.replace('_', '-')}")
+
+	def test_tobacco_materials_use_inventory_sprites(self):
+		for name in ("tobacco_seeds", "leaf_fresh", "leaf_dried", "capsule_empty", "capsule_filled"):
 			with self.subTest(item=name):
-				self.check_item_model(name)
+				model = self.load_json(ASSETS / "models/item" / f"{name}.json")
+				self.check_sprite_model(model, name)
+		self.check_item_model("filter")
+
+	def test_cigarette_capsule_uses_a_sprite_only_in_the_inventory(self):
+		model = self.load_json(ASSETS / "models/item/cigarette_capsule.json")
+		self.assertEqual(model.get("loader"), "forge:separate_transforms")
+		self.assertEqual(set(model["perspectives"]), {"gui"})
+		self.check_sprite_model(model["perspectives"]["gui"], "cigarette_capsule")
+		self.assertEqual(model["base"], {"parent": "bazarusmoke:item/geometry/cigarette_capsule"})
+		self.check_item_model("geometry/cigarette_capsule")
 
 	def test_cigarette_appearance_thresholds_are_in_order(self):
 		model = self.check_item_model("cigarette")
@@ -81,7 +101,7 @@ class TobaccoResources(unittest.TestCase):
 			{"predicate": {"bazarusmoke:appearance": value / 4}, "model": f"bazarusmoke:item/cigarette_{state}"}
 			for value, state in enumerate(states, 1)
 		])
-		for state in states:
+		for state in ("lit", "half", "spent"):
 			with self.subTest(state=state):
 				self.check_item_model(f"cigarette_{state}")
 

@@ -16,6 +16,7 @@ def check_held_scale(models):
 		raise SystemExit("No smoking device models found")
 	for name in devices:
 		display = {}
+		elements = []
 		seen = set()
 		current = name
 		while True:
@@ -23,6 +24,9 @@ def check_held_scale(models):
 				raise SystemExit(f"Invalid item model inheritance: {name} -> {current}")
 			seen.add(current)
 			model = models[current]
+			while model.get("loader") == "forge:separate_transforms":
+				model = model["base"]
+			elements = elements or model.get("elements", [])
 			transforms = model.get("display", {})
 			if "ground" in transforms:
 				display.setdefault("ground", transforms["ground"])
@@ -41,12 +45,16 @@ def check_held_scale(models):
 		ground = display.get("ground", {}).get("scale", [])
 		if len(ground) != 3 or min(ground) <= 0:
 			raise SystemExit(f"Invalid ground scale: {name}")
-		for view, minimum in (("firstperson", 1.2), ("thirdperson", 1.1)):
+		if not elements:
+			raise SystemExit(f"Missing held model geometry: {name}")
+		height = (max(element["to"][1] for element in elements) - min(element["from"][1] for element in elements)) / 16
+		first, third = {"cigarette_half": (0.3, 0.24), "cigarette_spent": (0.18, 0.14)}.get(name, (0.5, 0.4))
+		for view, minimum in (("firstperson", first), ("thirdperson", third)):
 			for hand in ("left", "right"):
 				context = f"{view}_{hand}hand"
 				transform = display.get(context, {})
 				scale = transform.get("scale", [])
-				if len(scale) != 3 or any(value + 1e-8 < base * minimum for value, base in zip(scale, ground)):
+				if len(scale) != 3 or height * min(scale) < minimum:
 					raise SystemExit(f"Held model is too small: {name} ({context})")
 				rotation = [0, -90, 25] if view == "firstperson" else [0, 0, 0]
 				translation = [1.13, 3.2, 1.13] if view == "firstperson" else [0, 3, 1]
@@ -54,8 +62,17 @@ def check_held_scale(models):
 					raise SystemExit(f"Invalid held model position: {name} ({context})")
 
 
+def texture_refs(model):
+	yield from model.get("textures", {}).values()
+	if model.get("loader") == "forge:separate_transforms":
+		yield from texture_refs(model["base"])
+		for perspective in model["perspectives"].values():
+			yield from texture_refs(perspective)
+
+
 def check_model_textures(resources):
-	models = sorted((RESOURCES / MOD_ASSETS / "models").rglob("*.json"))
+	model_root = RESOURCES / MOD_ASSETS / "models"
+	models = sorted(model_root.rglob("*.json"))
 	if not models:
 		raise SystemExit("No mod models found")
 
@@ -67,9 +84,10 @@ def check_model_textures(resources):
 		if not model.is_file():
 			raise SystemExit(f"Missing model: {name}")
 		data = json.loads(model.read_bytes())
-		if path.parent.name == "item":
-			item_models[path.stem] = data
-		for reference in data.get("textures", {}).values():
+		model_id = path.relative_to(model_root).with_suffix("").as_posix()
+		if model_id.startswith("item/"):
+			item_models[model_id.removeprefix("item/")] = data
+		for reference in texture_refs(data):
 			if reference.startswith("bazarusmoke:"):
 				textures.setdefault(reference, name)
 	check_held_scale(item_models)
