@@ -103,7 +103,7 @@ public final class TobaccoTests {
 		helper.assertTrue(Liquid.units(otherLiquid) == 6 && Liquid.read(cigarette).orElseThrow().equals(liquid("fire_resistance")),
 			"soaked capsule was replaced or refilled");
 		helper.assertTrue(click(slot, new ItemStack(Items.FLINT_AND_STEEL), player), "soaked cigarette did not light");
-		player.puff(cigarette, 0);
+		player.puff(cigarette, 25);
 		helper.assertTrue(player.hasEffect(MobEffects.FIRE_RESISTANCE) && !player.hasEffect(MobEffects.MOVEMENT_SPEED),
 			"soaked cigarette did not apply the transferred potion");
 		helper.succeed();
@@ -116,7 +116,7 @@ public final class TobaccoTests {
 		int before = CigaretteItem.fuel(cigarette);
 		helper.assertTrue(click(slot(cigarette), new ItemStack(Items.FLINT_AND_STEEL), player) && CigaretteItem.appearance(cigarette) == 2,
 			"plain cigarette did not light");
-		player.puff(cigarette, 0);
+		player.puff(cigarette, 25);
 		helper.assertTrue(CigaretteItem.fuel(cigarette) == before - 1 && player.getActiveEffects().isEmpty(),
 			"plain cigarette did not puff or gained a capsule effect");
 		helper.succeed();
@@ -141,17 +141,17 @@ public final class TobaccoTests {
 		helper.assertTrue(lighter.getDamageValue() == 1 && click(slot, lighter, player)
 			&& ItemStack.matches(slot.getItem(), cigaretteBefore) && ItemStack.matches(lighter, lighterBefore),
 			"relighting changed the cigarette or lighter");
-		player.puff(cigarette, 25);
-		player.puff(cigarette, 25);
+		player.puff(cigarette, 50);
+		player.puff(cigarette, 50);
 		helper.assertTrue(CigaretteItem.fuel(cigarette) == 2 && CigaretteItem.appearance(cigarette) == 3,
 			"two long puffs did not leave a half-smoked cigarette");
-		player.puff(cigarette, 10);
+		player.puff(cigarette, 25);
 		player.removeEffect(MobEffects.MOVEMENT_SPEED);
 		cigarette = ItemStack.of(cigarette.save(new CompoundTag()));
-		player.puff(cigarette, 0);
+		player.puff(cigarette, 25);
 		var effect = player.getEffect(MobEffects.MOVEMENT_SPEED);
 		helper.assertTrue(CigaretteItem.fuel(cigarette) == 0 && CigaretteItem.appearance(cigarette) == 4
-			&& effect != null && effect.getDuration() == 90, "last unit did not apply a short capsule puff");
+			&& effect != null && effect.getDuration() == 79, "last unit did not apply a short capsule puff");
 		player.removeEffect(MobEffects.MOVEMENT_SPEED);
 		player.puff(cigarette, 25);
 		helper.assertTrue(!player.hasEffect(MobEffects.MOVEMENT_SPEED), "spent cigarette still applies effects");
@@ -169,20 +169,21 @@ public final class TobaccoTests {
 			helper.assertTrue(DisposableItem.fuel(disposable) == 48 && DisposableItem.appearance(disposable) == 0,
 				"initialized disposable has wrong fuel");
 			player.puff(disposable, 0);
-			helper.assertTrue(DisposableItem.fuel(disposable) == 47 && player.hasEffect(MobEffects.MOVEMENT_SPEED),
-				"tap did not spend fuel and apply the effect");
-			for (int fuel = 45; fuel >= 1; fuel -= 2) {
+			helper.assertTrue(DisposableItem.fuel(disposable) == 48, "zero-tick click spent fuel");
+			for (int fuel = 47; fuel >= 1; fuel--) {
 				player.removeEffect(MobEffects.MOVEMENT_SPEED);
 				player.puff(disposable, 25);
 				var effect = player.getEffect(MobEffects.MOVEMENT_SPEED);
-				helper.assertTrue(DisposableItem.fuel(disposable) == fuel && effect != null && effect.getDuration() == 133,
-					"long puff did not spend two units and apply its remaining effect");
+				helper.assertTrue(DisposableItem.fuel(disposable) == fuel && effect != null && effect.getDuration() == 79,
+					"draw did not spend one unit or apply its effect");
 			}
 			player.removeEffect(MobEffects.MOVEMENT_SPEED);
-			player.puff(disposable, 25);
-			var lastEffect = player.getEffect(MobEffects.MOVEMENT_SPEED);
-			helper.assertTrue(DisposableItem.fuel(disposable) == 0 && lastEffect != null && lastEffect.getDuration() == 65,
-				"last unit gave a long puff");
+			player.removeEffect(MobEffects.POISON);
+			player.puff(disposable, 1);
+			helper.assertTrue(player.hasEffect(MobEffects.POISON) && DisposableItem.fuel(disposable) == 1,
+				"last unit did not give a burnt hit");
+			player.puff(disposable, 24);
+			helper.assertTrue(DisposableItem.fuel(disposable) == 0, "last unit did not run out");
 			disposable = ItemStack.of(disposable.save(new CompoundTag()));
 			DisposableItem.initialize(disposable, liquid("water"));
 			ItemStack bottle = bottle("swiftness", 12);

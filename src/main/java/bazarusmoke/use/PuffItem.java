@@ -23,7 +23,6 @@ import net.minecraftforge.fml.util.thread.EffectiveSide;
 
 @Mod.EventBusSubscriber(modid = Bazarusmoke.MOD_ID)
 public abstract class PuffItem extends Item {
-	private static final int SHORT_DRAW_TICKS = 15;
 	private static final int PULSE_INTERVAL = 5;
 	private static final Map<ServerPlayer, ActivePuff> ACTIVE_PUFFS = new WeakHashMap<>();
 
@@ -54,41 +53,22 @@ public abstract class PuffItem extends Item {
 		}
 
 		ItemStack original = stack.copy();
-		ItemStack shortStack = original.copy();
-		Dose start = preparePuff(shortStack, serverPlayer, 0);
-		if (start == null) {
+		if (drawTick(original.copy(), serverPlayer, true) == null) {
 			return InteractionResultHolder.fail(stack);
 		}
-		ItemStack longStack = original.copy();
-		Dose upgrade = preparePuff(longStack, serverPlayer, PuffRules.LONG_PUFF_TICKS);
-		boolean canUpgrade = upgrade != null && upgrade.puff().longPuff();
 		player.startUsingItem(hand);
-		if (!player.isUsingItem()) {
-			return InteractionResultHolder.fail(stack);
-		}
-		if (player.getUseItem() != stack || player.getItemInHand(hand) != stack || !player.isAlive()
-			|| !ItemStack.matches(stack, original)) {
+		if (!player.isUsingItem() || player.getUseItem() != stack || player.getItemInHand(hand) != stack
+			|| !player.isAlive() || !ItemStack.matches(stack, original)) {
 			player.stopUsingItem();
 			return InteractionResultHolder.fail(player.getItemInHand(hand));
 		}
-
-		pay(stack, shortStack, serverPlayer);
-		ACTIVE_PUFFS.put(serverPlayer, new ActivePuff(stack, shortStack, canUpgrade ? longStack : null,
-			start, canUpgrade ? upgrade.puff() : null, hand, player.getUseItemRemainingTicks(), false));
-		ServerLevel server = serverPlayer.serverLevel();
-		PuffVisuals.draw(server, serverPlayer, start.draw(), 0);
-		if (start.puff().dry()) {
-			player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 80));
-			player.hurt(server.damageSources().magic(), 1.0F);
-		} else {
-			start.apply(server, serverPlayer, start.puff().durationTicks(), start.puff().effectUnits());
-		}
+		ACTIVE_PUFFS.put(serverPlayer, new ActivePuff(stack, hand, original));
 		return InteractionResultHolder.consume(stack);
 	}
 
 	@Override
 	public int getUseDuration(ItemStack stack) {
-		return 72000;
+		return Integer.MAX_VALUE;
 	}
 
 	@Override
@@ -98,8 +78,12 @@ public abstract class PuffItem extends Item {
 
 	@Override
 	public boolean canContinueUsing(ItemStack oldStack, ItemStack newStack) {
-		// let the client accept the inventory sync for resources paid at the start of use
 		return oldStack == newStack || (EffectiveSide.get().isClient() && oldStack.is(newStack.getItem()));
+	}
+
+	@Override
+	public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+		return slotChanged || !oldStack.is(newStack.getItem());
 	}
 
 	@Override
@@ -108,40 +92,42 @@ public abstract class PuffItem extends Item {
 			return;
 		}
 		ActivePuff active = ACTIVE_PUFFS.get(player);
-		if (active == null) {
+		if (active == null || active.stack != stack || !active.stillHeldBy(player)) {
 			return;
 		}
-		if (active.stack() != stack || !active.stillHeldBy(player)) {
+		if (!ItemStack.matches(stack, active.expected)) {
 			ACTIVE_PUFFS.remove(player);
 			player.stopUsingItem();
 			return;
 		}
-		if (active.settled()) {
+		ItemStack draft = stack.copy();
+		Dose dose = canPuff(draft) ? drawTick(draft, player, false) : null;
+		if (dose == null || (active.last != null && dose.dry() != active.last.dry())) {
 			return;
 		}
-		int heldTicks = active.initialDuration() - timeLeft + 1;
-		int limit = active.limit();
-		if (heldTicks < limit) {
-			if (heldTicks > 0 && heldTicks % PULSE_INTERVAL == 0) {
-				PuffVisuals.draw(server, player, active.start().draw(), heldTicks);
-			}
-			return;
+		stack.setTag(draft.getTag() == null ? null : draft.getTag().copy());
+		player.getInventory().setChanged();
+		active.expected = draft;
+		boolean newlyBurnt = dose.draw().burnt() && (active.last == null || !active.last.draw().burnt());
+		active.last = dose;
+		int held = ++active.ticks;
+		if (newlyBurnt) {
+			PuffVisuals.burn(server, player);
 		}
-		PuffRules.Puff upgrade = active.upgrade();
-		if (upgrade != null) {
-			if (!ItemStack.matches(stack, active.shortStack())) {
-				ACTIVE_PUFFS.remove(player);
-				return;
-			}
-			pay(stack, active.longStack(), player);
+		if (newlyBurnt || (dose.draw().burnt() && held % 40 == 0)
+			|| (held >= PuffRules.OVERHEAT_TICKS && (held - PuffRules.OVERHEAT_TICKS) % 40 == 0)) {
+			player.addEffect(new MobEffectInstance(MobEffects.POISON, 40));
 		}
-		ACTIVE_PUFFS.put(player, active.settle());
-		PuffVisuals.draw(server, player, active.start().draw(), limit);
-		if (upgrade != null) {
-			PuffRules.Puff start = active.start().puff();
-			// preserve the paid effect time without replaying the initial dose
-			int duration = upgrade.durationTicks() - Math.min(start.durationTicks(), heldTicks);
-			active.start().apply(server, player, duration, upgrade.effectUnits() - start.effectUnits());
+		if (held == 1 || (held <= PuffRules.LONG_PUFF_TICKS && held % PULSE_INTERVAL == 0)) {
+			PuffVisuals.draw(player, dose.draw(), held);
+			if (!dose.dry()) {
+				int duration = PuffRules.effectDuration(dose.draw().power(), dose.boardTier(), held, dose.draw().burnt());
+				PotionEffects.apply(server, player, dose.potion(), duration, 0, false);
+			}
+		}
+		active.instantUnits += dose.instantUnits() * (dose.draw().burnt() ? 0.5 : 1);
+		if (held % PuffRules.LONG_PUFF_TICKS == 0) {
+			active.applyInstant(server, player);
 		}
 	}
 
@@ -151,9 +137,9 @@ public abstract class PuffItem extends Item {
 			return;
 		}
 		ActivePuff active = ACTIVE_PUFFS.remove(player);
-		if (active != null && active.stack() == stack && active.stillHeldBy(player)) {
-			int heldTicks = Math.max(0, Math.min(active.limit(), active.initialDuration() - timeLeft));
-			PuffVisuals.exhale(server, player, active.start().draw(), heldTicks);
+		if (active != null && active.stack == stack && active.stillHeldBy(player) && active.last != null) {
+			active.applyInstant(server, player);
+			PuffVisuals.exhale(server, player, active.last.draw(), active.ticks);
 		}
 	}
 
@@ -173,35 +159,48 @@ public abstract class PuffItem extends Item {
 
 	protected void explainFailedStart(ItemStack stack, ServerPlayer player) {}
 
-	protected abstract Dose preparePuff(ItemStack draft, ServerPlayer player, int heldTicks);
+	protected abstract Dose drawTick(ItemStack draft, ServerPlayer player, boolean probing);
 
-	protected record Dose(PuffRules.Puff puff, Potion potion, PuffRules.Draw draw) {
+	protected record Dose(Potion potion, PuffRules.Draw draw, int boardTier, boolean dry, double instantUnits) {
 		public Dose {}
+	}
 
-		private void apply(ServerLevel level, ServerPlayer player, int durationTicks, int effectUnits) {
-			PotionEffects.apply(level, player, potion, durationTicks, effectUnits, puff.burnt());
+	protected static int spend(ItemStack resource, String key, int units, int rate) {
+		var tag = resource.getOrCreateTag();
+		int remainder = tag.getInt(key);
+		var paid = PuffRules.Spend.from(units, Math.max(0, Math.min(PuffRules.UNIT - 1, remainder)), rate);
+		if (paid.remainder() == 0) {
+			tag.remove(key);
+		} else {
+			tag.putInt(key, paid.remainder());
 		}
+		return paid.units();
 	}
 
-	private static void pay(ItemStack held, ItemStack paid, ServerPlayer player) {
-		var tag = paid.getTag();
-		held.setTag(tag == null ? null : tag.copy());
-		player.getInventory().setChanged();
-	}
+	private static final class ActivePuff {
+		private final ItemStack stack;
+		private final InteractionHand hand;
+		private ItemStack expected;
+		private Dose last;
+		private int ticks;
+		private double instantUnits;
 
-	private record ActivePuff(ItemStack stack, ItemStack shortStack, ItemStack longStack, Dose start,
-		PuffRules.Puff upgrade, InteractionHand hand, int initialDuration, boolean settled) {
+		private ActivePuff(ItemStack stack, InteractionHand hand, ItemStack expected) {
+			this.stack = stack;
+			this.hand = hand;
+			this.expected = expected;
+		}
+
 		private boolean stillHeldBy(ServerPlayer player) {
 			return player.isAlive() && !player.isSpectator() && player.isUsingItem() && !stack.isEmpty()
 				&& player.getUsedItemHand() == hand && player.getUseItem() == stack && player.getItemInHand(hand) == stack;
 		}
 
-		private int limit() {
-			return upgrade == null ? SHORT_DRAW_TICKS : PuffRules.LONG_PUFF_TICKS;
-		}
-
-		private ActivePuff settle() {
-			return new ActivePuff(stack, shortStack, longStack, start, upgrade, hand, initialDuration, true);
+		private void applyInstant(ServerLevel level, ServerPlayer player) {
+			if (instantUnits > 0) {
+				PotionEffects.apply(level, player, last.potion(), 0, instantUnits, false);
+				instantUnits = 0;
+			}
 		}
 	}
 }

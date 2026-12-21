@@ -1,9 +1,15 @@
 package bazarusmoke.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.logging.LogUtils;
+import java.io.IOException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.PostChain;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.level.LevelEvent;
@@ -14,6 +20,11 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = "bazarusmoke", value = Dist.CLIENT)
 public final class TorqueView {
 	private static final TorqueMotion MOTION = new TorqueMotion();
+	private static final ResourceLocation BLUR = new ResourceLocation("bazarusmoke", "shaders/post/torque_blur.json");
+	private static PostChain blur;
+	private static boolean blurUnavailable;
+	private static int blurWidth;
+	private static int blurHeight;
 	private static float yaw;
 	private static float pitch;
 	private static long lastFrameNanos;
@@ -60,6 +71,43 @@ public final class TorqueView {
 			pitch = event.getPitch();
 		}
 		lastFrameNanos = now;
+	}
+
+	@SubscribeEvent(priority = EventPriority.HIGHEST)
+	public static void onRenderGui(RenderGuiEvent.Pre event) {
+		Minecraft client = Minecraft.getInstance();
+		if (blurUnavailable || !inFirstPerson(client) || MOTION.amount(event.getPartialTick()) < 0.18F) {
+			return;
+		}
+		var target = client.getMainRenderTarget();
+		try {
+			if (blur == null) {
+				blur = new PostChain(client.getTextureManager(), client.getResourceManager(), target, BLUR);
+			}
+			if (target.width != blurWidth || target.height != blurHeight) {
+				blurWidth = target.width;
+				blurHeight = target.height;
+				blur.resize(blurWidth, blurHeight);
+			}
+			RenderSystem.disableBlend();
+			RenderSystem.disableDepthTest();
+			blur.process(event.getPartialTick());
+		} catch (IOException exception) {
+			blurUnavailable = true;
+			LogUtils.getLogger().warn("Could not load torque blur", exception);
+		} finally {
+			target.bindWrite(true);
+		}
+	}
+
+	static void reloadBlur() {
+		if (blur != null) {
+			blur.close();
+			blur = null;
+		}
+		blurUnavailable = false;
+		blurWidth = 0;
+		blurHeight = 0;
 	}
 
 	@SubscribeEvent

@@ -96,8 +96,12 @@ def check_item_display(models):
 			corners = list(display_corners(elements, display[context], side))
 			if device and context.startswith("firstperson"):
 				edge = firstperson_edge(corners, side)
-				if edge > 0.95:
-					errors.append(f"{name} ({context}): projected edge {edge:.2f} exceeds 0.95")
+				if not 0.80 <= edge <= 0.95:
+					errors.append(f"{name} ({context}): projected edge {edge:.2f} outside 0.80-0.95")
+			if device and context.startswith("thirdperson"):
+				y = [point[1] for point in corners]
+				if not min(y) <= 0 <= max(y):
+					errors.append(f"{name} ({context}): held mesh misses the palm plane")
 			if device:
 				span = max(max(axis) - min(axis) for axis in zip(*corners))
 				if not 1.5 <= span <= 6:

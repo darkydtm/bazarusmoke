@@ -52,16 +52,16 @@ public final class DisposableItem extends PuffItem {
 	}
 
 	@Override
-	protected Dose preparePuff(ItemStack draft, ServerPlayer player, int heldTicks) {
+	protected Dose drawTick(ItemStack draft, ServerPlayer player, boolean probing) {
 		int remaining = fuel(draft);
-		var puff = PuffRules.plan(heldTicks, STEP, remaining, remaining, remaining, 0).orElseThrow();
 		Liquid liquid = Liquid.read(draft).orElseThrow();
-		int after = remaining - puff.spentLiquid();
+		int after = spend(draft, "LiquidProgress", remaining, 3);
 		if (after == 0) {
 			Liquid.clear(draft);
 		} else {
 			Liquid.write(draft, liquid, after);
 		}
-		return new Dose(puff, liquid.resolvePotion(), new PuffRules.Draw(STEP, liquid.nicotine(), false, false, 0, 0, 0));
+		return new Dose(liquid.resolvePotion(), new PuffRules.Draw(STEP, liquid.nicotine(), false, remaining == 1, 0, 0, 0),
+			0, false, PuffRules.effectUnitsPerTick(STEP, false));
 	}
 }
