@@ -79,6 +79,7 @@
 	"tooltip.bazarusmoke.jei.needs_charge": "La batterie ne doit pas \u00eatre enti\u00e8rement charg\u00e9e.",
 	"tooltip.bazarusmoke.jei.charge_example": "Exemple apr\u00e8s un cycle \u00e0 partir de z\u00e9ro : %1$s/%2$s points de charge.",
 	"tooltip.bazarusmoke.part.model": "Mod\u00e8le : %1$s",
+	"tooltip.bazarusmoke.part.tier": "Niveau de mat\u00e9riau : %1$s",
 	"tooltip.bazarusmoke.part.coil_life": "Dur\u00e9e de vie de la r\u00e9sistance : %1$s",
 	"tooltip.bazarusmoke.part.capacity": "Capacit\u00e9 : %1$s",
 	"tooltip.bazarusmoke.part.power_steps": "Paliers de puissance : %1$s",

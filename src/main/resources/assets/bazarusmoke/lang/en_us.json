@@ -79,6 +79,7 @@
 	"tooltip.bazarusmoke.jei.needs_charge": "The battery must be below full charge.",
 	"tooltip.bazarusmoke.jei.charge_example": "Example after one cycle from empty: %1$s/%2$s charge.",
 	"tooltip.bazarusmoke.part.model": "Model: %1$s",
+	"tooltip.bazarusmoke.part.tier": "Material tier: %1$s",
 	"tooltip.bazarusmoke.part.coil_life": "Coil life: %1$s",
 	"tooltip.bazarusmoke.part.capacity": "Capacity: %1$s",
 	"tooltip.bazarusmoke.part.power_steps": "Power steps: %1$s",

@@ -1,12 +1,11 @@
 {
 	"type": "minecraft:crafting_shaped",
 	"category": "misc",
-	"pattern": ["ABB", "CDD"],
+	"pattern": ["ABB", "CCC"],
 	"key": {
 		"A": {"item": "minecraft:diamond"},
 		"B": {"item": "minecraft:gold_ingot"},
-		"C": {"item": "minecraft:quartz"},
-		"D": {"item": "minecraft:redstone"}
+		"C": {"item": "minecraft:redstone"}
 	},
 	"result": {"item": "bazarusmoke:board_px_450", "count": 1}
 }

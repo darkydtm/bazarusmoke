@@ -79,6 +79,7 @@
 	"tooltip.bazarusmoke.jei.needs_charge": "La bater\u00eda no debe estar totalmente cargada.",
 	"tooltip.bazarusmoke.jei.charge_example": "Ejemplo tras un ciclo desde cero: %1$s/%2$s puntos de carga.",
 	"tooltip.bazarusmoke.part.model": "Modelo: %1$s",
+	"tooltip.bazarusmoke.part.tier": "Nivel de material: %1$s",
 	"tooltip.bazarusmoke.part.coil_life": "Vida \u00fatil de la resistencia: %1$s",
 	"tooltip.bazarusmoke.part.capacity": "Capacidad: %1$s",
 	"tooltip.bazarusmoke.part.power_steps": "Niveles de potencia: %1$s",

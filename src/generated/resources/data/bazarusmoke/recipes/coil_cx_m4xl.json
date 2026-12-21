@@ -1,11 +1,12 @@
 {
 	"type": "minecraft:crafting_shaped",
 	"category": "misc",
-	"pattern": ["AAB", "CC "],
+	"pattern": ["AAB", "CDD"],
 	"key": {
-		"A": {"item": "minecraft:gold_ingot"},
-		"B": {"item": "minecraft:iron_ingot"},
-		"C": {"item": "minecraft:quartz"}
+		"A": {"item": "minecraft:diamond"},
+		"B": {"item": "minecraft:gold_ingot"},
+		"C": {"item": "minecraft:iron_ingot"},
+		"D": {"item": "minecraft:iron_nugget"}
 	},
 	"result": {"item": "bazarusmoke:coil_cx_m4xl", "count": 1}
 }

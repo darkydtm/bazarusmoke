@@ -47,6 +47,8 @@ public class PartItem extends Item {
 			default -> part.model();
 		};
 		tooltip.add(Component.translatable("tooltip.bazarusmoke.part.model", model));
+		part.tier().ifPresent(tier -> tooltip.add(Component.translatable("tooltip.bazarusmoke.part.tier",
+			Component.translatable(tier.translationKey()))));
 		if (!part.steps().isEmpty()) {
 			String steps = part.steps().stream().map(ItemDetails::formatPower).collect(Collectors.joining(", "));
 			tooltip.add(Component.translatable("tooltip.bazarusmoke.part.power_steps", steps));
