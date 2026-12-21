@@ -18,11 +18,12 @@ final class PuffVisuals {
 		level.sendParticles(particle, mouth.x, mouth.y, mouth.z, draw.at(heldTicks).particles(), 0.12, 0.08, 0.12, 0.025);
 	}
 
-	static void draw(ServerLevel level, ServerPlayer player, PuffRules.Draw draw, int heldTicks) {
-		if (draw.burnt() && heldTicks == 0) {
-			level.playSound(null, player.getX(), player.getY(), player.getZ(),
-				SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.5F, 1.15F);
-		}
+	static void burn(ServerLevel level, ServerPlayer player) {
+		level.playSound(null, player.getX(), player.getY(), player.getZ(),
+			SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.5F, 1.15F);
+	}
+
+	static void draw(ServerPlayer player, PuffRules.Draw draw, int heldTicks) {
 		PuffRules.Strength strength = draw.at(heldTicks);
 		if (strength.strength() > 0) {
 			ModNetwork.sendTorque(player, strength.strength(), strength.ticks());

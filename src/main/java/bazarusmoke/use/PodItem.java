@@ -66,7 +66,7 @@ public class PodItem extends PuffItem {
 	}
 
 	@Override
-	protected Dose preparePuff(ItemStack draft, ServerPlayer player, int heldTicks) {
+	protected Dose drawTick(ItemStack draft, ServerPlayer player, boolean probing) {
 		var parts = StackState.children(draft).orElseThrow();
 		ItemStack cartridge = parts.cartridge().orElseThrow();
 		var cartridgeParts = StackState.children(cartridge).orElseThrow();
@@ -74,51 +74,55 @@ public class PodItem extends PuffItem {
 		ItemStack coil = cartridgeParts.coil();
 		ItemStack tank = cartridgeParts.tank();
 		Liquid liquid = Liquid.read(tank).orElse(null);
-		int power = StackState.power(draft);
 		int charge = StackState.charge(battery);
-		int life = StackState.coilLife(coil);
+		int originalLife = StackState.coilLife(coil);
+		int life = originalLife;
 		int burntPuffs = StackState.burntPuffs(coil);
-		int units = Liquid.units(tank);
-		boolean dry = liquid == null;
-		if (dry && heldTicks != 0) {
-			return null;
-		}
 		int dryPuffs = StackState.dryPuffs(draft);
-		var coilPart = ModItems.definition(coil).orElseThrow();
-		var hardware = new PuffRules.Hardware(tier(battery), tier(parts.board()), coilPart.tier().orElseThrow(), tier(tank));
-		var puff = (dry ? PuffRules.planDry(power, charge, life, burntPuffs, dryPuffs, hardware)
-			: PuffRules.planPod(heldTicks, power, units, charge, life, burntPuffs, hardware)).orElse(null);
-		if (puff == null) {
-			String key = life == 0 && burntPuffs == 0 ? "message.bazarusmoke.pod.replace_coil"
-				: charge < hardware.chargeCost(power) ? "message.bazarusmoke.pod.low_charge"
-				: dry ? "message.bazarusmoke.pod.empty_tank" : "message.bazarusmoke.pod.low_liquid";
-			player.displayClientMessage(Component.translatable(key), true);
+		boolean dry = liquid == null;
+		if (charge <= 0 || (life == 0 && burntPuffs == 0) || (dry && dryPuffs >= PuffRules.MAX_DRY_PUFFS)) {
+			if (probing) {
+				String key = life == 0 && burntPuffs == 0 ? "message.bazarusmoke.pod.replace_coil"
+					: charge <= 0 ? "message.bazarusmoke.pod.low_charge" : "message.bazarusmoke.pod.empty_tank";
+				player.displayClientMessage(Component.translatable(key), true);
+			}
 			return null;
 		}
-		if (heldTicks >= PuffRules.LONG_PUFF_TICKS && !puff.longPuff()) {
+		int power = StackState.power(draft);
+		var rates = PuffRules.rates(power, tier(battery), tier(coil), tier(tank));
+		StackState.setCharge(battery, spend(battery, "ChargeProgress", charge, rates.charge()));
+		if (life == 0) {
+			burntPuffs = spend(coil, "BurntProgress", burntPuffs, 3);
+		} else {
+			life = spend(coil, "WearProgress", life, rates.wear());
+		}
+		if (!StackState.setCoilState(coil, life, burntPuffs)) {
 			return null;
 		}
-		StackState.setCharge(battery, charge - puff.spentCharge());
-		if (!StackState.setCoilState(coil, life - puff.spentLife(), life == 0 ? burntPuffs - 1 : burntPuffs)) {
-			return null;
-		}
-		if (!dry) {
-			int remainingUnits = units - puff.spentLiquid();
-			if (remainingUnits == 0) {
+		if (dry) {
+			dryPuffs = PuffRules.MAX_DRY_PUFFS - spend(draft, "DryProgress", PuffRules.MAX_DRY_PUFFS - dryPuffs, 3);
+		} else {
+			int units = spend(tank, "LiquidProgress", Liquid.units(tank), rates.liquid());
+			if (units == 0) {
 				Liquid.clear(tank);
 			} else {
-				Liquid.write(tank, liquid, remainingUnits);
+				Liquid.write(tank, liquid, units);
 			}
 			if (!StackState.setTank(cartridge, tank)) {
 				return null;
 			}
+			draft.removeTagKey("DryProgress");
+			dryPuffs = 0;
 		}
 		if (!StackState.setCoil(cartridge, coil) || !StackState.setCartridge(draft, cartridge)
-			|| !StackState.setBattery(draft, battery) || !StackState.setDryPuffs(draft, dry ? dryPuffs + 1 : 0)) {
+			|| !StackState.setBattery(draft, battery) || !StackState.setDryPuffs(draft, dryPuffs)) {
 			return null;
 		}
-		return new Dose(puff, dry ? Potions.EMPTY : liquid.resolvePotion(),
-			new PuffRules.Draw(power, dry ? 0 : liquid.nicotine(), false, puff.burnt(), hardware.coil().ordinal(), coilPart.capacity(), life));
+		var coilPart = ModItems.definition(coil).orElseThrow();
+		return new Dose(dry ? Potions.EMPTY : liquid.resolvePotion(),
+			new PuffRules.Draw(power, dry ? 0 : liquid.nicotine(), false, dry || originalLife == 0,
+				tier(coil).ordinal(), coilPart.capacity(), originalLife), tier(parts.board()).ordinal(), dry,
+			dry ? 0 : PuffRules.effectUnitsPerTick(power, true));
 	}
 
 	private static MaterialTier tier(ItemStack part) {

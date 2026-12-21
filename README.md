@@ -34,17 +34,15 @@ items in each workstation yourself.
   bottle on the cursor to refill it. Right-click a pod with a compatible
   cartridge on the cursor to insert or swap it, or use an empty cursor to remove
   the installed cartridge.
-- Press right-click with the device in hand to take a short puff immediately.
-  Nicotine causes camera drag as you turn, starting with the first puff.
-  Nicotine-free liquid has no camera drag. Smoke or vapor appears on release.
-  At 1.25 seconds, the puff becomes long if you started with enough resources.
-  Higher pod power produces denser clouds and stronger potion doses at a steep
-  resource cost. Better batteries waste less charge, boards extend potion
-  effects, coils last longer and give denser clouds, and tanks save liquid. Use `[` to
-  lower power and `]` to raise it by default; both keys can be rebound in
-  Controls. An optional screen shows exact readings. An empty tank allows up to
-  three short dry hits before you need to vape with liquid again. Dry hits wear
-  the coil, use battery charge, and cause black smoke, nausea, and damage.
+- Hold right-click to draw and release to exhale. Liquid, charge, and coil life
+  drain with time held, not per click. Nicotine adds camera drag and a slight
+  blur; nicotine-free liquid does not. A draw of four seconds or longer causes
+  poison without turning the cloud black. Dry tanks, worn-out coils, and the
+  last unit of a disposable can produce black smoke and poison.
+  Higher pod power makes denser clouds and uses resources faster. Better
+  batteries waste less charge, boards extend potion effects, coils last longer
+  and give denser clouds, and tanks save liquid. Use `[` to lower power and `]`
+  to raise it by default. An optional screen shows exact readings.
 - Put a battery or assembled pod and redstone in the Charger. Each charging
   cycle takes eight seconds and spends one redstone. Replace a spent coil to
   keep using the pod.

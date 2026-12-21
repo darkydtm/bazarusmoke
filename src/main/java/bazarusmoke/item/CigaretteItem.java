@@ -119,11 +119,10 @@ public final class CigaretteItem extends PuffItem {
 	}
 
 	@Override
-	protected Dose preparePuff(ItemStack draft, ServerPlayer player, int heldTicks) {
+	protected Dose drawTick(ItemStack draft, ServerPlayer player, boolean probing) {
 		int remaining = fuel(draft);
-		var puff = PuffRules.plan(heldTicks, STEP, remaining, remaining, remaining, 0).orElseThrow();
 		Liquid liquid = isSoaked(draft) ? Liquid.read(draft).orElseThrow() : null;
-		int after = remaining - puff.spentLiquid();
+		int after = spend(draft, "TobaccoProgress", remaining, 3);
 		draft.getOrCreateTag().putInt(TOBACCO, after);
 		if (after == 0) {
 			if (liquid != null) {
@@ -131,8 +130,9 @@ public final class CigaretteItem extends PuffItem {
 			}
 			Liquid.clear(draft);
 		}
-		return new Dose(puff, liquid == null ? Potions.WATER : liquid.resolvePotion(),
-			new PuffRules.Draw(STEP, liquid == null ? 0 : liquid.nicotine(), true, false, 0, 0, 0));
+		return new Dose(liquid == null ? Potions.WATER : liquid.resolvePotion(),
+			new PuffRules.Draw(STEP, liquid == null ? 0 : liquid.nicotine(), true, false, 0, 0, 0),
+			0, false, PuffRules.effectUnitsPerTick(STEP, false));
 	}
 
 	private static boolean hasCapsule(ItemStack stack) {
