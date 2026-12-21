@@ -1,0 +1,4 @@
+{
+	"parent": "bazarusmoke:item/geometry/knight80_unloaded",
+	"textures": {"screen": "bazarusmoke:pod-devices/pod-knight80-screen"}
+}

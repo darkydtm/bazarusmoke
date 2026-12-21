@@ -1,0 +1,8 @@
+{
+	"parent": "bazarusmoke:item/geometry/knight80",
+	"overrides": [
+		{"predicate": {"bazarusmoke:has_screen": 1}, "model": "bazarusmoke:item/pod_knight80_screen"},
+		{"predicate": {"bazarusmoke:cartridge_missing": 1}, "model": "bazarusmoke:item/pod_knight80_unloaded"},
+		{"predicate": {"bazarusmoke:has_screen": 1, "bazarusmoke:cartridge_missing": 1}, "model": "bazarusmoke:item/pod_knight80_unloaded_screen"}
+	]
+}

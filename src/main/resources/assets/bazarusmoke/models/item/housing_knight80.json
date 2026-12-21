@@ -1,0 +1,141 @@
+{
+	"parent": "minecraft:block/block",
+	"gui_light": "front",
+	"textures": {"surface": "bazarusmoke:pod-devices/housing-knight80", "particle": "#surface"},
+	"display": {
+		"gui": {"rotation": [15, -25, 0], "translation": [0, 1.28, 0], "scale": [0.95, 0.95, 0.95]},
+		"fixed": {"translation": [0, 1.14, 0], "scale": [0.83, 0.83, 0.83]},
+		"ground": {"translation": [0, 2.5, 0], "scale": [0.14, 0.14, 0.14]},
+		"firstperson_righthand": {"rotation": [10, -12, 0], "scale": [0.26, 0.26, 0.26]},
+		"thirdperson_righthand": {"rotation": [10, -12, 0], "scale": [0.22, 0.22, 0.22]}
+	},
+	"elements": [
+		{
+			"name": "beveled heel",
+			"from": [4.75, 0, 6.15],
+			"to": [11.25, 0.65, 9.85],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"south": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"down": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]}
+			}
+		},
+		{
+			"name": "lower chassis",
+			"from": [4.25, 0.65, 5.75],
+			"to": [11.75, 7.6, 9.75],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [6.0, 0.0, 8.0, 2.0]},
+				"south": {"texture": "#surface", "uv": [6.0, 0.0, 8.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [12.0, 0.0, 14.0, 2.0]},
+				"down": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]}
+			}
+		},
+		{
+			"name": "left rim",
+			"from": [4.25, 0.65, 9.75],
+			"to": [4.7, 12.9, 10.25],
+			"faces": {
+				"south": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"down": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]}
+			}
+		},
+		{
+			"name": "right rim",
+			"from": [11.3, 0.65, 9.75],
+			"to": [11.75, 12.8, 10.25],
+			"faces": {
+				"south": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"down": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]}
+			}
+		},
+		{
+			"name": "toe rim",
+			"from": [4.7, 0.65, 9.75],
+			"to": [11.3, 1, 10.25],
+			"faces": {
+				"south": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"down": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]}
+			}
+		},
+		{
+			"name": "lower inset",
+			"from": [4.7, 1, 9.72],
+			"to": [11.3, 7.4, 9.9],
+			"faces": {
+				"south": {"texture": "#surface", "uv": [0.0, 2.0, 8.0, 8.0]},
+				"up": {"texture": "#surface", "uv": [0.0, 2.0, 8.0, 8.0]},
+				"down": {"texture": "#surface", "uv": [0.0, 2.0, 8.0, 8.0]}
+			}
+		},
+		{
+			"name": "control tower",
+			"from": [4.25, 7.6, 5.75],
+			"to": [8.25, 12.9, 9.84],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [6.0, 0.0, 8.0, 2.0]},
+				"south": {"texture": "#surface", "uv": [8.0, 2.0, 12.0, 8.0]},
+				"west": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [6.0, 0.0, 8.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [4.0, 0.0, 6.0, 2.0]}
+			}
+		},
+		{
+			"name": "deck bevel",
+			"from": [4.65, 12.9, 6.1],
+			"to": [8.16, 13.25, 9.93],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"south": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [4.0, 0.0, 6.0, 2.0]}
+			}
+		},
+		{
+			"name": "cartridge rail",
+			"from": [11.3, 7.6, 5.75],
+			"to": [11.75, 12.8, 9.75],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"south": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [4.0, 0.0, 6.0, 2.0]}
+			}
+		},
+		{
+			"name": "rear wall",
+			"from": [8.25, 7.6, 5.75],
+			"to": [11.3, 12.15, 6.85],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [12.0, 2.0, 16.0, 8.0]},
+				"south": {"texture": "#surface", "uv": [12.0, 0.0, 14.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [12.0, 2.0, 16.0, 8.0]}
+			}
+		},
+		{
+			"name": "rear grip",
+			"from": [4.8, 1.2, 5.61],
+			"to": [10.95, 7.15, 5.77],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [12.0, 2.0, 16.0, 8.0]},
+				"west": {"texture": "#surface", "uv": [12.0, 2.0, 16.0, 8.0]},
+				"east": {"texture": "#surface", "uv": [12.0, 2.0, 16.0, 8.0]},
+				"up": {"texture": "#surface", "uv": [12.0, 2.0, 16.0, 8.0]},
+				"down": {"texture": "#surface", "uv": [12.0, 2.0, 16.0, 8.0]}
+			}
+		}
+	]
+}

@@ -1,6 +1,7 @@
 package bazarusmoke.data;
 
 import bazarusmoke.catalog.Catalog;
+import bazarusmoke.catalog.Catalog.Family;
 import bazarusmoke.catalog.Catalog.Kind;
 import bazarusmoke.catalog.Catalog.MaterialTier;
 
@@ -54,14 +55,16 @@ public final class ItemRecipesCheck {
 				check(recipe.unlock().equals(tier.ingredient()), "Wrong tier unlock: " + part.id());
 				tiers.computeIfAbsent(part.kind(), unused -> EnumSet.noneOf(MaterialTier.class)).add(tier);
 			});
-			var other = variants.putIfAbsent(part.kind() + ":" + (part.kind() == Kind.HOUSING ? "" : part.model()), ingredients);
+			String variant = part.kind() == Kind.HOUSING && part.family() != Family.KNIGHT80 ? "" : part.model();
+			var other = variants.putIfAbsent(part.kind() + ":" + variant, ingredients);
 			check(other == null || other.equals(ingredients), "Different family cost: " + part.id());
 		}
 		for (var kind : tieredKinds) {
 			check(EnumSet.allOf(MaterialTier.class).equals(tiers.get(kind)), "Missing material tier: " + kind);
 		}
-		check(recipes.size() == 44, "Expected 8 housings, 30 universal components and six simple recipes: " + recipes.size());
+		check(recipes.size() == 45, "Expected 9 housings, 30 universal components and six simple recipes: " + recipes.size());
 		budget(recipes, "housing_xros", 1, "copper_ingot copper_ingot copper_ingot iron_ingot iron_ingot");
+		budget(recipes, "housing_knight80", 1, "copper_ingot copper_ingot iron_ingot iron_ingot iron_ingot");
 		budget(recipes, "battery_bx_24", 1, "oak_planks stone stone");
 		budget(recipes, "battery_bx_96x", 1, "copper_ingot copper_ingot diamond diamond gold_ingot redstone redstone");
 		budget(recipes, "board_px_200", 1, "oak_planks stone");
