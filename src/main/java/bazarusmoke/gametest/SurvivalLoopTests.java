@@ -66,7 +66,7 @@ public final class SurvivalLoopTests {
 		assertPuff(helper, player, top, 25, 199);
 		var topHigh = resources(top);
 		helper.assertTrue(topLow.charge() - topHigh.charge() == 3 && topLow.liquid() - topHigh.liquid() == 2
-			&& topLow.life() - topHigh.life() == 2, "top pod at higher power did not spend more resources");
+			&& topLow.life() - topHigh.life() == 3, "top pod at higher power did not spend more resources");
 
 		var usedBaseCartridge = cartridge(base);
 		var usedTopCartridge = cartridge(top);

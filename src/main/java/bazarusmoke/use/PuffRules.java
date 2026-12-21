@@ -38,7 +38,8 @@ public final class PuffRules {
 			}
 			int hit = 26 + dose * 16 + (int) Math.round(load * 2) + tier * 2 + (4 - condition) * 2 + ramp
 				+ (smoke ? 9 : 0) + (burnt ? 12 : 0);
-			int duration = Math.round(((50 + dose * 5 + LONG_PUFF_TICKS) / 2.0F) * ramp / LONG_PUFF_TICKS);
+			int fullDuration = (50 + dose * 5 + LONG_PUFF_TICKS) / 2;
+			int duration = Math.round(fullDuration * ramp / (float) LONG_PUFF_TICKS);
 			return new Strength(particles, lifetime, clamp(hit, 1, 100), duration);
 		}
 	}
