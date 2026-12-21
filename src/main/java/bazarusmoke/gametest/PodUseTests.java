@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.util.FakePlayer;
@@ -171,6 +172,79 @@ public final class PodUseTests {
 		helper.succeed();
 	}
 
+	@GameTest(template = "empty")
+	public static void basicPodDeliversDozensOfWetPuffs(GameTestHelper helper) {
+		PuffPlayer player = player(helper);
+		ItemStack pod = StackState.assemble(ModItems.byId("pod_xros"), List.of(stack("housing_xros"),
+			stack("battery_bx_24"), stack("board_px_200")));
+		helper.assertTrue(StackState.setCartridge(pod, cartridge("coil_cx_w2", 160, 3, 64, "swiftness")),
+			"could not install a full starter cartridge");
+		helper.assertTrue(StackState.setPower(pod, 4), "could not reach starter pod's higher setting");
+		for (int i = 0; i < 48; i++) {
+			player.startPuff(pod);
+			helper.assertTrue(player.isUsingItem() && player.hasEffect(MobEffects.MOVEMENT_SPEED), "wet puff failed: " + i);
+			helper.assertTrue(player.getEffect(MobEffects.MOVEMENT_SPEED).getDuration() == 30,
+				"repeating a puff stacked its duration");
+			player.releaseUsingItem();
+		}
+		assertResources(helper, pod, 0, 16, 64, 3);
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void healingIsDilutedAcrossTheLargerReserve(GameTestHelper helper) {
+		PuffPlayer player = player(helper);
+		ItemStack pod = pod();
+		helper.assertTrue(StackState.setCartridge(pod, cartridge("coil_cx_m4", 96, 3, 12, "strong_healing")),
+			"could not install healing cartridge");
+		player.setHealth(10.0F);
+		player.startPuff(pod);
+		helper.assertTrue(Math.abs(player.getHealth() - (10.0F + 1.0F / 12)) < 0.0001F, "short puff applied the wrong dose");
+		player.advanceUse(25);
+		helper.assertTrue(Math.abs(player.getHealth() - (10.0F + 2.0F / 12)) < 0.0001F, "upgrade replayed the initial dose");
+		player.releaseUsingItem();
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void dryPuffsAreShortAndOnlyWetUseResetsTheLimit(GameTestHelper helper) {
+		PuffPlayer player = player(helper);
+		ItemStack pod = pod();
+		helper.assertTrue(StackState.setCartridge(pod, cartridge("coil_cx_m4", 96, 3, 0)), "could not install dry tank");
+		player.startPuff(pod);
+		helper.assertTrue(player.isUsingItem(), "empty tank did not allow a dry puff");
+		helper.assertTrue(player.damage == 1.0F, "dry puff did not request half a heart of damage");
+		var nausea = player.getEffect(MobEffects.CONFUSION);
+		helper.assertTrue(nausea != null && nausea.getDuration() == 80, "dry puff did not apply four seconds of nausea");
+		player.advanceUse(25);
+		player.releaseUsingItem();
+		helper.assertTrue(player.damage == 1.0F, "holding a dry puff dealt repeated damage");
+		assertResources(helper, pod, 95, 0, 95, 3);
+		puff(player, pod, 0);
+		puff(player, pod, 0);
+		assertResources(helper, pod, 93, 0, 93, 3);
+
+		pod = ItemStack.of(pod.save(new CompoundTag()));
+		var parts = StackState.children(pod).orElseThrow();
+		pod = StackState.assemble(pod.getItem(), List.of(parts.housing(), parts.battery(), parts.board()));
+		ItemStack wet = cartridge("coil_cx_m4", 96, 3, 1, "swiftness");
+		helper.assertTrue(StackState.setCartridge(pod, wet), "could not install wet tank");
+		helper.assertTrue(StackState.setCartridge(pod, cartridge("coil_cx_m4", 96, 3, 0))
+			&& StackState.setPower(pod, 3), "could not swap in a fresh dry tank and change power");
+		ItemStack exhausted = pod.copy();
+		player.startPuff(pod);
+		helper.assertTrue(!player.isUsingItem() && ItemStack.matches(pod, exhausted), "dry allowance reset without wet use");
+
+		helper.assertTrue(StackState.setCartridge(pod, wet), "could not reinstall wet tank");
+		puff(player, pod, 0);
+		helper.assertTrue(player.hasEffect(MobEffects.MOVEMENT_SPEED), "wet puff failed to apply the liquid effect");
+		player.removeEffect(MobEffects.MOVEMENT_SPEED);
+		puff(player, pod, 25);
+		helper.assertTrue(!player.hasEffect(MobEffects.MOVEMENT_SPEED), "the next dry puff applied the previous liquid effect");
+		assertResources(helper, pod, 89, 0, 92, 3);
+		helper.succeed();
+	}
+
 	private static PuffPlayer player(GameTestHelper helper) {
 		return new PuffPlayer(helper);
 	}
@@ -182,10 +256,18 @@ public final class PodUseTests {
 	}
 
 	private static final class PuffPlayer extends FakePlayer {
+		private float damage;
+
 		private PuffPlayer(GameTestHelper helper) {
 			super(helper.getLevel(), new GameProfile(UUID.randomUUID(), "PodUseTest"));
 			var pos = helper.absolutePos(net.minecraft.core.BlockPos.ZERO);
 			setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
+		}
+
+		@Override
+		public boolean hurt(DamageSource source, float amount) {
+			damage += amount;
+			return super.hurt(source, amount);
 		}
 
 		private void startPuff(ItemStack pod) {
@@ -204,8 +286,10 @@ public final class PodUseTests {
 	}
 
 	private static ItemStack pod() {
+		ItemStack battery = stack("battery_bx_96x");
+		StackState.setCharge(battery, 96);
 		ItemStack pod = StackState.assemble(ModItems.byId("pod_xros"), List.of(stack("housing_xros"),
-			stack("battery_bx_96x"), stack("board_px_450")));
+			battery, stack("board_px_450")));
 		ItemStack cartridge = cartridge("coil_cx_m4", 96, 3, 12);
 		cartridge.setHoverName(Component.literal("Test cartridge"));
 		cartridge.getOrCreateTag().putString("custom_marker", "preserve me");
@@ -223,7 +307,9 @@ public final class PodUseTests {
 		ItemStack coil = stack(coilId);
 		StackState.setCoilState(coil, life, burntPuffs);
 		ItemStack tank = stack("tank_t12");
-		Liquid.write(tank, new Liquid(new ResourceLocation("minecraft", potion), 0), units);
+		if (units > 0) {
+			Liquid.write(tank, new Liquid(new ResourceLocation("minecraft", potion), 0), units);
+		}
 		return StackState.assemble(ModItems.byId("cartridge"), List.of(tank, coil, stack("mouthpiece")));
 	}
 

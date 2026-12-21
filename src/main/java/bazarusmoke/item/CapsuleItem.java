@@ -27,19 +27,15 @@ public final class CapsuleItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
 		ItemDetails.appendLiquid(stack, tooltip, 0, CAPACITY);
+		tooltip.add(Component.translatable("tooltip.bazarusmoke.cigarette.install_capsule"));
 	}
 
 	@Override
 	public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack cursor, Slot slot, ClickAction action,
 		Player player, SlotAccess cursorAccess) {
-		if (action != ClickAction.SECONDARY || stack.isEmpty() || cursor.isEmpty()
-			|| !BOTTLE.equals(ForgeRegistries.ITEMS.getKey(cursor.getItem())) || slot.getItem() != stack
+		if (action != ClickAction.SECONDARY || stack.isEmpty() || !isLiquidBottle(cursor) || slot.getItem() != stack
 			|| cursorAccess.get() != cursor || !slot.isActive() || !slot.allowModification(player)) {
 			return false;
-		}
-		int units = Liquid.units(cursor);
-		if (cursor.getCount() != 1 || units < CAPACITY || units > InventoryService.BOTTLE_CAPACITY) {
-			return true;
 		}
 		Item filledItem = ForgeRegistries.ITEMS.getValue(FILLED);
 		if (filledItem == null) {
@@ -50,17 +46,8 @@ public final class CapsuleItem extends Item {
 			return false;
 		}
 		int destination = stack.getCount() == 1 ? -1 : player.getInventory().getFreeSlot();
-		if (stack.getCount() > 1 && destination < 0) {
+		if ((stack.getCount() > 1 && destination < 0) || !soak(filled, cursor, cursorAccess)) {
 			return true;
-		}
-		Liquid liquid = Liquid.read(cursor).orElseThrow();
-		Liquid.write(filled, liquid, CAPACITY);
-		if (units == CAPACITY) {
-			if (!cursorAccess.set(new ItemStack(Items.GLASS_BOTTLE))) {
-				return true;
-			}
-		} else {
-			Liquid.write(cursor, liquid, units - CAPACITY);
 		}
 		if (destination < 0) {
 			slot.set(filled);
@@ -74,5 +61,24 @@ public final class CapsuleItem extends Item {
 
 	static boolean isFilled(ItemStack stack) {
 		return FILLED.equals(ForgeRegistries.ITEMS.getKey(stack.getItem()));
+	}
+
+	static boolean isLiquidBottle(ItemStack stack) {
+		return BOTTLE.equals(ForgeRegistries.ITEMS.getKey(stack.getItem()));
+	}
+
+	static boolean soak(ItemStack target, ItemStack bottle, SlotAccess cursorAccess) {
+		int units = Liquid.units(bottle);
+		if (bottle.getCount() != 1 || units < CAPACITY || units > InventoryService.BOTTLE_CAPACITY) {
+			return false;
+		}
+		Liquid liquid = Liquid.read(bottle).orElseThrow();
+		if (units > CAPACITY) {
+			Liquid.write(bottle, liquid, units - CAPACITY);
+		} else if (!cursorAccess.set(new ItemStack(Items.GLASS_BOTTLE))) {
+			return false;
+		}
+		Liquid.write(target, liquid, CAPACITY);
+		return true;
 	}
 }

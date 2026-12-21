@@ -3,6 +3,7 @@ package bazarusmoke.item;
 import bazarusmoke.Bazarusmoke;
 import bazarusmoke.catalog.Catalog.Kind;
 import bazarusmoke.catalog.ModItems;
+import bazarusmoke.use.PuffRules;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
@@ -13,7 +14,7 @@ import net.minecraft.world.item.Items;
 import net.minecraftforge.registries.ForgeRegistries;
 
 public final class InventoryService {
-	public static final int BOTTLE_CAPACITY = 12;
+	public static final int BOTTLE_CAPACITY = 12 * PuffRules.LIQUID_CAPACITY_MULTIPLIER;
 	private static final ResourceLocation LIQUID_BOTTLE = new ResourceLocation(Bazarusmoke.MOD_ID, "liquid_bottle");
 
 	private InventoryService() {}

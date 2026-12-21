@@ -1,0 +1,14 @@
+{
+	"parent": "bazarusmoke:item/held_device",
+	"display": {
+		"firstperson_righthand": {
+			"rotation": [0, -90, 25],
+			"translation": [1.13, 3.2, 1.13],
+			"scale": [0.34, 0.34, 0.34]
+		},
+		"thirdperson_righthand": {
+			"translation": [0, 3, 1],
+			"scale": [0.275, 0.275, 0.275]
+		}
+	}
+}

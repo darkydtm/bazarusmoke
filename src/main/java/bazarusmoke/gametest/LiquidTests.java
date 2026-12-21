@@ -140,15 +140,15 @@ public final class LiquidTests {
 			assertTooltip(helper, filled, "contents.composition", Component.translatable("tooltip.bazarusmoke.contents.strong",
 				Component.translatable("item.minecraft.potion.effect.swiftness")), 2);
 		}
-		assertTooltip(helper, bottle, "contents.liquid", 7, 12);
+		assertTooltip(helper, bottle, "contents.liquid", 7, 96);
 		assertTooltip(helper, capsule, "contents.liquid", 6, 6);
 		assertTooltip(helper, emptyCapsule, "contents.liquid", 0, 6);
-		assertTooltip(helper, disposable, "contents.liquid", 6, 6);
+		assertTooltip(helper, disposable, "contents.liquid", 48, 48);
 		assertTooltip(helper, cigarette, "contents.tobacco", 6, 6);
 		Liquid.write(capsule, liquid, 5);
 		helper.assertTrue(tooltip(helper, capsule, "contents.composition") == null, "invalid capsule fill should not be shown");
 		Liquid.clear(disposable);
-		assertTooltip(helper, disposable, "contents.liquid", 0, 6);
+		assertTooltip(helper, disposable, "contents.liquid", 0, 48);
 		helper.assertTrue(tooltip(helper, disposable, "contents.composition") == null, "spent disposable should not advertise a composition");
 		helper.succeed();
 	}
@@ -160,23 +160,23 @@ public final class LiquidTests {
 		helper.assertTrue(tooltip(helper, shell, "device.power") == null, "unassembled pod should not advertise power");
 		ItemStack battery = stack("battery_bx_48p");
 		StackState.setCharge(battery, 7);
-		assertTooltip(helper, battery, "device.charge", 7, 48);
+		assertTooltip(helper, battery, "device.charge", 7, 192);
 		ItemStack pod = StackState.assemble(shell.getItem(), List.of(stack("housing_xros"), battery, stack("board_px_350")));
 		assertTooltip(helper, pod, "device.no_cartridge");
 		helper.assertTrue(tooltip(helper, pod, "contents.liquid") == null, "missing cartridge should not appear as an empty tank");
 		ItemStack tank = stack("tank_t08");
 		ItemStack coil = stack("coil_cx_m3");
 		StackState.setCoilState(coil, 9, 3);
-		assertTooltip(helper, coil, "device.coil_life", 9, 64);
-		assertTooltip(helper, tank, "contents.liquid", 0, 8);
+		assertTooltip(helper, coil, "device.coil_life", 9, 256);
+		assertTooltip(helper, tank, "contents.liquid", 0, 64);
 		Liquid.write(tank, new Liquid(new ResourceLocation("minecraft", "water"), 0), 3);
 		ItemStack cartridge = StackState.assemble(stack("cartridge").getItem(), List.of(tank, coil, stack("mouthpiece")));
 		helper.assertTrue(StackState.setCartridge(pod, cartridge) && StackState.setPower(pod, 3), "fixture must accept cartridge and power");
-		assertTooltip(helper, cartridge, "contents.liquid", 3, 8);
+		assertTooltip(helper, cartridge, "contents.liquid", 3, 64);
 		assertTooltip(helper, pod, "device.power", "1.5");
-		assertTooltip(helper, pod, "device.charge", 7, 48);
-		assertTooltip(helper, pod, "device.coil_life", 9, 64);
-		assertTooltip(helper, pod, "contents.liquid", 3, 8);
+		assertTooltip(helper, pod, "device.charge", 7, 192);
+		assertTooltip(helper, pod, "device.coil_life", 9, 256);
+		assertTooltip(helper, pod, "contents.liquid", 3, 64);
 		assertTooltip(helper, pod, "contents.composition", Component.translatable("item.minecraft.potion.effect.water"), 0);
 		helper.succeed();
 	}

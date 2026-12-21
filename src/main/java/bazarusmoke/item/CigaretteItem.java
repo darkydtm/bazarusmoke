@@ -21,17 +21,25 @@ public final class CigaretteItem extends PuffItem {
 	private static final int STEP = 2;
 	private static final String TOBACCO = "Tobacco";
 	private static final String LIT = "Lit";
+	private static final String CAPSULE = "Capsule";
 
 	public CigaretteItem(Properties properties) {
 		super(properties);
 	}
 
 	@Override
+	public String getDescriptionId(ItemStack stack) {
+		return hasCapsule(stack) ? "item.bazarusmoke.cigarette_capsule" : super.getDescriptionId(stack);
+	}
+
+	@Override
 	public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
 		int remaining = fuel(stack);
 		tooltip.add(Component.translatable("tooltip.bazarusmoke.contents.tobacco", remaining, CAPACITY));
-		if (remaining > 0 && Liquid.units(stack) == CapsuleItem.CAPACITY) {
+		if (remaining > 0 && isSoaked(stack)) {
 			ItemDetails.appendComposition(stack, tooltip);
+		} else if (remaining > 0 && hasCapsuleTag(stack)) {
+			tooltip.add(Component.translatable("tooltip.bazarusmoke.cigarette.soak_capsule"));
 		}
 	}
 
@@ -55,7 +63,7 @@ public final class CigaretteItem extends PuffItem {
 		if (isLit(stack)) {
 			return remaining <= CAPACITY / 2 ? 3 : 2;
 		}
-		return Liquid.units(stack) == CapsuleItem.CAPACITY ? 1 : 0;
+		return hasCapsule(stack) ? 1 : 0;
 	}
 
 	@Override
@@ -66,24 +74,39 @@ public final class CigaretteItem extends PuffItem {
 			return false;
 		}
 		boolean lighter = cursor.is(Items.FLINT_AND_STEEL);
-		boolean capsule = CapsuleItem.isFilled(cursor);
-		if (!lighter && !capsule) {
+		boolean emptyCapsule = cursor.getItem() instanceof CapsuleItem;
+		boolean filledCapsule = CapsuleItem.isFilled(cursor);
+		boolean installed = hasCapsule(stack);
+		boolean bottle = installed && CapsuleItem.isLiquidBottle(cursor);
+		if (!lighter && !emptyCapsule && !filledCapsule && !bottle) {
 			return false;
 		}
 		if (fuel(stack) != CAPACITY) {
 			return true;
 		}
 		if (lighter) {
-			if (isLit(stack)) {
+			if (isLit(stack) || (installed && !isSoaked(stack))) {
 				return true;
 			}
 			cursor.hurtAndBreak(1, player, ignored -> {});
 			stack.getOrCreateTag().putBoolean(LIT, true);
-		} else {
-			if (cursor.getCount() != 1 || Liquid.units(cursor) != CapsuleItem.CAPACITY || Liquid.hasPayload(stack)) {
+		} else if (Liquid.hasPayload(stack)) {
+			return true;
+		} else if (bottle) {
+			if (isLit(stack) || !CapsuleItem.soak(stack, cursor, cursorAccess)) {
 				return true;
 			}
-			Liquid.write(stack, Liquid.read(cursor).orElseThrow(), CapsuleItem.CAPACITY);
+		} else {
+			if (installed || (emptyCapsule && isLit(stack))) {
+				return true;
+			}
+			if (filledCapsule) {
+				if (cursor.getCount() != 1 || !isSoaked(cursor)) {
+					return true;
+				}
+				Liquid.write(stack, Liquid.read(cursor).orElseThrow(), CapsuleItem.CAPACITY);
+			}
+			stack.getOrCreateTag().putBoolean(CAPSULE, true);
 			cursor.shrink(1);
 		}
 		slot.setChanged();
@@ -92,21 +115,37 @@ public final class CigaretteItem extends PuffItem {
 
 	@Override
 	protected boolean canPuff(ItemStack stack) {
-		return isLit(stack) && fuel(stack) > 0;
+		return isLit(stack) && fuel(stack) > 0 && (!hasCapsuleTag(stack) || isSoaked(stack));
 	}
 
 	@Override
 	protected Dose preparePuff(ItemStack draft, ServerPlayer player, int heldTicks) {
 		int remaining = fuel(draft);
 		var puff = PuffRules.plan(heldTicks, STEP, remaining, remaining, remaining, 0).orElseThrow();
-		Liquid liquid = Liquid.units(draft) == CapsuleItem.CAPACITY ? Liquid.read(draft).orElseThrow() : null;
+		Liquid liquid = isSoaked(draft) ? Liquid.read(draft).orElseThrow() : null;
 		int after = remaining - puff.spentLiquid();
 		draft.getOrCreateTag().putInt(TOBACCO, after);
 		if (after == 0) {
+			if (liquid != null) {
+				draft.getOrCreateTag().putBoolean(CAPSULE, true);
+			}
 			Liquid.clear(draft);
 		}
 		return new Dose(puff, liquid == null ? Potions.WATER : liquid.resolvePotion(),
 			new PuffRules.Draw(STEP, liquid == null ? 0 : liquid.nicotine(), true, false, 0, 0, 0));
+	}
+
+	private static boolean hasCapsule(ItemStack stack) {
+		return hasCapsuleTag(stack) || isSoaked(stack);
+	}
+
+	private static boolean hasCapsuleTag(ItemStack stack) {
+		var tag = stack.getTag();
+		return tag != null && tag.contains(CAPSULE, Tag.TAG_BYTE) && tag.getBoolean(CAPSULE);
+	}
+
+	private static boolean isSoaked(ItemStack stack) {
+		return Liquid.units(stack) == CapsuleItem.CAPACITY;
 	}
 
 	private static boolean isLit(ItemStack stack) {

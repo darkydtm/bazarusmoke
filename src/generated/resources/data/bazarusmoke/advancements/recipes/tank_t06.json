@@ -3,7 +3,7 @@
 	"criteria": {
 		"has_ingredient": {
 			"trigger": "minecraft:inventory_changed",
-			"conditions": {"items": [{"items": ["minecraft:copper_ingot"]}]}
+			"conditions": {"items": [{"items": ["minecraft:oak_planks"]}]}
 		},
 		"has_the_recipe": {
 			"trigger": "minecraft:recipe_unlocked",

@@ -7,6 +7,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -75,7 +77,12 @@ public abstract class PuffItem extends Item {
 			start, canUpgrade ? upgrade.puff() : null, player.getUseItemRemainingTicks()));
 		ServerLevel server = serverPlayer.serverLevel();
 		PuffVisuals.emit(server, serverPlayer, start.draw(), 0);
-		PotionEffects.apply(server, player, start.potion(), start.puff().durationTicks(), start.puff().spentLiquid(), start.puff().burnt());
+		if (start.puff().dry()) {
+			player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 80));
+			player.hurt(server.damageSources().magic(), 1.0F);
+		} else {
+			start.apply(server, serverPlayer, start.puff().durationTicks(), start.puff().spentLiquid());
+		}
 		return InteractionResultHolder.consume(stack);
 	}
 
@@ -130,8 +137,7 @@ public abstract class PuffItem extends Item {
 			PuffRules.Puff start = active.start().puff();
 			// preserve the paid effect time without replaying the initial dose
 			int duration = upgrade.durationTicks() - Math.min(start.durationTicks(), heldTicks);
-			PotionEffects.apply(server, player, active.start().potion(), duration,
-				upgrade.spentLiquid() - start.spentLiquid(), start.burnt());
+			active.start().apply(server, player, duration, upgrade.spentLiquid() - start.spentLiquid());
 		}
 	}
 
@@ -160,8 +166,16 @@ public abstract class PuffItem extends Item {
 
 	protected abstract Dose preparePuff(ItemStack draft, ServerPlayer player, int heldTicks);
 
-	protected record Dose(PuffRules.Puff puff, Potion potion, PuffRules.Draw draw) {
+	protected record Dose(PuffRules.Puff puff, Potion potion, PuffRules.Draw draw, int liquidScale) {
 		public Dose {}
+
+		public Dose(PuffRules.Puff puff, Potion potion, PuffRules.Draw draw) {
+			this(puff, potion, draw, 1);
+		}
+
+		private void apply(ServerLevel level, ServerPlayer player, int durationTicks, int spentUnits) {
+			PotionEffects.apply(level, player, potion, durationTicks, (double) spentUnits / liquidScale, puff.burnt());
+		}
 	}
 
 	private static void pay(ItemStack held, ItemStack paid, ServerPlayer player) {

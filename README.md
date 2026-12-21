@@ -26,8 +26,9 @@ JEI is optional and only needed on the client to browse workstation operations.
 With JEI 15.75.0.244 for Forge, install MezzConfig as well. You still place the
 items in each workstation yourself.
 
-- Craft parts using the vanilla recipe book. Use the Assembly Station to build
-  or take apart a pod or cartridge. Batteries start charged.
+- Craft parts using the vanilla recipe book. Batteries, boards, tanks, and coils
+  have Wood, Coal, Copper, Iron, Gold, and Diamond tiers. Use the Assembly
+  Station to build or take apart a pod or cartridge. Batteries start charged.
 - In the Liquid Mixer, combine a potion or water bottle with up to three doses
   of nicotine concentrate. Right-click a cartridge or a pod with the liquid
   bottle on the cursor to refill it. Right-click a pod with a compatible
@@ -38,11 +39,14 @@ items in each workstation yourself.
   becomes a long one if the device had enough resources when you started.
   Higher pod power gives longer effects and consumes more resources. Use `[` to
   lower power and `]` to raise it by default; both keys can be rebound in
-  Controls. An optional screen shows exact readings.
+  Controls. An optional screen shows exact readings. An empty tank allows up to
+  three short dry hits before you need to vape with liquid again. Dry hits wear
+  the coil, use battery charge, and cause black smoke, nausea, and damage.
 - Put a battery or assembled pod and redstone in the Charger. Each charging
   cycle takes eight seconds and spends one redstone. Replace a spent coil to
   keep using the pod.
-- Grow and dry tobacco to craft cigarettes. A liquid-filled capsule can be
-  added before smoking; use flint and steel on the cigarette in your inventory
-  to light it. Village chests can contain disposables, which cannot be refilled
-  or recharged.
+- Grow and dry tobacco to craft cigarettes. Right-click a fresh cigarette with
+  an empty capsule on the cursor, then right-click it with a liquid bottle to
+  soak the capsule. You can also install an already filled capsule. Use flint
+  and steel on the cigarette in your inventory to light it. Village chests can
+  contain disposables, which cannot be refilled or recharged.

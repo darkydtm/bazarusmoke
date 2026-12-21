@@ -25,7 +25,7 @@ public final class CatalogTests {
 
 	@GameTest(template = "empty")
 	public static void registersEveryCatalogPart(GameTestHelper helper) {
-		helper.assertTrue(Family.values().length == 9, "expected eight families and universal");
+		helper.assertTrue(Family.values().length == 10, "expected nine families and universal");
 		for (Family family : Family.values()) {
 			var parts = Catalog.parts().stream().filter(part -> part.family() == family).toList();
 			if (family == Family.UNIVERSAL) {
@@ -57,7 +57,7 @@ public final class CatalogTests {
 	@GameTest(template = "empty")
 	public static void assemblesOnlyCompatibleSingleParts(GameTestHelper helper) {
 		ItemStack battery = stack("battery_bx_24");
-		helper.assertTrue(StackState.charge(battery) == 24 && StackState.charge(stack("battery_bx_96x")) == 96,
+		helper.assertTrue(StackState.charge(battery) == 96 && StackState.charge(stack("battery_bx_96x")) == 384,
 			"fresh battery charge differs from catalog");
 		StackState.setCharge(battery, 7);
 		battery.getOrCreateTag().putString("custom_marker", "preserve me");
@@ -190,8 +190,8 @@ public final class CatalogTests {
 	public static void swapsWithoutRefillingNestedParts(GameTestHelper helper) {
 		ItemStack pod = pod();
 		ItemStack coil = stack("coil_cx_m4xl");
-		helper.assertTrue(StackState.coilLife(coil) == 160 && StackState.burntPuffs(coil) == 3, "wrong fresh coil defaults");
-		helper.assertTrue(StackState.setCoilState(coil, 0, 1) && !StackState.setCoilState(coil, 161, 1)
+		helper.assertTrue(StackState.coilLife(coil) == 640 && StackState.burntPuffs(coil) == 3, "wrong fresh coil defaults");
+		helper.assertTrue(StackState.setCoilState(coil, 0, 1) && !StackState.setCoilState(coil, 641, 1)
 			&& !StackState.setCoilState(coil, 0, 4), "coil bounds not enforced");
 		coil.getOrCreateTag().putString("custom_marker", "used coil");
 		ItemStack first = cartridge(coil);
@@ -218,7 +218,7 @@ public final class CatalogTests {
 			"returned coil aliases the stored coil");
 		ItemStack battery = parts.battery();
 		StackState.setCharge(battery, -1);
-		StackState.setCharge(battery, 97);
+		StackState.setCharge(battery, 385);
 		helper.assertTrue(StackState.charge(battery) == 7, "charge changed on swap or invalid write");
 		helper.assertTrue(StackState.setCartridge(pod, ItemStack.EMPTY)
 			&& StackState.children(pod).orElseThrow().cartridge().isEmpty(), "cartridge did not detach");

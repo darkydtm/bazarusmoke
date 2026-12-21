@@ -1,12 +1,16 @@
 package bazarusmoke.data;
 
 import bazarusmoke.catalog.Catalog;
+import bazarusmoke.catalog.Catalog.Family;
 import bazarusmoke.catalog.Catalog.Kind;
+import bazarusmoke.catalog.Catalog.MaterialTier;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -20,6 +24,15 @@ public final class ItemRecipesCheck {
 		var recipes = ItemRecipes.shapedRecipes();
 		var layouts = new HashSet<String>();
 		var variants = new TreeMap<String, List<String>>();
+		var tiers = new EnumMap<Kind, EnumSet<MaterialTier>>(Kind.class);
+		var tieredKinds = EnumSet.of(Kind.BATTERY, Kind.BOARD, Kind.TANK, Kind.COIL);
+		var availableAt = Map.ofEntries(
+			Map.entry("minecraft:oak_planks", MaterialTier.WOOD), Map.entry("minecraft:stick", MaterialTier.WOOD),
+			Map.entry("minecraft:stone", MaterialTier.WOOD), Map.entry("minecraft:glass_pane", MaterialTier.WOOD),
+			Map.entry("minecraft:coal", MaterialTier.COAL), Map.entry("minecraft:copper_ingot", MaterialTier.COPPER),
+			Map.entry("minecraft:iron_ingot", MaterialTier.IRON), Map.entry("minecraft:iron_nugget", MaterialTier.IRON),
+			Map.entry("minecraft:redstone", MaterialTier.IRON), Map.entry("minecraft:gold_ingot", MaterialTier.GOLD),
+			Map.entry("minecraft:diamond", MaterialTier.DIAMOND));
 		for (var recipe : recipes.values()) {
 			var grid = recipe.grid();
 			check(grid.size() <= 3 && grid.get(0).size() <= 3, "Oversized grid: " + grid);
@@ -33,20 +46,33 @@ public final class ItemRecipesCheck {
 			}
 			check(recipe != null && recipe.count() == 1, "Missing single-output recipe: " + part.id());
 			var ingredients = ingredients(recipe);
-			check(ingredients.stream().allMatch(id -> id.startsWith("minecraft:")), "Unexpected upgrade recipe: " + part.id());
-			var other = variants.putIfAbsent(part.kind() + ":" + (part.kind() == Kind.HOUSING ? "" : part.model()), ingredients);
+			check(availableAt.keySet().containsAll(ingredients), "Ingredient is not available in the Overworld: " + part.id());
+			check(part.tier().isPresent() == tieredKinds.contains(part.kind()), "Wrong tier assignment: " + part.id());
+			part.tier().ifPresent(tier -> {
+				check(ingredients.contains(tier.ingredient()), "Missing tier material: " + part.id());
+				check(ingredients.stream().map(availableAt::get).allMatch(required -> required.compareTo(tier) <= 0),
+					"Ingredient requires a later material tier: " + part.id());
+				check(recipe.unlock().equals(tier.ingredient()), "Wrong tier unlock: " + part.id());
+				tiers.computeIfAbsent(part.kind(), unused -> EnumSet.noneOf(MaterialTier.class)).add(tier);
+			});
+			String variant = part.kind() == Kind.HOUSING && part.family() != Family.KNIGHT80 ? "" : part.model();
+			var other = variants.putIfAbsent(part.kind() + ":" + variant, ingredients);
 			check(other == null || other.equals(ingredients), "Different family cost: " + part.id());
 		}
-		check(recipes.size() == 44, "Expected 8 housings, 30 universal components and six simple recipes: " + recipes.size());
+		for (var kind : tieredKinds) {
+			check(EnumSet.allOf(MaterialTier.class).equals(tiers.get(kind)), "Missing material tier: " + kind);
+		}
+		check(recipes.size() == 45, "Expected 9 housings, 30 universal components and six simple recipes: " + recipes.size());
 		budget(recipes, "housing_xros", 1, "copper_ingot copper_ingot copper_ingot iron_ingot iron_ingot");
-		budget(recipes, "battery_bx_24", 1, "copper_ingot copper_ingot redstone redstone");
-		budget(recipes, "battery_bx_96x", 1, "copper_ingot copper_ingot gold_ingot gold_ingot redstone redstone redstone");
-		budget(recipes, "board_px_200", 1, "copper_ingot redstone stone");
-		budget(recipes, "board_px_450", 1, "gold_ingot gold_ingot redstone redstone quartz diamond");
-		budget(recipes, "tank_t08", 1, "copper_ingot glass_pane glass_pane");
-		budget(recipes, "tank_t24", 1, "iron_ingot iron_ingot glass_pane glass_pane glass_pane glass_pane");
-		budget(recipes, "coil_cx_w2", 1, "copper_ingot iron_nugget");
-		budget(recipes, "coil_cx_m4xl", 1, "gold_ingot gold_ingot quartz quartz iron_ingot");
+		budget(recipes, "housing_knight80", 1, "copper_ingot copper_ingot iron_ingot iron_ingot iron_ingot");
+		budget(recipes, "battery_bx_24", 1, "oak_planks stone stone");
+		budget(recipes, "battery_bx_96x", 1, "copper_ingot copper_ingot diamond diamond gold_ingot redstone redstone");
+		budget(recipes, "board_px_200", 1, "oak_planks stone");
+		budget(recipes, "board_px_450", 1, "diamond gold_ingot gold_ingot redstone redstone redstone");
+		budget(recipes, "tank_t08", 1, "coal glass_pane glass_pane");
+		budget(recipes, "tank_t24", 1, "diamond gold_ingot glass_pane glass_pane glass_pane glass_pane");
+		budget(recipes, "coil_cx_w2", 1, "oak_planks stick stick");
+		budget(recipes, "coil_cx_m4xl", 1, "diamond diamond gold_ingot iron_ingot iron_nugget iron_nugget");
 		budget(recipes, "screen", 1, "glass_pane redstone");
 		budget(recipes, "mouthpiece", 1, "glass_pane");
 		budget(recipes, "assembly", 1, "crafting_table copper_ingot copper_ingot iron_ingot iron_ingot");
@@ -107,8 +133,10 @@ public final class ItemRecipesCheck {
 				grids.put(id, grid);
 			}
 			String unlock = Files.readString(first.resolve(advancement));
+			String unlockItem = id.equals("leaf_dried") ? "bazarusmoke:leaf_fresh" : recipes.get(id).unlock();
 			check(unlock.contains("\"parent\": \"minecraft:recipes/root\"")
 				&& unlock.contains("\"trigger\": \"minecraft:inventory_changed\"")
+				&& unlock.contains("\"items\": [\"" + unlockItem + "\"]")
 				&& unlock.contains("\"trigger\": \"minecraft:recipe_unlocked\"")
 				&& unlock.contains("\"rewards\": {\"recipes\": [\"" + result + "\"]}"), "Wrong recipe book unlock: " + id);
 		}
@@ -126,9 +154,10 @@ public final class ItemRecipesCheck {
 			}
 			checkMatchingGrid(grids, entry.getKey(), input);
 		}
-		var metals = Map.of('C', "minecraft:copper_ingot", 'G', "minecraft:gold_ingot", 'R', "minecraft:redstone");
-		checkMatchingGrid(grids, "battery_bx_24", resolve(metals, "   ", " CC", " RR"));
-		checkMatchingGrid(grids, "battery_bx_96x", resolve(metals, "GCC", "RRG", "  R"));
+		var materials = Map.of('C', "minecraft:copper_ingot", 'D', "minecraft:diamond", 'G', "minecraft:gold_ingot",
+			'R', "minecraft:redstone", 'S', "minecraft:stone", 'W', "minecraft:oak_planks");
+		checkMatchingGrid(grids, "battery_bx_24", resolve(materials, "   ", "SSW", "   "));
+		checkMatchingGrid(grids, "battery_bx_96x", resolve(materials, "DCC", "RGD", "  R"));
 	}
 
 	private static void checkMatchingGrid(Map<String, List<List<String>>> recipes, String output, List<List<String>> input) {

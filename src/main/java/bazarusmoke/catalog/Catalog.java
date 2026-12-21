@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 public final class Catalog {
 	public enum Family {
@@ -16,6 +17,7 @@ public final class Catalog {
 		NORD("SMOK Nord"),
 		LUXE("Vaporesso Luxe"),
 		WENAX("Geekvape Wenax"),
+		KNIGHT80("Smoant Knight 80"),
 		UNIVERSAL("");
 
 		private final String device;
@@ -29,10 +31,40 @@ public final class Catalog {
 		HOUSING, POD, CARTRIDGE, BATTERY, BOARD, TANK, COIL, SCREEN, MOUTHPIECE
 	}
 
+	public enum MaterialTier {
+		WOOD("oak_planks"), COAL("coal"), COPPER("copper_ingot"), IRON("iron_ingot"), GOLD("gold_ingot"), DIAMOND("diamond");
+
+		private final String material;
+
+		MaterialTier(String material) {
+			this.material = material;
+		}
+
+		public String ingredient() {
+			return "minecraft:" + material;
+		}
+
+		public String translationKey() {
+			return (this == WOOD ? "block" : "item") + ".minecraft." + material;
+		}
+	}
+
 	public record Part(String id, Family family, Kind kind, String model, int capacity, int maxStep,
 			List<Integer> steps, String sprite) {
 		public Part {
 			steps = List.copyOf(steps);
+		}
+
+		public Optional<MaterialTier> tier() {
+			return Optional.ofNullable(switch (id) {
+				case "battery_bx_24", "board_px_200", "tank_t06", "coil_cx_w2" -> MaterialTier.WOOD;
+				case "battery_bx_32", "board_px_250", "tank_t08", "coil_cx_w2l" -> MaterialTier.COAL;
+				case "battery_bx_48", "board_px_300", "tank_t12", "coil_cx_w2xl" -> MaterialTier.COPPER;
+				case "battery_bx_48p", "board_px_350", "tank_t16", "coil_cx_m3", "coil_cx_m3l" -> MaterialTier.IRON;
+				case "battery_bx_64p", "battery_bx_64x", "board_px_400", "tank_t18", "coil_cx_m4", "coil_cx_m4l" -> MaterialTier.GOLD;
+				case "battery_bx_80x", "battery_bx_96x", "board_px_450", "tank_t24", "coil_cx_m4xl" -> MaterialTier.DIAMOND;
+				default -> null;
+			});
 		}
 	}
 
@@ -75,14 +107,14 @@ public final class Catalog {
 			parts.add(part(family, Kind.POD, family.device, 0, 0, List.of()));
 		}
 		parts.add(part(Family.UNIVERSAL, Kind.CARTRIDGE, "Cartridge", 0, 0, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-24", 24, 4, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-32", 32, 4, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-48", 48, 4, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-48P", 48, 6, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-64P", 64, 6, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-64X", 64, 8, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-80X", 80, 8, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-96X", 96, 8, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-24", 96, 4, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-32", 128, 4, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-48", 192, 4, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-48P", 192, 6, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-64P", 256, 6, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-64X", 256, 8, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-80X", 320, 8, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.BATTERY, "BX-96X", 384, 8, List.of()));
 
 		parts.add(board("PX-200", List.of(2, 4)));
 		parts.add(board("PX-250", List.of(2, 3, 4)));
@@ -91,21 +123,21 @@ public final class Catalog {
 		parts.add(board("PX-400", List.of(2, 4, 6, 8)));
 		parts.add(board("PX-450", List.of(2, 3, 4, 5, 6, 7, 8)));
 
-		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T06", 6, 0, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T08", 8, 0, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T12", 12, 0, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T16", 16, 0, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T18", 18, 0, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T24", 24, 0, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T06", 48, 0, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T08", 64, 0, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T12", 96, 0, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T16", 128, 0, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T18", 144, 0, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.TANK, "T24", 192, 0, List.of()));
 
-		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-W2", 40, 4, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-W2L", 64, 4, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-W2XL", 96, 4, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-M3", 64, 6, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-M3L", 96, 6, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-M4", 96, 8, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-M4L", 128, 8, List.of()));
-		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-M4XL", 160, 8, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-W2", 160, 4, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-W2L", 256, 4, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-W2XL", 384, 4, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-M3", 256, 6, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-M3L", 384, 6, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-M4", 384, 8, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-M4L", 512, 8, List.of()));
+		parts.add(part(Family.UNIVERSAL, Kind.COIL, "CX-M4XL", 640, 8, List.of()));
 		parts.add(part(Family.UNIVERSAL, Kind.SCREEN, "Screen", 0, 0, List.of()));
 		parts.add(part(Family.UNIVERSAL, Kind.MOUTHPIECE, "Mouthpiece", 0, 0, List.of()));
 		return List.copyOf(parts);

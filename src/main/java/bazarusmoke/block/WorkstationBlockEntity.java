@@ -24,6 +24,7 @@ public final class WorkstationBlockEntity extends BlockEntity implements MenuPro
 	public static final int SLOT_COUNT = 9;
 	public static final int RESULT = 8;
 	public static final int CHARGE_DURATION = 160;
+	public static final int CHARGE_PER_REDSTONE = 96;
 
 	private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
 	private final Container inventory = new WorkstationInventory();
