@@ -4,12 +4,14 @@ import bazarusmoke.item.CigaretteItem;
 import bazarusmoke.item.DisposableItem;
 import bazarusmoke.item.Liquid;
 import com.mojang.authlib.GameProfile;
+import java.util.ArrayList;
 import java.util.Objects;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
@@ -19,6 +21,7 @@ import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -49,6 +52,73 @@ public final class TobaccoTests {
 		SimpleContainer cursor = new SimpleContainer(bottle);
 		helper.assertTrue(click(single, cursor, player) && cursor.getItem(0).is(Items.GLASS_BOTTLE)
 			&& Liquid.units(single.getItem()) == 6, "last six units did not leave an empty bottle");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void installsOneEmptyCapsuleOnFreshCigarette(GameTestHelper helper) {
+		TobaccoPlayer player = new TobaccoPlayer(helper);
+		ItemStack cigarette = stack("cigarette");
+		Slot slot = slot(cigarette);
+		ItemStack capsules = stack("capsule_empty");
+		capsules.setCount(2);
+		ItemStack bottle = bottle("swiftness", 6);
+		helper.assertTrue(!click(slot, bottle, player) && Liquid.units(bottle) == 6, "plain cigarette accepted liquid");
+		helper.assertTrue(click(slot, capsules, player) && capsules.getCount() == 1 && Liquid.units(cigarette) == 0
+			&& CigaretteItem.appearance(cigarette) == 1, "empty capsule did not make a dry capsule cigarette");
+		helper.assertTrue(cigarette.getHoverName().equals(Component.translatable("item.bazarusmoke.cigarette_capsule")),
+			"capsule cigarette did not get a distinct name");
+		var tooltip = new ArrayList<Component>();
+		cigarette.getItem().appendHoverText(cigarette, helper.getLevel(), tooltip, TooltipFlag.Default.NORMAL);
+		helper.assertTrue(tooltip.contains(Component.translatable("tooltip.bazarusmoke.cigarette.soak_capsule")),
+			"dry capsule did not show how to soak it");
+		click(slot, capsules, player);
+		helper.assertTrue(capsules.getCount() == 1, "cigarette accepted more than one capsule");
+		ItemStack lighter = new ItemStack(Items.FLINT_AND_STEEL);
+		click(slot, lighter, player);
+		helper.assertTrue(lighter.getDamageValue() == 0 && CigaretteItem.appearance(cigarette) == 1,
+			"dry capsule cigarette lit before soaking");
+		int before = CigaretteItem.fuel(cigarette);
+		player.puff(cigarette, 0);
+		helper.assertTrue(CigaretteItem.fuel(cigarette) == before, "dry capsule cigarette could be smoked");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void soakedInstalledCapsuleAppliesLiquid(GameTestHelper helper) {
+		TobaccoPlayer player = new TobaccoPlayer(helper);
+		Slot fresh = slot(stack("cigarette"));
+		helper.assertTrue(click(fresh, stack("capsule_empty"), player), "capsule did not install");
+		ItemStack cigarette = ItemStack.of(fresh.getItem().save(new CompoundTag()));
+		Slot slot = slot(cigarette);
+		ItemStack shortBottle = bottle("swiftness", 5);
+		helper.assertTrue(click(slot, shortBottle, player) && Liquid.units(shortBottle) == 5 && Liquid.units(cigarette) == 0,
+			"partial fill changed the bottle or capsule");
+		SimpleContainer cursor = new SimpleContainer(bottle("fire_resistance", 6));
+		helper.assertTrue(click(slot, cursor, player) && cursor.getItem(0).is(Items.GLASS_BOTTLE)
+			&& Liquid.units(cigarette) == 6 && Liquid.read(cigarette).orElseThrow().equals(liquid("fire_resistance")),
+			"soaking the installed capsule did not transfer exactly six units");
+		ItemStack otherLiquid = bottle("swiftness", 6);
+		click(slot, otherLiquid, player);
+		helper.assertTrue(Liquid.units(otherLiquid) == 6 && Liquid.read(cigarette).orElseThrow().equals(liquid("fire_resistance")),
+			"soaked capsule was replaced or refilled");
+		helper.assertTrue(click(slot, new ItemStack(Items.FLINT_AND_STEEL), player), "soaked cigarette did not light");
+		player.puff(cigarette, 0);
+		helper.assertTrue(player.hasEffect(MobEffects.FIRE_RESISTANCE) && !player.hasEffect(MobEffects.MOVEMENT_SPEED),
+			"soaked cigarette did not apply the transferred potion");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void plainCigaretteStillLightsAndPuffs(GameTestHelper helper) {
+		TobaccoPlayer player = new TobaccoPlayer(helper);
+		ItemStack cigarette = stack("cigarette");
+		int before = CigaretteItem.fuel(cigarette);
+		helper.assertTrue(click(slot(cigarette), new ItemStack(Items.FLINT_AND_STEEL), player) && CigaretteItem.appearance(cigarette) == 2,
+			"plain cigarette did not light");
+		player.puff(cigarette, 0);
+		helper.assertTrue(CigaretteItem.fuel(cigarette) == before - 1 && player.getActiveEffects().isEmpty(),
+			"plain cigarette did not puff or gained a capsule effect");
 		helper.succeed();
 	}
 
