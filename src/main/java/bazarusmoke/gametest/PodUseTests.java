@@ -19,7 +19,9 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -27,6 +29,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -76,10 +79,12 @@ public final class PodUseTests {
 				}
 			}
 		};
-		level.players().add(player);
-		var connectedPlayers = level.getServer().getPlayerList().getPlayers();
-		connectedPlayers.add(player);
+		// use the backing list for sound broadcasts; getPlayers() is read-only
+		List<ServerPlayer> connectedPlayers = ObfuscationReflectionHelper.getPrivateValue(
+			PlayerList.class, level.getServer().getPlayerList(), "f_11196_");
 		try {
+			level.players().add(player);
+			connectedPlayers.add(player);
 			ItemStack pod = pod();
 			player.startPuff(pod);
 			player.advanceUse(79);
