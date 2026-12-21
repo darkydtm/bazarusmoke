@@ -75,10 +75,10 @@ public final class CatalogCheck {
 			expected.put("pod_" + key, new Expected(family.getValue(), 0, 0, List.of()));
 		}
 		expected.put("cartridge", new Expected("Cartridge", 0, 0, List.of()));
-		rows(expected, "battery", "BX-24:24:4 BX-32:32:4 BX-48:48:4 BX-48P:48:6 BX-64P:64:6 BX-64X:64:8 BX-80X:80:8 BX-96X:96:8");
+		rows(expected, "battery", "BX-24:96:4 BX-32:128:4 BX-48:192:4 BX-48P:192:6 BX-64P:256:6 BX-64X:256:8 BX-80X:320:8 BX-96X:384:8");
 		rows(expected, "board", "PX-200:0:4:24 PX-250:0:4:234 PX-300:0:6:246 PX-350:0:6:23456 PX-400:0:8:2468 PX-450:0:8:2345678");
-		rows(expected, "tank", "T06:6:0 T08:8:0 T12:12:0 T16:16:0 T18:18:0 T24:24:0");
-		rows(expected, "coil", "CX-W2:40:4 CX-W2L:64:4 CX-W2XL:96:4 CX-M3:64:6 CX-M3L:96:6 CX-M4:96:8 CX-M4L:128:8 CX-M4XL:160:8");
+		rows(expected, "tank", "T06:48:0 T08:64:0 T12:96:0 T16:128:0 T18:144:0 T24:192:0");
+		rows(expected, "coil", "CX-W2:160:4 CX-W2L:256:4 CX-W2XL:384:4 CX-M3:256:6 CX-M3L:384:6 CX-M4:384:8 CX-M4L:512:8 CX-M4XL:640:8");
 		expected.put("screen", new Expected("Screen", 0, 0, List.of()));
 		expected.put("mouthpiece", new Expected("Mouthpiece", 0, 0, List.of()));
 		return expected;

@@ -49,7 +49,7 @@ public final class SurvivalLoopTests {
 		var baseBefore = resources(base);
 		var topBefore = resources(top);
 		helper.assertTrue(StackState.power(base) == 2 && StackState.power(top) == 2, "fresh pods must start at the same power");
-		helper.assertTrue(baseBefore.charge() == 24 && topBefore.charge() == 96, "fresh batteries must be charged");
+		helper.assertTrue(baseBefore.charge() == 96 && topBefore.charge() == 384, "fresh batteries must be charged");
 		assertPuff(helper, player, base, 20);
 		assertPuff(helper, player, top, 20);
 		var baseLow = resources(base);
@@ -122,14 +122,14 @@ public final class SurvivalLoopTests {
 			.thenWaitUntil(() -> helper.assertTrue(inv.getItem(1).isEmpty(), "charger has not spent its fuel"))
 			.thenExecute(() -> {
 				var chargedPod = inv.removeItemNoUpdate(0);
-				helper.assertTrue(resources(chargedPod).equals(new Resources(24, 3, 0, 3)), "charging changed more than the battery");
+				helper.assertTrue(resources(chargedPod).equals(new Resources(96, 3, 0, 3)), "charging changed more than the battery");
 				for (int burnt = 1; burnt <= 3; burnt++) {
 					assertPuff(helper, player, chargedPod, 10);
-					helper.assertTrue(resources(chargedPod).equals(new Resources(24 - burnt, 3 - burnt, 0, 3 - burnt)),
+					helper.assertTrue(resources(chargedPod).equals(new Resources(96 - burnt, 3 - burnt, 0, 3 - burnt)),
 						"wrong resources after burnt puff " + burnt);
 				}
 				player.clickPod(chargedPod, bottle);
-				helper.assertTrue(resources(chargedPod).liquid() == 8, "spent coil test requires a refilled tank");
+				helper.assertTrue(resources(chargedPod).liquid() == 64, "spent coil test requires a refilled tank");
 				assertBlockedPuff(helper, player, chargedPod);
 			})
 			.thenSucceed();

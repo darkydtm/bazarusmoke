@@ -6,6 +6,7 @@ import bazarusmoke.catalog.Catalog.Family;
 import bazarusmoke.catalog.Catalog.Kind;
 import bazarusmoke.catalog.Catalog.Part;
 import bazarusmoke.catalog.ModItems;
+import bazarusmoke.use.PuffRules;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -22,6 +23,7 @@ public final class StackState {
 	private static final String CHARGE = "charge";
 	private static final String COIL_LIFE = "coil_life";
 	private static final String BURNT_PUFFS = "burnt_puffs";
+	private static final String DRY_PUFFS = "dry_puffs";
 	private static final String POWER = "power";
 	private static final int MAX_BURNT_PUFFS = 3;
 	private static final List<Kind> POD_REQUIRED = List.of(Kind.HOUSING, Kind.BATTERY, Kind.BOARD);
@@ -129,6 +131,36 @@ public final class StackState {
 		state.putInt(COIL_LIFE, life);
 		state.putInt(BURNT_PUFFS, burntPuffs);
 		return true;
+	}
+
+	private static int readDryPuffs(ItemStack housing) {
+		if (!hasState(housing)) {
+			return 0;
+		}
+		CompoundTag state = readState(housing);
+		return state != null && state.size() == 1 ? boundedInt(state, DRY_PUFFS, PuffRules.MAX_DRY_PUFFS) : -1;
+	}
+
+	public static int dryPuffs(ItemStack pod) {
+		Assembly assembly = readAssembly(pod);
+		return assembly == null || assembly.power() < 0 ? -1 : readDryPuffs(assembly.parts().housing());
+	}
+
+	public static boolean setDryPuffs(ItemStack pod, int count) {
+		Assembly assembly = readAssembly(pod);
+		if (assembly == null || assembly.power() < 0 || count < 0 || count > PuffRules.MAX_DRY_PUFFS) {
+			return false;
+		}
+		ItemStack housing = assembly.parts().housing();
+		if (readDryPuffs(housing) == count) {
+			return true;
+		}
+		if (count == 0) {
+			housing.removeTagKey(STATE);
+		} else {
+			housing.getOrCreateTagElement(STATE).putInt(DRY_PUFFS, count);
+		}
+		return replaceChild(pod, Kind.HOUSING, housing);
 	}
 
 	public static int power(ItemStack pod) {
@@ -281,6 +313,7 @@ public final class StackState {
 		return switch (part.kind()) {
 			case BATTERY -> charge(stack) >= 0;
 			case COIL -> readCoil(stack) != null;
+			case HOUSING -> readDryPuffs(stack) >= 0;
 			case TANK -> !hasState(stack) && Liquid.fits(stack, part.capacity());
 			case CARTRIDGE -> true;
 			default -> !hasState(stack);

@@ -50,11 +50,11 @@ public final class InventoryServiceTests {
 	@GameTest(template = "empty")
 	public static void refillsLooseAndInstalledCartridges(GameTestHelper helper) {
 		ItemStack cartridge = cartridge("cx_w2");
-		ItemStack source = bottle(water(2), 12);
+		ItemStack source = bottle(water(2), 96);
 		Click loose = new Click(helper, cartridge, source);
-		helper.assertTrue(loose.secondary() && Liquid.units(tank(cartridge)) == 8
-			&& Liquid.units(loose.cursor.get()) == 4 && Liquid.units(source) == 12,
-			"partial refill must transfer exactly eight units without mutating the old cursor stack");
+		helper.assertTrue(loose.secondary() && Liquid.units(tank(cartridge)) == 64
+			&& Liquid.units(loose.cursor.get()) == 32 && Liquid.units(source) == 96,
+			"partial refill must transfer exactly 64 units without mutating the old cursor stack");
 		loose.cursor.set(bottle(water(2), 1));
 		loose.assertConsumedRefusal(helper, "full tank");
 
@@ -104,7 +104,7 @@ public final class InventoryServiceTests {
 
 		Click refill = new Click(helper, cartridge, bottle(water(2), 3).copyWithCount(2));
 		refill.assertConsumedRefusal(helper, "stacked bottles");
-		refill.cursor.set(bottle(water(2), 13));
+		refill.cursor.set(bottle(water(2), 97));
 		refill.assertConsumedRefusal(helper, "overfull bottle");
 		refill.cursor.set(bottle(water(2), 3));
 		refill.cursor.get().getTag().putString("Liquid", "broken");
@@ -124,7 +124,7 @@ public final class InventoryServiceTests {
 		assertNoSwap(helper, pod, part("cartridge"), "unassembled cartridge");
 		assertNoSwap(helper, pod, bottle(water(2), 4), "refill without a cartridge");
 
-		fill(cartridge, water(2), 8);
+		fill(cartridge, water(2), 64);
 		assertNoSwap(helper, cartridge, bottle(water(2), 4), "full tank");
 		ItemStack partial = cartridge("cx_w2");
 		fill(partial, water(2), 2);
@@ -196,10 +196,10 @@ public final class InventoryServiceTests {
 		ItemStack cartridge = cartridge("cx_w2");
 		helper.assertTrue(Liquid.units(tank(cartridge)) == 0, "a fresh tank must be valid and empty");
 		ItemStack tank = tank(cartridge);
-		Liquid.write(tank, water(2), 8);
+		Liquid.write(tank, water(2), 64);
 		helper.assertTrue(StackState.setTank(cartridge, tank), "a tank at capacity must be valid");
 		ItemStack before = cartridge.copy();
-		for (int units : new int[]{9, 0}) {
+		for (int units : new int[]{65, 0}) {
 			tank.getTag().getCompound("Liquid").putInt("Units", units);
 			helper.assertTrue(!StackState.setTank(cartridge, tank) && ItemStack.matches(cartridge, before),
 				"invalid tank replacement must leave the cartridge unchanged: " + units);

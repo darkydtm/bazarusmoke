@@ -11,7 +11,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 public final class DisposableItem extends PuffItem {
-	private static final int CAPACITY = 6;
+	private static final int CAPACITY = 6 * PuffRules.LIQUID_CAPACITY_MULTIPLIER;
 	private static final int STEP = 2;
 	private static final String INITIALIZED = "Initialized";
 
@@ -62,6 +62,6 @@ public final class DisposableItem extends PuffItem {
 		} else {
 			Liquid.write(draft, liquid, after);
 		}
-		return new Dose(puff, liquid.resolvePotion(), new PuffRules.Draw(STEP, liquid.nicotine(), false, false, 0, 0, 0));
+		return new Dose(puff, liquid.resolvePotion(), new PuffRules.Draw(STEP, liquid.nicotine(), false, false, 0, 0, 0), PuffRules.LIQUID_CAPACITY_MULTIPLIER);
 	}
 }

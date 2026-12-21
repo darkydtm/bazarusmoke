@@ -15,6 +15,7 @@ import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 
 public class PodItem extends PuffItem {
@@ -77,14 +78,17 @@ public class PodItem extends PuffItem {
 		int life = StackState.coilLife(coil);
 		int burntPuffs = StackState.burntPuffs(coil);
 		int units = Liquid.units(tank);
-		if (liquid == null) {
-			player.displayClientMessage(Component.translatable("message.bazarusmoke.pod.empty_tank"), true);
+		boolean dry = liquid == null;
+		if (dry && heldTicks != 0) {
 			return null;
 		}
-		var puff = PuffRules.plan(heldTicks, power, units, charge, life, burntPuffs).orElse(null);
+		int dryPuffs = StackState.dryPuffs(draft);
+		var puff = (dry ? PuffRules.planDry(power, charge, life, burntPuffs, dryPuffs)
+			: PuffRules.plan(heldTicks, power, units, charge, life, burntPuffs)).orElse(null);
 		if (puff == null) {
 			String key = life == 0 && burntPuffs == 0 ? "message.bazarusmoke.pod.replace_coil"
-				: charge < (power + 1) / 2 ? "message.bazarusmoke.pod.low_charge" : "message.bazarusmoke.pod.low_liquid";
+				: charge < (power + 1) / 2 ? "message.bazarusmoke.pod.low_charge"
+				: dry ? "message.bazarusmoke.pod.empty_tank" : "message.bazarusmoke.pod.low_liquid";
 			player.displayClientMessage(Component.translatable(key), true);
 			return null;
 		}
@@ -92,21 +96,27 @@ public class PodItem extends PuffItem {
 			return null;
 		}
 		StackState.setCharge(battery, charge - puff.spentCharge());
-		if (!StackState.setCoilState(coil, life - puff.spentLife(), puff.burnt() ? burntPuffs - 1 : burntPuffs)) {
+		if (!StackState.setCoilState(coil, life - puff.spentLife(), life == 0 ? burntPuffs - 1 : burntPuffs)) {
 			return null;
 		}
-		int remainingUnits = units - puff.spentLiquid();
-		if (remainingUnits == 0) {
-			Liquid.clear(tank);
-		} else {
-			Liquid.write(tank, liquid, remainingUnits);
+		if (!dry) {
+			int remainingUnits = units - puff.spentLiquid();
+			if (remainingUnits == 0) {
+				Liquid.clear(tank);
+			} else {
+				Liquid.write(tank, liquid, remainingUnits);
+			}
+			if (!StackState.setTank(cartridge, tank)) {
+				return null;
+			}
 		}
-		if (!StackState.setTank(cartridge, tank) || !StackState.setCoil(cartridge, coil)
-			|| !StackState.setCartridge(draft, cartridge) || !StackState.setBattery(draft, battery)) {
+		if (!StackState.setCoil(cartridge, coil) || !StackState.setCartridge(draft, cartridge)
+			|| !StackState.setBattery(draft, battery) || !StackState.setDryPuffs(draft, dry ? dryPuffs + 1 : 0)) {
 			return null;
 		}
 		var coilPart = ModItems.definition(coil).orElseThrow();
-		return new Dose(puff, liquid.resolvePotion(), new PuffRules.Draw(power, liquid.nicotine(), false, puff.burnt(),
-			coilPart.maxStep(), coilPart.capacity(), life));
+		return new Dose(puff, dry ? Potions.EMPTY : liquid.resolvePotion(),
+			new PuffRules.Draw(power, dry ? 0 : liquid.nicotine(), false, puff.burnt(), coilPart.maxStep(), coilPart.capacity(), life),
+			PuffRules.LIQUID_CAPACITY_MULTIPLIER);
 	}
 }

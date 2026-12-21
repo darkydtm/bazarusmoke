@@ -261,7 +261,7 @@ public final class WorkstationTests {
 				assertStack(helper, inv, 1, new ItemStack(Items.REDSTONE));
 			})
 			.thenExecuteAfter(1, () -> {
-				helper.assertTrue(StackState.charge(inv.getItem(0)) == 31, "wrong charge after 160 ticks");
+				helper.assertTrue(StackState.charge(inv.getItem(0)) == 103, "wrong charge after 160 ticks");
 				assertStack(helper, inv, 1, ItemStack.EMPTY);
 				assertStack(helper, inv, 8, ItemStack.EMPTY);
 			})
@@ -280,7 +280,7 @@ public final class WorkstationTests {
 		var pod = StackState.assemble(ModItems.byId("pod_xros"),
 			List.of(part("housing_xros"), battery, part("board_px_250")));
 		var expected = pod.copy();
-		StackState.setCharge(battery, 24);
+		StackState.setCharge(battery, 96);
 		helper.assertTrue(StackState.setBattery(expected, battery), "could not build expected pod");
 		inv.setItem(0, pod);
 		inv.setItem(1, new ItemStack(Items.REDSTONE, 2));
@@ -335,7 +335,7 @@ public final class WorkstationTests {
 			Potion potion, int nicotine) {
 		var result = inv.getItem(8);
 		var liquid = Liquid.read(result).orElseThrow();
-		helper.assertTrue(result.is(material("liquid_bottle")) && result.getCount() == 1 && Liquid.units(result) == 12,
+		helper.assertTrue(result.is(material("liquid_bottle")) && result.getCount() == 1 && Liquid.units(result) == 96,
 			"wrong liquid output");
 		helper.assertTrue(liquid.resolvePotion() == potion && liquid.nicotine() == nicotine, "wrong composition");
 	}
