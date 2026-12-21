@@ -1,10 +1,10 @@
 {
 	"type": "minecraft:crafting_shaped",
 	"category": "misc",
-	"pattern": ["AB", "BC"],
+	"pattern": ["ABC"],
 	"key": {
-		"A": {"item": "minecraft:copper_ingot"},
-		"B": {"item": "minecraft:redstone"},
+		"A": {"item": "minecraft:coal"},
+		"B": {"item": "minecraft:oak_planks"},
 		"C": {"item": "minecraft:stone"}
 	},
 	"result": {"item": "bazarusmoke:board_px_250", "count": 1}

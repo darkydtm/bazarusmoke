@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 public final class Catalog {
 	public enum Family {
@@ -29,10 +30,40 @@ public final class Catalog {
 		HOUSING, POD, CARTRIDGE, BATTERY, BOARD, TANK, COIL, SCREEN, MOUTHPIECE
 	}
 
+	public enum MaterialTier {
+		WOOD("oak_planks"), COAL("coal"), COPPER("copper_ingot"), IRON("iron_ingot"), GOLD("gold_ingot"), DIAMOND("diamond");
+
+		private final String material;
+
+		MaterialTier(String material) {
+			this.material = material;
+		}
+
+		public String ingredient() {
+			return "minecraft:" + material;
+		}
+
+		public String translationKey() {
+			return (this == WOOD ? "block" : "item") + ".minecraft." + material;
+		}
+	}
+
 	public record Part(String id, Family family, Kind kind, String model, int capacity, int maxStep,
 			List<Integer> steps, String sprite) {
 		public Part {
 			steps = List.copyOf(steps);
+		}
+
+		public Optional<MaterialTier> tier() {
+			return Optional.ofNullable(switch (id) {
+				case "battery_bx_24", "board_px_200", "tank_t06", "coil_cx_w2" -> MaterialTier.WOOD;
+				case "battery_bx_32", "board_px_250", "tank_t08", "coil_cx_w2l" -> MaterialTier.COAL;
+				case "battery_bx_48", "board_px_300", "tank_t12", "coil_cx_w2xl" -> MaterialTier.COPPER;
+				case "battery_bx_48p", "board_px_350", "tank_t16", "coil_cx_m3", "coil_cx_m3l" -> MaterialTier.IRON;
+				case "battery_bx_64p", "battery_bx_64x", "board_px_400", "tank_t18", "coil_cx_m4", "coil_cx_m4l" -> MaterialTier.GOLD;
+				case "battery_bx_80x", "battery_bx_96x", "board_px_450", "tank_t24", "coil_cx_m4xl" -> MaterialTier.DIAMOND;
+				default -> null;
+			});
 		}
 	}
 

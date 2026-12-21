@@ -1,7 +1,7 @@
 {
 	"type": "minecraft:crafting_shaped",
 	"category": "misc",
-	"pattern": ["AAB", "BCC"],
+	"pattern": ["AAB", "BCC", "C  "],
 	"key": {
 		"A": {"item": "minecraft:copper_ingot"},
 		"B": {"item": "minecraft:gold_ingot"},

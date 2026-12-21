@@ -1,6 +1,7 @@
 package bazarusmoke.data;
 
 import bazarusmoke.catalog.Catalog;
+import bazarusmoke.catalog.Catalog.MaterialTier;
 import bazarusmoke.catalog.Catalog.Part;
 
 import java.io.IOException;
@@ -24,13 +25,14 @@ public final class ItemRecipes {
 	private static final String IRON = "minecraft:iron_ingot";
 	private static final String GOLD = "minecraft:gold_ingot";
 	private static final String REDSTONE = "minecraft:redstone";
-	private static final String QUARTZ = "minecraft:quartz";
 	private static final String STONE = "minecraft:stone";
 	private static final String PANE = "minecraft:glass_pane";
+	private static final String COAL = "minecraft:coal";
 	private static final String NUGGET = "minecraft:iron_nugget";
+	private static final String STICK = "minecraft:stick";
 	private static final String PAPER = "minecraft:paper";
 
-	record Shaped(List<List<String>> grid, int count) {}
+	record Shaped(List<List<String>> grid, int count, String unlock) {}
 
 	private ItemRecipes() {}
 
@@ -48,10 +50,8 @@ public final class ItemRecipes {
 		for (var entry : shapedRecipes().entrySet()) {
 			String id = entry.getKey();
 			Shaped recipe = entry.getValue();
-			String unlock = recipe.grid().stream().flatMap(List::stream).filter(item -> !item.isEmpty())
-				.sorted().findFirst().orElseThrow();
 			write(recipes, id, shapedJson(id, recipe));
-			write(advancements, id, advancementJson(id, unlock));
+			write(advancements, id, advancementJson(id, recipe.unlock()));
 		}
 		write(recipes, "leaf_dried", """
 			{
@@ -70,9 +70,10 @@ public final class ItemRecipes {
 		var recipes = new LinkedHashMap<String, Shaped>();
 		var used = new HashSet<String>();
 		for (var part : Catalog.parts().stream().sorted(Comparator.comparing(Part::id)).toList()) {
-			var items = componentBudget(part);
+			String material = part.tier().map(MaterialTier::ingredient).orElse(null);
+			var items = componentBudget(part, material);
 			if (!items.isEmpty()) {
-				add(recipes, used, part.id(), 1, items);
+				add(recipes, used, part.id(), 1, items, material);
 			}
 		}
 		add(recipes, used, "assembly", 1, List.of("minecraft:crafting_table", COPPER, COPPER, IRON, IRON));
@@ -84,44 +85,45 @@ public final class ItemRecipes {
 		return recipes;
 	}
 
-	private static List<String> componentBudget(Part part) {
+	private static List<String> componentBudget(Part part, String material) {
 		return switch (part.kind()) {
 			case HOUSING -> List.of(COPPER, COPPER, COPPER, IRON, IRON);
 			case POD, CARTRIDGE -> List.of();
 			case SCREEN -> List.of(PANE, REDSTONE);
 			case MOUTHPIECE -> List.of(PANE);
 			case BATTERY -> switch (part.model()) {
-				case "BX-24", "BX-32", "BX-48" -> List.of(COPPER, COPPER, REDSTONE, REDSTONE);
-				case "BX-48P" -> List.of(COPPER, COPPER, GOLD, REDSTONE, REDSTONE);
-				case "BX-64P" -> List.of(COPPER, COPPER, GOLD, REDSTONE, REDSTONE, REDSTONE);
-				case "BX-64X", "BX-80X" -> List.of(COPPER, COPPER, GOLD, GOLD, REDSTONE, REDSTONE);
-				case "BX-96X" -> List.of(COPPER, COPPER, GOLD, GOLD, REDSTONE, REDSTONE, REDSTONE);
+				case "BX-24", "BX-32" -> List.of(material, STONE, STONE);
+				case "BX-48" -> List.of(material, material, COAL, COAL);
+				case "BX-48P" -> List.of(material, COPPER, COPPER, REDSTONE, REDSTONE);
+				case "BX-64P" -> List.of(material, COPPER, COPPER, REDSTONE, REDSTONE, REDSTONE);
+				case "BX-64X" -> List.of(material, GOLD, COPPER, COPPER, REDSTONE, REDSTONE, REDSTONE);
+				case "BX-80X" -> List.of(material, GOLD, COPPER, COPPER, REDSTONE, REDSTONE);
+				case "BX-96X" -> List.of(material, material, GOLD, COPPER, COPPER, REDSTONE, REDSTONE);
 				default -> throw missingBudget(part);
 			};
 			case BOARD -> switch (part.model()) {
-				case "PX-200" -> List.of(COPPER, REDSTONE, STONE);
-				case "PX-250" -> List.of(COPPER, REDSTONE, REDSTONE, STONE);
-				case "PX-300" -> List.of(GOLD, REDSTONE, REDSTONE, STONE);
-				case "PX-350" -> List.of(GOLD, REDSTONE, REDSTONE, QUARTZ);
-				case "PX-400" -> List.of(GOLD, GOLD, REDSTONE, REDSTONE, QUARTZ);
-				case "PX-450" -> List.of(GOLD, GOLD, REDSTONE, REDSTONE, QUARTZ, "minecraft:diamond");
+				case "PX-200" -> List.of(material, STONE);
+				case "PX-250" -> List.of(material, MaterialTier.WOOD.ingredient(), STONE);
+				case "PX-300" -> List.of(material, COAL, STONE, STONE);
+				case "PX-350" -> List.of(material, COPPER, REDSTONE, REDSTONE, STONE);
+				case "PX-400" -> List.of(material, IRON, REDSTONE, REDSTONE, REDSTONE);
+				case "PX-450" -> List.of(material, GOLD, GOLD, REDSTONE, REDSTONE, REDSTONE);
 				default -> throw missingBudget(part);
 			};
 			case TANK -> switch (part.model()) {
-				case "T06", "T08" -> List.of(COPPER, PANE, PANE);
-				case "T12" -> List.of(COPPER, PANE, PANE, PANE);
-				case "T16" -> List.of(IRON, PANE, PANE, PANE);
-				case "T18" -> List.of(IRON, IRON, PANE, PANE, PANE);
-				case "T24" -> List.of(IRON, IRON, PANE, PANE, PANE, PANE);
+				case "T06", "T08" -> List.of(material, PANE, PANE);
+				case "T12", "T16" -> List.of(material, PANE, PANE, PANE);
+				case "T18" -> List.of(material, PANE, PANE, PANE, PANE);
+				case "T24" -> List.of(material, GOLD, PANE, PANE, PANE, PANE);
 				default -> throw missingBudget(part);
 			};
 			case COIL -> switch (part.model()) {
-				case "CX-W2" -> List.of(COPPER, NUGGET);
-				case "CX-W2L" -> List.of(COPPER, NUGGET, NUGGET);
-				case "CX-W2XL" -> List.of(COPPER, IRON, NUGGET);
-				case "CX-M3", "CX-M3L" -> List.of(GOLD, IRON, QUARTZ);
-				case "CX-M4", "CX-M4L" -> List.of(GOLD, GOLD, IRON, QUARTZ);
-				case "CX-M4XL" -> List.of(GOLD, GOLD, IRON, QUARTZ, QUARTZ);
+				case "CX-W2", "CX-W2L", "CX-W2XL" -> List.of(material, STICK, STICK);
+				case "CX-M3" -> List.of(material, NUGGET, NUGGET, NUGGET);
+				case "CX-M3L" -> List.of(material, material, NUGGET, NUGGET, NUGGET);
+				case "CX-M4" -> List.of(material, IRON, NUGGET, NUGGET);
+				case "CX-M4L" -> List.of(material, material, IRON, NUGGET, NUGGET);
+				case "CX-M4XL" -> List.of(material, material, GOLD, IRON, NUGGET, NUGGET);
 				default -> throw missingBudget(part);
 			};
 		};
@@ -132,6 +134,11 @@ public final class ItemRecipes {
 	}
 
 	private static void add(Map<String, Shaped> recipes, Set<String> used, String id, int count, List<String> items) {
+		add(recipes, used, id, count, items, null);
+	}
+
+	private static void add(Map<String, Shaped> recipes, Set<String> used, String id, int count, List<String> items,
+			String unlock) {
 		var costs = new TreeMap<String, Integer>();
 		for (String item : items) {
 			costs.merge(item, 1, Integer::sum);
@@ -145,7 +152,7 @@ public final class ItemRecipes {
 				remaining.put("", area - items.size());
 				var grid = fill(new ArrayList<>(), area, width, remaining, used);
 				if (grid != null) {
-					if (recipes.putIfAbsent(id, new Shaped(grid, count)) != null) {
+					if (recipes.putIfAbsent(id, new Shaped(grid, count, unlock == null ? costs.firstKey() : unlock)) != null) {
 						throw new IllegalStateException("Duplicate recipe ID: " + id);
 					}
 					return;
