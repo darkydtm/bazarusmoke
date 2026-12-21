@@ -1,6 +1,7 @@
 package bazarusmoke.data;
 
 import bazarusmoke.catalog.Catalog;
+import bazarusmoke.catalog.Catalog.Family;
 import bazarusmoke.catalog.Catalog.Kind;
 
 import java.nio.file.Files;
@@ -34,11 +35,13 @@ public final class ItemRecipesCheck {
 			check(recipe != null && recipe.count() == 1, "Missing single-output recipe: " + part.id());
 			var ingredients = ingredients(recipe);
 			check(ingredients.stream().allMatch(id -> id.startsWith("minecraft:")), "Unexpected upgrade recipe: " + part.id());
-			var other = variants.putIfAbsent(part.kind() + ":" + (part.kind() == Kind.HOUSING ? "" : part.model()), ingredients);
+			String variant = part.kind() == Kind.HOUSING && part.family() != Family.KNIGHT80 ? "" : part.model();
+			var other = variants.putIfAbsent(part.kind() + ":" + variant, ingredients);
 			check(other == null || other.equals(ingredients), "Different family cost: " + part.id());
 		}
 		check(recipes.size() == 44, "Expected 8 housings, 30 universal components and six simple recipes: " + recipes.size());
 		budget(recipes, "housing_xros", 1, "copper_ingot copper_ingot copper_ingot iron_ingot iron_ingot");
+		budget(recipes, "housing_knight80", 1, "copper_ingot copper_ingot iron_ingot iron_ingot iron_ingot");
 		budget(recipes, "battery_bx_24", 1, "copper_ingot copper_ingot redstone redstone");
 		budget(recipes, "battery_bx_96x", 1, "copper_ingot copper_ingot gold_ingot gold_ingot redstone redstone redstone");
 		budget(recipes, "board_px_200", 1, "copper_ingot redstone stone");

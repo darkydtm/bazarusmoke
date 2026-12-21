@@ -16,14 +16,15 @@ public final class CatalogCheck {
 		"xros", "Vaporesso XROS", "aegis", "Geekvape Aegis Boost",
 		"caliburn", "Uwell Caliburn", "argus", "VOOPOO Argus",
 		"novo", "SMOK Novo", "nord", "SMOK Nord",
-		"luxe", "Vaporesso Luxe", "wenax", "Geekvape Wenax"
+		"luxe", "Vaporesso Luxe", "wenax", "Geekvape Wenax",
+		"knight80", "Smoant Knight 80"
 	);
 
 	private record Expected(String model, int capacity, int maxStep, List<Integer> steps) {}
 
 	public static void main(String[] args) {
 		List<Part> parts = Catalog.parts();
-		require(parts.size() == 47, "expected 47 parts, got " + parts.size());
+		require(parts.size() == 49, "expected 49 parts, got " + parts.size());
 		Map<String, Expected> expected = expectedParts();
 		for (Part part : parts) {
 			String id = part.id();
@@ -48,6 +49,9 @@ public final class CatalogCheck {
 		require(expected.isEmpty(), "missing parts: " + expected.keySet());
 		Map<String, String> expectedLegacy = new HashMap<>();
 		for (String family : FAMILIES.keySet()) {
+			if (family.equals("knight80")) {
+				continue;
+			}
 			for (String id : expectedParts().keySet()) {
 				if (id.equals("cartridge")) {
 					expectedLegacy.put("cartridge_" + family, id);
@@ -60,7 +64,7 @@ public final class CatalogCheck {
 		require(expectedLegacy.size() == 232 && Catalog.legacyIds().equals(expectedLegacy), "wrong legacy mapping");
 		immutable(parts);
 		immutable(parts.stream().filter(part -> part.id().equals("board_px_450")).findFirst().orElseThrow().steps());
-		System.out.println("CatalogCheck passed: 47 exact parts" + (args.length > 0 ? " with PNGs and item models" : ""));
+		System.out.println("CatalogCheck passed: " + parts.size() + " exact parts" + (args.length > 0 ? " with PNGs and item models" : ""));
 	}
 
 	private static Map<String, Expected> expectedParts() {

@@ -16,6 +16,7 @@ public final class Catalog {
 		NORD("SMOK Nord"),
 		LUXE("Vaporesso Luxe"),
 		WENAX("Geekvape Wenax"),
+		KNIGHT80("Smoant Knight 80"),
 		UNIVERSAL("");
 
 		private final String device;

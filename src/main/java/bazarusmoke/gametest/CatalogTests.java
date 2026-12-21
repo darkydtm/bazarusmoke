@@ -25,7 +25,7 @@ public final class CatalogTests {
 
 	@GameTest(template = "empty")
 	public static void registersEveryCatalogPart(GameTestHelper helper) {
-		helper.assertTrue(Family.values().length == 9, "expected eight families and universal");
+		helper.assertTrue(Family.values().length == 10, "expected nine families and universal");
 		for (Family family : Family.values()) {
 			var parts = Catalog.parts().stream().filter(part -> part.family() == family).toList();
 			if (family == Family.UNIVERSAL) {

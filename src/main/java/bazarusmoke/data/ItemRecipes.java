@@ -1,6 +1,7 @@
 package bazarusmoke.data;
 
 import bazarusmoke.catalog.Catalog;
+import bazarusmoke.catalog.Catalog.Family;
 import bazarusmoke.catalog.Catalog.Part;
 
 import java.io.IOException;
@@ -86,7 +87,8 @@ public final class ItemRecipes {
 
 	private static List<String> componentBudget(Part part) {
 		return switch (part.kind()) {
-			case HOUSING -> List.of(COPPER, COPPER, COPPER, IRON, IRON);
+			case HOUSING -> part.family() == Family.KNIGHT80
+				? List.of(COPPER, COPPER, IRON, IRON, IRON) : List.of(COPPER, COPPER, COPPER, IRON, IRON);
 			case POD, CARTRIDGE -> List.of();
 			case SCREEN -> List.of(PANE, REDSTONE);
 			case MOUTHPIECE -> List.of(PANE);

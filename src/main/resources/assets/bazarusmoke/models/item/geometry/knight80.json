@@ -1,0 +1,252 @@
+{
+	"parent": "bazarusmoke:item/geometry/knight80_unloaded",
+	"elements": [
+		{
+			"name": "beveled heel",
+			"from": [4.75, 0, 6.15],
+			"to": [11.25, 0.65, 9.85],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"south": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"down": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]}
+			}
+		},
+		{
+			"name": "lower chassis",
+			"from": [4.25, 0.65, 5.75],
+			"to": [11.75, 7.6, 9.75],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [6.0, 0.0, 8.0, 2.0]},
+				"south": {"texture": "#surface", "uv": [6.0, 0.0, 8.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [12.0, 0.0, 14.0, 2.0]},
+				"down": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]}
+			}
+		},
+		{
+			"name": "left rim",
+			"from": [4.25, 0.65, 9.75],
+			"to": [4.7, 12.9, 10.25],
+			"faces": {
+				"south": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"down": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]}
+			}
+		},
+		{
+			"name": "right rim",
+			"from": [11.3, 0.65, 9.75],
+			"to": [11.75, 12.8, 10.25],
+			"faces": {
+				"south": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"down": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]}
+			}
+		},
+		{
+			"name": "toe rim",
+			"from": [4.7, 0.65, 9.75],
+			"to": [11.3, 1, 10.25],
+			"faces": {
+				"south": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"down": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]}
+			}
+		},
+		{
+			"name": "lower inset",
+			"from": [4.7, 1, 9.72],
+			"to": [11.3, 7.4, 9.9],
+			"faces": {
+				"south": {"texture": "#surface", "uv": [0.0, 2.0, 8.0, 8.0]},
+				"up": {"texture": "#surface", "uv": [0.0, 2.0, 8.0, 8.0]},
+				"down": {"texture": "#surface", "uv": [0.0, 2.0, 8.0, 8.0]}
+			}
+		},
+		{
+			"name": "control tower",
+			"from": [4.25, 7.6, 5.75],
+			"to": [8.25, 12.9, 9.84],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [6.0, 0.0, 8.0, 2.0]},
+				"south": {"texture": "#surface", "uv": [8.0, 2.0, 12.0, 8.0]},
+				"west": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [6.0, 0.0, 8.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [4.0, 0.0, 6.0, 2.0]}
+			}
+		},
+		{
+			"name": "deck bevel",
+			"from": [4.65, 12.9, 6.1],
+			"to": [8.16, 13.25, 9.93],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"south": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [4.0, 0.0, 6.0, 2.0]}
+			}
+		},
+		{
+			"name": "cartridge rail",
+			"from": [11.3, 7.6, 5.75],
+			"to": [11.75, 12.8, 9.75],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"south": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [4.0, 0.0, 6.0, 2.0]}
+			}
+		},
+		{
+			"name": "rear wall",
+			"from": [8.25, 7.6, 5.75],
+			"to": [11.3, 12.15, 6.85],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [12.0, 2.0, 16.0, 8.0]},
+				"south": {"texture": "#surface", "uv": [12.0, 0.0, 14.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [12.0, 2.0, 16.0, 8.0]}
+			}
+		},
+		{
+			"name": "rear grip",
+			"from": [4.8, 1.2, 5.61],
+			"to": [10.95, 7.15, 5.77],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [12.0, 2.0, 16.0, 8.0]},
+				"west": {"texture": "#surface", "uv": [12.0, 2.0, 16.0, 8.0]},
+				"east": {"texture": "#surface", "uv": [12.0, 2.0, 16.0, 8.0]},
+				"up": {"texture": "#surface", "uv": [12.0, 2.0, 16.0, 8.0]},
+				"down": {"texture": "#surface", "uv": [12.0, 2.0, 16.0, 8.0]}
+			}
+		},
+		{
+			"name": "screen bay",
+			"from": [4.95, 8.15, 9.82],
+			"to": [7.85, 12.25, 9.91],
+			"faces": {
+				"south": {"texture": "#screen", "uv": [11.0, 8.0, 16.0, 13.0]},
+				"west": {"texture": "#surface", "uv": [8.0, 0.0, 10.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [8.0, 0.0, 10.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [8.0, 0.0, 10.0, 2.0]},
+				"down": {"texture": "#surface", "uv": [8.0, 0.0, 10.0, 2.0]}
+			}
+		},
+		{
+			"name": "up button",
+			"from": [5.65, 2.85, 9.86],
+			"to": [6.85, 3.7, 10.15],
+			"faces": {
+				"south": {"texture": "#surface", "uv": [10.0, 0.0, 12.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [10.0, 0.0, 12.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [10.0, 0.0, 12.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [10.0, 0.0, 12.0, 2.0]},
+				"down": {"texture": "#surface", "uv": [10.0, 0.0, 12.0, 2.0]}
+			}
+		},
+		{
+			"name": "down button",
+			"from": [5.65, 1.72, 9.86],
+			"to": [6.85, 2.57, 10.15],
+			"faces": {
+				"south": {"texture": "#surface", "uv": [10.0, 0.0, 12.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [10.0, 0.0, 12.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [10.0, 0.0, 12.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [10.0, 0.0, 12.0, 2.0]},
+				"down": {"texture": "#surface", "uv": [10.0, 0.0, 12.0, 2.0]}
+			}
+		},
+		{
+			"name": "fire button",
+			"from": [4.02, 10.05, 7.05],
+			"to": [4.27, 11.6, 8.95],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [10.0, 0.0, 12.0, 2.0]},
+				"south": {"texture": "#surface", "uv": [10.0, 0.0, 12.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [10.0, 0.0, 12.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [10.0, 0.0, 12.0, 2.0]},
+				"down": {"texture": "#surface", "uv": [10.0, 0.0, 12.0, 2.0]}
+			}
+		},
+		{
+			"name": "vent plate",
+			"from": [11.74, 3.15, 6.63],
+			"to": [11.81, 6.2, 8.85],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"south": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [7.0, 8.0, 11.0, 13.0]},
+				"up": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]},
+				"down": {"texture": "#surface", "uv": [2.0, 0.0, 4.0, 2.0]}
+			}
+		},
+		{
+			"name": "smoked cartridge",
+			"from": [8.27, 7.6, 6.87],
+			"to": [11.27, 12.65, 10.05],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [4.0, 8.0, 7.0, 13.0]},
+				"south": {"texture": "#surface", "uv": [0.0, 8.0, 4.0, 13.0]},
+				"west": {"texture": "#surface", "uv": [4.0, 8.0, 7.0, 13.0]},
+				"east": {"texture": "#surface", "uv": [4.0, 8.0, 7.0, 13.0]},
+				"up": {"texture": "#surface", "uv": [4.0, 8.0, 7.0, 13.0]}
+			}
+		},
+		{
+			"name": "cartridge cap",
+			"from": [8.42, 12.65, 6.97],
+			"to": [11.11, 13.25, 9.94],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [14.0, 0.0, 16.0, 2.0]},
+				"south": {"texture": "#surface", "uv": [14.0, 0.0, 16.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [14.0, 0.0, 16.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [14.0, 0.0, 16.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [14.0, 0.0, 16.0, 2.0]}
+			}
+		},
+		{
+			"name": "airflow collar",
+			"from": [8.63, 13.25, 7.17],
+			"to": [10.9, 13.8, 9.77],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"south": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [0.0, 0.0, 2.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [4.0, 0.0, 6.0, 2.0]}
+			}
+		},
+		{
+			"name": "mouthpiece",
+			"from": [8.87, 13.8, 7.43],
+			"to": [10.66, 15.7, 9.52],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [14.0, 0.0, 16.0, 2.0]},
+				"south": {"texture": "#surface", "uv": [14.0, 0.0, 16.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [14.0, 0.0, 16.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [14.0, 0.0, 16.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [14.0, 0.0, 16.0, 2.0]}
+			}
+		},
+		{
+			"name": "mouthpiece rim",
+			"from": [9.02, 15.7, 7.57],
+			"to": [10.51, 16, 9.38],
+			"faces": {
+				"north": {"texture": "#surface", "uv": [14.0, 0.0, 16.0, 2.0]},
+				"south": {"texture": "#surface", "uv": [14.0, 0.0, 16.0, 2.0]},
+				"west": {"texture": "#surface", "uv": [14.0, 0.0, 16.0, 2.0]},
+				"east": {"texture": "#surface", "uv": [14.0, 0.0, 16.0, 2.0]},
+				"up": {"texture": "#surface", "uv": [12.0, 0.0, 14.0, 2.0]}
+			}
+		}
+	]
+}
