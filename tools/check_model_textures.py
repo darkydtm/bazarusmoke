@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
+from itertools import product
 import json
+from math import cos, radians, sin, tan
 from pathlib import Path
 import sys
 from zipfile import Path as ZipPath, ZipFile
@@ -13,7 +15,7 @@ BLOCK_ATLAS = "assets/minecraft/atlases/blocks.json"
 HANDS = tuple(f"{view}_{hand}hand" for view in ("firstperson", "thirdperson") for hand in ("left", "right"))
 
 
-def resolve_item_model(models, name):
+def resolve_item_model(models, name, context=None):
 	display = {}
 	elements = []
 	seen = set()
@@ -24,13 +26,13 @@ def resolve_item_model(models, name):
 		seen.add(current)
 		model = models[current]
 		while model.get("loader") == "forge:separate_transforms":
-			model = model["base"]
+			model = model["perspectives"].get(context, model["base"])
 		elements = elements or model.get("elements", [])
 		transforms = model.get("display", {})
-		for context, transform in transforms.items():
-			display.setdefault(context, transform)
-			if context in ("firstperson_righthand", "thirdperson_righthand"):
-				left = context.replace("right", "left")
+		for slot, transform in transforms.items():
+			display.setdefault(slot, transform)
+			if slot in ("firstperson_righthand", "thirdperson_righthand"):
+				left = slot.replace("right", "left")
 				display.setdefault(left, transforms.get(left, transform))
 		parent = model.get("parent", "")
 		if not parent.startswith("bazarusmoke:item/"):
@@ -45,51 +47,75 @@ def model_scale(display, name, context):
 	return scale
 
 
-def check_held_scale(models):
-	devices = [name for name in models if name == "cigarette" or name.startswith(("cigarette_", "disposable_", "pod_"))]
-	if not devices:
-		raise SystemExit("No smoking device models found")
-	for name in devices:
-		elements, display = resolve_item_model(models, name)
-		ground = model_scale(display, name, "ground")
-		if not elements:
-			raise SystemExit(f"Missing held model geometry: {name}")
-		pod = name.startswith("pod_")
-		if pod:
-			if not all(0.03 <= value <= 0.065 for value in ground):
-				raise SystemExit(f"Invalid pod drop scale: {name}")
-			for context in ("gui", "fixed"):
-				if not all(0.3 <= value <= 0.6 for value in model_scale(display, name, context)):
-					raise SystemExit(f"Invalid pod display scale: {name} ({context})")
-		height = (max(element["to"][1] for element in elements) - min(element["from"][1] for element in elements)) / 16
-		first, third = {"cigarette_half": (0.3, 0.24), "cigarette_spent": (0.18, 0.14)}.get(name, (0.5, 0.4))
-		if pod:
-			first, third = 0.24, 0.19
-		for context in HANDS:
-			firstperson = context.startswith("firstperson")
-			minimum = first if firstperson else third
-			scale = model_scale(display, name, context)
-			if height * min(scale) < minimum:
-				raise SystemExit(f"Held model is too small: {name} ({context})")
-			if pod and max(scale) > (0.35 if firstperson else 0.28):
-				raise SystemExit(f"Held pod is too large: {name} ({context})")
-			transform = display[context]
-			rotation = [0, -90, 25] if firstperson else [0, 0, 0]
-			translation = [1.13, 3.2, 1.13] if firstperson else [0, 3, 1]
-			if transform.get("rotation", [0, 0, 0]) != rotation or transform.get("translation", [0, 0, 0]) != translation:
-				raise SystemExit(f"Invalid held model position: {name} ({context})")
+def display_corners(elements, transform, side):
+	rx, ry, rz = transform.get("rotation", (0, 0, 0))
+	tx, ty, tz = transform.get("translation", (0, 0, 0))
+	# apply minecraft's scale, rotationXYZ, and mirrored left-hand translation
+	turns = [(radians(angle), j, k) for angle, j, k in ((side * rz, 0, 1), (side * ry, 2, 0), (rx, 1, 2))]
+	for element in elements:
+		if element.get("rotation", {}).get("angle", 0):
+			raise SystemExit("Display bounds require unrotated elements")
+		for corner in product(*zip(element["from"], element["to"])):
+			point = [(value - 8) * scale for value, scale in zip(corner, transform["scale"])]
+			for angle, j, k in turns:
+				a, b = point[j], point[k]
+				point[j], point[k] = a * cos(angle) - b * sin(angle), a * sin(angle) + b * cos(angle)
+			yield point[0] + side * tx, point[1] + ty, point[2] + tz
 
 
-def check_component_scale(models):
-	for name in models:
-		if name not in {"cartridge", "mouthpiece", "screen"} and not name.startswith(("battery_", "board_", "coil_", "liquid_", "tank_")):
+def firstperson_edge(corners, side):
+	# project the resting vanilla hand with a 70-degree vertical fov and 4:3 aspect
+	maximum = 0
+	for x, y, z in corners:
+		half_height = (0.72 - z / 16) * tan(radians(35))
+		if half_height <= 0:
+			return float("inf")
+		maximum = max(maximum, abs(side * 0.56 + x / 16) / (half_height * 4 / 3), abs(-0.52 + y / 16) / half_height)
+	return maximum
+
+
+def check_item_display(models):
+	errors = []
+	for name in sorted(models):
+		device = name.startswith(("pod_", "disposable_", "cigarette"))
+		component = name in {"cartridge", "filter", "mouthpiece", "screen"} or name.startswith((
+			"battery_", "board_", "coil_", "housing_", "liquid_", "tank_",
+		))
+		if not (device or component):
 			continue
 		elements, display = resolve_item_model(models, name)
 		if not elements:
-			raise SystemExit(f"Missing component geometry: {name}")
-		for context in (*HANDS, "ground"):
-			if min(model_scale(display, name, context)) < 0.12:
-				raise SystemExit(f"Component is too small: {name} ({context})")
+			raise SystemExit(f"Missing item geometry: {name}")
+		for context in (*HANDS, "ground", "fixed"):
+			scale = model_scale(display, name, context)
+			if name.startswith("pod_") and context == "ground" and not all(0.03 <= value <= 0.065 for value in scale):
+				raise SystemExit(f"Invalid pod drop scale: {name}")
+			if not context.endswith("hand"):
+				continue
+			side = -1 if context.endswith("lefthand") else 1
+			corners = list(display_corners(elements, display[context], side))
+			if device and context.startswith("firstperson"):
+				edge = firstperson_edge(corners, side)
+				if edge > 0.95:
+					errors.append(f"{name} ({context}): projected edge {edge:.2f} exceeds 0.95")
+			if device:
+				span = max(max(axis) - min(axis) for axis in zip(*corners))
+				if not 1.5 <= span <= 6:
+					errors.append(f"{name} ({context}): held span {span:.2f} outside 1.5-6 model units")
+
+		gui_elements, gui_display = resolve_item_model(models, name, "gui")
+		if not gui_elements and name == "cigarette_capsule":
+			continue
+		model_scale(gui_display, name, "gui")
+		x, y, _ = zip(*display_corners(gui_elements, gui_display["gui"], 1))
+		width, height = max(x) - min(x), max(y) - min(y)
+		minimum = 6 if name == "cigarette_spent" else 9 if name == "cigarette_half" else 10
+		if max(width, height) < minimum or max(map(abs, (*x, *y))) > 7.8:
+			errors.append(f"{name} (gui): {width:.2f} x {height:.2f} pixels outside slot bounds")
+		if any(abs(min(axis) + max(axis)) / 2 > 0.8 for axis in (x, y)):
+			errors.append(f"{name} (gui): projection is not centered")
+	if errors:
+		raise SystemExit("\n".join(errors))
 
 
 def texture_refs(model):
@@ -120,8 +146,7 @@ def check_model_textures(resources):
 		for reference in texture_refs(data):
 			if reference.startswith("bazarusmoke:"):
 				textures.setdefault(reference, name)
-	check_held_scale(item_models)
-	check_component_scale(item_models)
+	check_item_display(item_models)
 	if not textures:
 		raise SystemExit("No mod model textures found")
 

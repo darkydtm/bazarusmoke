@@ -3,7 +3,7 @@
 	"category": "misc",
 	"pattern": ["ABB"],
 	"key": {
-		"A": {"item": "minecraft:oak_planks"},
+		"A": {"item": "minecraft:copper_ingot"},
 		"B": {"item": "minecraft:stone"}
 	},
 	"result": {"item": "bazarusmoke:battery_bx_24", "count": 1}

@@ -3,7 +3,7 @@
 	"category": "misc",
 	"pattern": ["ABB"],
 	"key": {
-		"A": {"item": "minecraft:oak_planks"},
+		"A": {"item": "minecraft:copper_ingot"},
 		"B": {"item": "minecraft:stick"}
 	},
 	"result": {"item": "bazarusmoke:coil_cx_w2", "count": 1}

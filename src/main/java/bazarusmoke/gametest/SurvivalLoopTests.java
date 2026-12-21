@@ -50,8 +50,8 @@ public final class SurvivalLoopTests {
 		var topBefore = resources(top);
 		helper.assertTrue(StackState.power(base) == 2 && StackState.power(top) == 2, "fresh pods must start at the same power");
 		helper.assertTrue(baseBefore.charge() == 96 && topBefore.charge() == 384, "fresh batteries must be charged");
-		assertPuff(helper, player, base, 20);
-		assertPuff(helper, player, top, 20);
+		assertPuff(helper, player, base, 90);
+		assertPuff(helper, player, top, 150);
 		var baseLow = resources(base);
 		var topLow = resources(top);
 		helper.assertTrue(baseBefore.charge() - baseLow.charge() == 1 && topBefore.charge() - topLow.charge() == 1,
@@ -63,10 +63,10 @@ public final class SurvivalLoopTests {
 			helper.assertTrue(PodItem.changePower(top, 1), "top pod did not advance to its next power step");
 		}
 		helper.assertTrue(StackState.power(top) == 8, "top pod did not reach power 4");
-		assertPuff(helper, player, top, 50);
+		assertPuff(helper, player, top, 300);
 		var topHigh = resources(top);
-		helper.assertTrue(topLow.charge() - topHigh.charge() == 4 && topLow.liquid() - topHigh.liquid() == 2
-			&& topLow.life() - topHigh.life() == 4, "top pod at higher power did not spend more resources");
+		helper.assertTrue(topLow.charge() - topHigh.charge() == 9 && topLow.liquid() - topHigh.liquid() == 3
+			&& topLow.life() - topHigh.life() == 5, "top pod at higher power did not spend more resources");
 
 		var usedBaseCartridge = cartridge(base);
 		var usedTopCartridge = cartridge(top);
@@ -109,7 +109,7 @@ public final class SurvivalLoopTests {
 		Liquid.write(tank, Liquid.read(bottle).orElseThrow(), 4);
 		var pod = assemble(helper, assembly, part("housing_xros"), battery, part("board_px_200"));
 		player.clickPod(pod, assemble(helper, assembly, tank, coil, part("mouthpiece")));
-		assertPuff(helper, player, pod, 20);
+		assertPuff(helper, player, pod, 90);
 		var empty = resources(pod);
 		helper.assertTrue(empty.equals(new Resources(0, 3, 0, 3)), "last normal puff must empty the battery and wear out the coil");
 		assertBlockedPuff(helper, player, pod);
@@ -124,7 +124,7 @@ public final class SurvivalLoopTests {
 				var chargedPod = inv.removeItemNoUpdate(0);
 				helper.assertTrue(resources(chargedPod).equals(new Resources(96, 3, 0, 3)), "charging changed more than the battery");
 				for (int burnt = 1; burnt <= 3; burnt++) {
-					assertPuff(helper, player, chargedPod, 10);
+					assertPuff(helper, player, chargedPod, 45);
 					helper.assertTrue(resources(chargedPod).equals(new Resources(96 - burnt, 3 - burnt, 0, 3 - burnt)),
 						"wrong resources after burnt puff " + burnt);
 				}

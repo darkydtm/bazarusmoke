@@ -94,7 +94,8 @@ public final class ItemRecipes {
 			case SCREEN -> List.of(PANE, REDSTONE);
 			case MOUTHPIECE -> List.of(PANE);
 			case BATTERY -> switch (part.model()) {
-				case "BX-24", "BX-32" -> List.of(material, STONE, STONE);
+				case "BX-24" -> List.of(material, STONE, STONE);
+				case "BX-32" -> List.of(material, material, STONE, STONE);
 				case "BX-48" -> List.of(material, material, COAL, COAL);
 				case "BX-48P" -> List.of(material, COPPER, COPPER, REDSTONE, REDSTONE);
 				case "BX-64P" -> List.of(material, COPPER, COPPER, REDSTONE, REDSTONE, REDSTONE);
@@ -105,7 +106,7 @@ public final class ItemRecipes {
 			};
 			case BOARD -> switch (part.model()) {
 				case "PX-200" -> List.of(material, STONE);
-				case "PX-250" -> List.of(material, MaterialTier.WOOD.ingredient(), STONE);
+				case "PX-250" -> List.of(material, COPPER, REDSTONE);
 				case "PX-300" -> List.of(material, COAL, STONE, STONE);
 				case "PX-350" -> List.of(material, COPPER, REDSTONE, REDSTONE, STONE);
 				case "PX-400" -> List.of(material, IRON, REDSTONE, REDSTONE, REDSTONE);
@@ -113,14 +114,16 @@ public final class ItemRecipes {
 				default -> throw missingBudget(part);
 			};
 			case TANK -> switch (part.model()) {
-				case "T06", "T08" -> List.of(material, PANE, PANE);
+				case "T06" -> List.of(material, PANE, PANE);
+				case "T08" -> List.of(material, PANE, PANE, PANE);
 				case "T12", "T16" -> List.of(material, PANE, PANE, PANE);
 				case "T18" -> List.of(material, PANE, PANE, PANE, PANE);
 				case "T24" -> List.of(material, GOLD, PANE, PANE, PANE, PANE);
 				default -> throw missingBudget(part);
 			};
 			case COIL -> switch (part.model()) {
-				case "CX-W2", "CX-W2L", "CX-W2XL" -> List.of(material, STICK, STICK);
+				case "CX-W2", "CX-W2XL" -> List.of(material, STICK, STICK);
+				case "CX-W2L" -> List.of(material, material, STICK, STICK);
 				case "CX-M3" -> List.of(material, NUGGET, NUGGET, NUGGET);
 				case "CX-M3L" -> List.of(material, material, NUGGET, NUGGET, NUGGET);
 				case "CX-M4" -> List.of(material, IRON, NUGGET, NUGGET);

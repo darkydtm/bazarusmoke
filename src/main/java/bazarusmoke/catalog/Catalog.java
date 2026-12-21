@@ -32,7 +32,7 @@ public final class Catalog {
 	}
 
 	public enum MaterialTier {
-		WOOD("oak_planks"), COAL("coal"), COPPER("copper_ingot"), IRON("iron_ingot"), GOLD("gold_ingot"), DIAMOND("diamond");
+		COPPER("copper_ingot"), IRON("iron_ingot"), GOLD("gold_ingot"), DIAMOND("diamond"), NETHERITE("netherite_ingot");
 
 		private final String material;
 
@@ -45,7 +45,7 @@ public final class Catalog {
 		}
 
 		public String translationKey() {
-			return (this == WOOD ? "block" : "item") + ".minecraft." + material;
+			return "item.minecraft." + material;
 		}
 	}
 
@@ -57,12 +57,11 @@ public final class Catalog {
 
 		public Optional<MaterialTier> tier() {
 			return Optional.ofNullable(switch (id) {
-				case "battery_bx_24", "board_px_200", "tank_t06", "coil_cx_w2" -> MaterialTier.WOOD;
-				case "battery_bx_32", "board_px_250", "tank_t08", "coil_cx_w2l" -> MaterialTier.COAL;
-				case "battery_bx_48", "board_px_300", "tank_t12", "coil_cx_w2xl" -> MaterialTier.COPPER;
-				case "battery_bx_48p", "board_px_350", "tank_t16", "coil_cx_m3", "coil_cx_m3l" -> MaterialTier.IRON;
-				case "battery_bx_64p", "battery_bx_64x", "board_px_400", "tank_t18", "coil_cx_m4", "coil_cx_m4l" -> MaterialTier.GOLD;
-				case "battery_bx_80x", "battery_bx_96x", "board_px_450", "tank_t24", "coil_cx_m4xl" -> MaterialTier.DIAMOND;
+				case "battery_bx_24", "battery_bx_32", "board_px_200", "tank_t06", "tank_t08", "coil_cx_w2", "coil_cx_w2l" -> MaterialTier.COPPER;
+				case "battery_bx_48", "battery_bx_48p", "board_px_250", "board_px_300", "tank_t12", "coil_cx_w2xl", "coil_cx_m3" -> MaterialTier.IRON;
+				case "battery_bx_64p", "battery_bx_64x", "board_px_350", "tank_t16", "coil_cx_m3l", "coil_cx_m4" -> MaterialTier.GOLD;
+				case "battery_bx_80x", "board_px_400", "tank_t18", "coil_cx_m4l" -> MaterialTier.DIAMOND;
+				case "battery_bx_96x", "board_px_450", "tank_t24", "coil_cx_m4xl" -> MaterialTier.NETHERITE;
 				default -> null;
 			});
 		}

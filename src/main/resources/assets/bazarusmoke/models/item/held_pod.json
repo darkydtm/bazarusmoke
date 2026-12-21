@@ -2,9 +2,9 @@
 	"parent": "bazarusmoke:item/held_device",
 	"display": {
 		"firstperson_righthand": {
-			"rotation": [0, -90, 25],
-			"translation": [1.13, 3.2, 1.13],
-			"scale": [0.34, 0.34, 0.34]
+			"rotation": [0, -30, 0],
+			"translation": [-1.4, 3.6, -4],
+			"scale": [0.28, 0.28, 0.28]
 		},
 		"thirdperson_righthand": {
 			"translation": [0, 3, 1],

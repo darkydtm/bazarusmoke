@@ -1,9 +1,9 @@
 {
 	"type": "minecraft:crafting_shaped",
 	"category": "misc",
-	"pattern": ["ABB"],
+	"pattern": ["AB", "BB"],
 	"key": {
-		"A": {"item": "minecraft:coal"},
+		"A": {"item": "minecraft:copper_ingot"},
 		"B": {"item": "minecraft:glass_pane"}
 	},
 	"result": {"item": "bazarusmoke:tank_t08", "count": 1}

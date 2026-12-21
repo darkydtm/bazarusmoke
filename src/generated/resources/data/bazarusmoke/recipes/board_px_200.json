@@ -3,7 +3,7 @@
 	"category": "misc",
 	"pattern": ["AB"],
 	"key": {
-		"A": {"item": "minecraft:oak_planks"},
+		"A": {"item": "minecraft:copper_ingot"},
 		"B": {"item": "minecraft:stone"}
 	},
 	"result": {"item": "bazarusmoke:board_px_200", "count": 1}

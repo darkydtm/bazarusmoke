@@ -21,18 +21,21 @@ import java.util.regex.Pattern;
 public final class ItemRecipesCheck {
 	public static void main(String[] args) throws Exception {
 		checkCanonicalLayouts();
+		check(Arrays.stream(MaterialTier.values()).map(Enum::name).toList()
+			.equals(List.of("COPPER", "IRON", "GOLD", "DIAMOND", "NETHERITE")), "Expected five material classes in progression order");
 		var recipes = ItemRecipes.shapedRecipes();
 		var layouts = new HashSet<String>();
 		var variants = new TreeMap<String, List<String>>();
 		var tiers = new EnumMap<Kind, EnumSet<MaterialTier>>(Kind.class);
 		var tieredKinds = EnumSet.of(Kind.BATTERY, Kind.BOARD, Kind.TANK, Kind.COIL);
 		var availableAt = Map.ofEntries(
-			Map.entry("minecraft:oak_planks", MaterialTier.WOOD), Map.entry("minecraft:stick", MaterialTier.WOOD),
-			Map.entry("minecraft:stone", MaterialTier.WOOD), Map.entry("minecraft:glass_pane", MaterialTier.WOOD),
-			Map.entry("minecraft:coal", MaterialTier.COAL), Map.entry("minecraft:copper_ingot", MaterialTier.COPPER),
+			Map.entry("minecraft:oak_planks", MaterialTier.COPPER), Map.entry("minecraft:stick", MaterialTier.COPPER),
+			Map.entry("minecraft:stone", MaterialTier.COPPER), Map.entry("minecraft:glass_pane", MaterialTier.COPPER),
+			Map.entry("minecraft:coal", MaterialTier.COPPER), Map.entry("minecraft:copper_ingot", MaterialTier.COPPER),
 			Map.entry("minecraft:iron_ingot", MaterialTier.IRON), Map.entry("minecraft:iron_nugget", MaterialTier.IRON),
 			Map.entry("minecraft:redstone", MaterialTier.IRON), Map.entry("minecraft:gold_ingot", MaterialTier.GOLD),
-			Map.entry("minecraft:diamond", MaterialTier.DIAMOND));
+			Map.entry("minecraft:diamond", MaterialTier.DIAMOND),
+			Map.entry("minecraft:netherite_ingot", MaterialTier.NETHERITE));
 		for (var recipe : recipes.values()) {
 			var grid = recipe.grid();
 			check(grid.size() <= 3 && grid.get(0).size() <= 3, "Oversized grid: " + grid);
@@ -46,7 +49,7 @@ public final class ItemRecipesCheck {
 			}
 			check(recipe != null && recipe.count() == 1, "Missing single-output recipe: " + part.id());
 			var ingredients = ingredients(recipe);
-			check(availableAt.keySet().containsAll(ingredients), "Ingredient is not available in the Overworld: " + part.id());
+			check(availableAt.keySet().containsAll(ingredients), "Unknown ingredient: " + part.id());
 			check(part.tier().isPresent() == tieredKinds.contains(part.kind()), "Wrong tier assignment: " + part.id());
 			part.tier().ifPresent(tier -> {
 				check(ingredients.contains(tier.ingredient()), "Missing tier material: " + part.id());
@@ -65,14 +68,14 @@ public final class ItemRecipesCheck {
 		check(recipes.size() == 45, "Expected 9 housings, 30 universal components and six simple recipes: " + recipes.size());
 		budget(recipes, "housing_xros", 1, "copper_ingot copper_ingot copper_ingot iron_ingot iron_ingot");
 		budget(recipes, "housing_knight80", 1, "copper_ingot copper_ingot iron_ingot iron_ingot iron_ingot");
-		budget(recipes, "battery_bx_24", 1, "oak_planks stone stone");
-		budget(recipes, "battery_bx_96x", 1, "copper_ingot copper_ingot diamond diamond gold_ingot redstone redstone");
-		budget(recipes, "board_px_200", 1, "oak_planks stone");
-		budget(recipes, "board_px_450", 1, "diamond gold_ingot gold_ingot redstone redstone redstone");
-		budget(recipes, "tank_t08", 1, "coal glass_pane glass_pane");
-		budget(recipes, "tank_t24", 1, "diamond gold_ingot glass_pane glass_pane glass_pane glass_pane");
-		budget(recipes, "coil_cx_w2", 1, "oak_planks stick stick");
-		budget(recipes, "coil_cx_m4xl", 1, "diamond diamond gold_ingot iron_ingot iron_nugget iron_nugget");
+		budget(recipes, "battery_bx_24", 1, "copper_ingot stone stone");
+		budget(recipes, "battery_bx_96x", 1, "copper_ingot copper_ingot netherite_ingot netherite_ingot gold_ingot redstone redstone");
+		budget(recipes, "board_px_200", 1, "copper_ingot stone");
+		budget(recipes, "board_px_450", 1, "netherite_ingot gold_ingot gold_ingot redstone redstone redstone");
+		budget(recipes, "tank_t08", 1, "copper_ingot glass_pane glass_pane glass_pane");
+		budget(recipes, "tank_t24", 1, "netherite_ingot gold_ingot glass_pane glass_pane glass_pane glass_pane");
+		budget(recipes, "coil_cx_w2", 1, "copper_ingot stick stick");
+		budget(recipes, "coil_cx_m4xl", 1, "netherite_ingot netherite_ingot gold_ingot iron_ingot iron_nugget iron_nugget");
 		budget(recipes, "screen", 1, "glass_pane redstone");
 		budget(recipes, "mouthpiece", 1, "glass_pane");
 		budget(recipes, "assembly", 1, "crafting_table copper_ingot copper_ingot iron_ingot iron_ingot");
@@ -154,10 +157,10 @@ public final class ItemRecipesCheck {
 			}
 			checkMatchingGrid(grids, entry.getKey(), input);
 		}
-		var materials = Map.of('C', "minecraft:copper_ingot", 'D', "minecraft:diamond", 'G', "minecraft:gold_ingot",
-			'R', "minecraft:redstone", 'S', "minecraft:stone", 'W', "minecraft:oak_planks");
-		checkMatchingGrid(grids, "battery_bx_24", resolve(materials, "   ", "SSW", "   "));
-		checkMatchingGrid(grids, "battery_bx_96x", resolve(materials, "DCC", "RGD", "  R"));
+		var materials = Map.of('C', "minecraft:copper_ingot", 'N', "minecraft:netherite_ingot", 'G', "minecraft:gold_ingot",
+			'R', "minecraft:redstone", 'S', "minecraft:stone");
+		checkMatchingGrid(grids, "battery_bx_24", resolve(materials, "   ", "SSC", "   "));
+		checkMatchingGrid(grids, "battery_bx_96x", resolve(materials, "GCC", "RNN", "  R"));
 	}
 
 	private static void checkMatchingGrid(Map<String, List<List<String>>> recipes, String output, List<List<String>> input) {

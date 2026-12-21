@@ -1,10 +1,10 @@
 {
 	"type": "minecraft:crafting_shaped",
 	"category": "misc",
-	"pattern": ["ABB", "CCC"],
+	"pattern": ["AAB", "CCC"],
 	"key": {
-		"A": {"item": "minecraft:diamond"},
-		"B": {"item": "minecraft:gold_ingot"},
+		"A": {"item": "minecraft:gold_ingot"},
+		"B": {"item": "minecraft:netherite_ingot"},
 		"C": {"item": "minecraft:redstone"}
 	},
 	"result": {"item": "bazarusmoke:board_px_450", "count": 1}

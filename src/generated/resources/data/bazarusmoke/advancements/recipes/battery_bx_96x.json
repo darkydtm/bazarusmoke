@@ -3,7 +3,7 @@
 	"criteria": {
 		"has_ingredient": {
 			"trigger": "minecraft:inventory_changed",
-			"conditions": {"items": [{"items": ["minecraft:diamond"]}]}
+			"conditions": {"items": [{"items": ["minecraft:netherite_ingot"]}]}
 		},
 		"has_the_recipe": {
 			"trigger": "minecraft:recipe_unlocked",

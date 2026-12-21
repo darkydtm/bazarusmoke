@@ -1,9 +1,9 @@
 {
 	"type": "minecraft:crafting_shaped",
 	"category": "misc",
-	"pattern": ["ABB"],
+	"pattern": ["AA", "BB"],
 	"key": {
-		"A": {"item": "minecraft:coal"},
+		"A": {"item": "minecraft:copper_ingot"},
 		"B": {"item": "minecraft:stick"}
 	},
 	"result": {"item": "bazarusmoke:coil_cx_w2l", "count": 1}

@@ -3,9 +3,9 @@
 	"category": "misc",
 	"pattern": ["ABC"],
 	"key": {
-		"A": {"item": "minecraft:coal"},
-		"B": {"item": "minecraft:oak_planks"},
-		"C": {"item": "minecraft:stone"}
+		"A": {"item": "minecraft:copper_ingot"},
+		"B": {"item": "minecraft:iron_ingot"},
+		"C": {"item": "minecraft:redstone"}
 	},
 	"result": {"item": "bazarusmoke:board_px_250", "count": 1}
 }

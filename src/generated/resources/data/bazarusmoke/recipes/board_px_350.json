@@ -4,7 +4,7 @@
 	"pattern": ["ABC", "CD "],
 	"key": {
 		"A": {"item": "minecraft:copper_ingot"},
-		"B": {"item": "minecraft:iron_ingot"},
+		"B": {"item": "minecraft:gold_ingot"},
 		"C": {"item": "minecraft:redstone"},
 		"D": {"item": "minecraft:stone"}
 	},

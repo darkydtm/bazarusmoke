@@ -1,11 +1,11 @@
 {
 	"type": "minecraft:crafting_shaped",
 	"category": "misc",
-	"pattern": ["AAB", "BCD", "D  "],
+	"pattern": ["AAB", "CCD", "D  "],
 	"key": {
 		"A": {"item": "minecraft:copper_ingot"},
-		"B": {"item": "minecraft:diamond"},
-		"C": {"item": "minecraft:gold_ingot"},
+		"B": {"item": "minecraft:gold_ingot"},
+		"C": {"item": "minecraft:netherite_ingot"},
 		"D": {"item": "minecraft:redstone"}
 	},
 	"result": {"item": "bazarusmoke:battery_bx_96x", "count": 1}

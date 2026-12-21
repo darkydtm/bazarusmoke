@@ -3,7 +3,9 @@ package bazarusmoke.gametest;
 import bazarusmoke.catalog.ModItems;
 import bazarusmoke.item.Liquid;
 import bazarusmoke.item.StackState;
+import bazarusmoke.use.ModParticles;
 import bazarusmoke.use.PodItem;
+import bazarusmoke.use.PuffRules;
 import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,8 +13,13 @@ import java.util.UUID;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -44,16 +51,16 @@ public final class PodUseTests {
 		helper.assertTrue(StackState.setCartridge(pod, cartridge("coil_cx_w2", 1, 3, 12)), "cartridge swap failed");
 		helper.assertTrue(StackState.power(pod) == 4, "step did not cap to coil");
 		puff(player, pod, 25);
-		assertResources(helper, pod, 93, 11, 0, 3);
+		assertResources(helper, pod, 92, 10, 0, 3);
 		for (int i = 0; i < 3; i++) {
 			puff(player, pod, 10);
 		}
-		assertResources(helper, pod, 87, 8, 0, 0);
+		assertResources(helper, pod, 83, 4, 0, 0);
 		puff(player, pod, 25);
-		assertResources(helper, pod, 87, 8, 0, 0);
+		assertResources(helper, pod, 83, 4, 0, 0);
 		helper.assertTrue(StackState.setCartridge(pod, cartridge("coil_cx_w2", 40, 3, 12)), "coil replacement failed");
 		puff(player, pod, 10);
-		assertResources(helper, pod, 85, 11, 38, 3);
+		assertResources(helper, pod, 80, 10, 36, 3);
 		helper.succeed();
 	}
 
@@ -65,21 +72,68 @@ public final class PodUseTests {
 			"could not install Swiftness cartridge");
 		helper.assertTrue(StackState.setPower(pod, 4), "could not set test power");
 		player.startPuff(pod);
-		assertResources(helper, pod, 94, 11, 94, 3);
+		assertResources(helper, pod, 93, 10, 93, 3);
 		var started = player.getEffect(MobEffects.MOVEMENT_SPEED);
-		helper.assertTrue(started != null && started.getDuration() == 30, "potion did not apply on press");
+		helper.assertTrue(started != null && started.getDuration() == 180, "potion did not apply on press");
 		player.advanceUse(24);
-		assertResources(helper, pod, 94, 11, 94, 3);
+		assertResources(helper, pod, 93, 10, 93, 3);
 		player.advanceUse(1);
-		assertResources(helper, pod, 92, 10, 92, 3);
+		assertResources(helper, pod, 90, 8, 90, 3);
 		var upgraded = player.getEffect(MobEffects.MOVEMENT_SPEED);
-		helper.assertTrue(upgraded != null && upgraded.getDuration() == 25, "potion did not extend at tick 25");
-		player.advanceUse(30);
-		assertResources(helper, pod, 92, 10, 92, 3);
+		helper.assertTrue(upgraded != null && upgraded.getDuration() == 247, "potion did not extend at tick 25");
+		player.advanceUse(250);
+		assertResources(helper, pod, 90, 8, 90, 3);
 		helper.assertTrue(!player.hasEffect(MobEffects.MOVEMENT_SPEED), "holding refreshed the potion after the upgrade");
 		player.releaseUsingItem();
-		assertResources(helper, pod, 92, 10, 92, 3);
+		assertResources(helper, pod, 90, 8, 90, 3);
 		helper.assertTrue(!player.hasEffect(MobEffects.MOVEMENT_SPEED), "release reapplied the potion");
+		helper.succeed();
+	}
+
+	@GameTest(template = "empty")
+	public static void puffCloudWaitsForRelease(GameTestHelper helper) {
+		PuffPlayer player = player(helper);
+		var level = helper.getLevel();
+		var clouds = new ArrayList<ClientboundLevelParticlesPacket>();
+		player.connection = new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND), player) {
+			@Override
+			public void send(Packet<?> packet) {
+				if (packet instanceof ClientboundLevelParticlesPacket cloud && cloud.getParticle() == ModParticles.VAPOR.get()) {
+					clouds.add(cloud);
+				}
+			}
+		};
+		level.players().add(player);
+		try {
+			ItemStack pod = pod();
+			player.startPuff(pod);
+			helper.assertTrue(player.isUsingItem() && clouds.isEmpty(), "press emitted vapor or failed to start");
+			player.advanceUse(PuffRules.LONG_PUFF_TICKS - 1);
+			helper.assertTrue(clouds.isEmpty(), "holding emitted vapor before the long puff");
+			player.advanceUse(31);
+			helper.assertTrue(player.isUsingItem() && clouds.isEmpty(), "reaching the limit emitted vapor or stopped use");
+			player.releaseUsingItem();
+			helper.assertTrue(clouds.size() == 1, "release did not emit exactly one cloud");
+			player.releaseUsingItem();
+			helper.assertTrue(clouds.size() == 1, "a repeated release emitted another cloud");
+
+			player.startPuff(pod());
+			player.releaseUsingItem();
+			helper.assertTrue(clouds.size() == 2, "an immediate release did not emit vapor");
+
+			player.startPuff(pod());
+			player.advanceUse(PuffRules.LONG_PUFF_TICKS);
+			player.stopUsingItem();
+			player.releaseUsingItem();
+			helper.assertTrue(clouds.size() == 2, "a cancelled puff emitted vapor");
+
+			player.startPuff(pod());
+			player.setItemInHand(InteractionHand.MAIN_HAND, pod());
+			player.releaseUsingItem();
+			helper.assertTrue(clouds.size() == 2, "releasing after a stack swap emitted vapor");
+		} finally {
+			level.players().remove(player);
+		}
 		helper.succeed();
 	}
 
@@ -179,29 +233,28 @@ public final class PodUseTests {
 			stack("battery_bx_24"), stack("board_px_200")));
 		helper.assertTrue(StackState.setCartridge(pod, cartridge("coil_cx_w2", 160, 3, 64, "swiftness")),
 			"could not install a full starter cartridge");
-		helper.assertTrue(StackState.setPower(pod, 4), "could not reach starter pod's higher setting");
 		for (int i = 0; i < 48; i++) {
 			player.startPuff(pod);
 			helper.assertTrue(player.isUsingItem() && player.hasEffect(MobEffects.MOVEMENT_SPEED), "wet puff failed: " + i);
-			helper.assertTrue(player.getEffect(MobEffects.MOVEMENT_SPEED).getDuration() == 30,
+			helper.assertTrue(player.getEffect(MobEffects.MOVEMENT_SPEED).getDuration() == 90,
 				"repeating a puff stacked its duration");
 			player.releaseUsingItem();
 		}
-		assertResources(helper, pod, 0, 16, 64, 3);
+		assertResources(helper, pod, 48, 16, 112, 3);
 		helper.succeed();
 	}
 
 	@GameTest(template = "empty")
-	public static void healingIsDilutedAcrossTheLargerReserve(GameTestHelper helper) {
+	public static void healingLandsOnPressAndAddsOnlyTheUpgrade(GameTestHelper helper) {
 		PuffPlayer player = player(helper);
 		ItemStack pod = pod();
 		helper.assertTrue(StackState.setCartridge(pod, cartridge("coil_cx_m4", 96, 3, 12, "strong_healing")),
 			"could not install healing cartridge");
 		player.setHealth(10.0F);
 		player.startPuff(pod);
-		helper.assertTrue(Math.abs(player.getHealth() - (10.0F + 1.0F / 12)) < 0.0001F, "short puff applied the wrong dose");
+		helper.assertTrue(Math.abs(player.getHealth() - (10.0F + 2.0F)) < 0.0001F, "short puff applied the wrong dose");
 		player.advanceUse(25);
-		helper.assertTrue(Math.abs(player.getHealth() - (10.0F + 2.0F / 12)) < 0.0001F, "upgrade replayed the initial dose");
+		helper.assertTrue(Math.abs(player.getHealth() - (10.0F + 4.0F)) < 0.0001F, "upgrade replayed the initial dose");
 		player.releaseUsingItem();
 		helper.succeed();
 	}

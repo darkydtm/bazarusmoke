@@ -4,7 +4,7 @@
 	"pattern": ["AB", "CC"],
 	"key": {
 		"A": {"item": "minecraft:coal"},
-		"B": {"item": "minecraft:copper_ingot"},
+		"B": {"item": "minecraft:iron_ingot"},
 		"C": {"item": "minecraft:stone"}
 	},
 	"result": {"item": "bazarusmoke:board_px_300", "count": 1}

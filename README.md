@@ -27,7 +27,7 @@ With JEI 15.75.0.244 for Forge, install MezzConfig as well. You still place the
 items in each workstation yourself.
 
 - Craft parts using the vanilla recipe book. Batteries, boards, tanks, and coils
-  have Wood, Coal, Copper, Iron, Gold, and Diamond tiers. Use the Assembly
+  have Copper, Iron, Gold, Diamond, and Netherite tiers. Use the Assembly
   Station to build or take apart a pod or cartridge. Batteries start charged.
 - In the Liquid Mixer, combine a potion or water bottle with up to three doses
   of nicotine concentrate. Right-click a cartridge or a pod with the liquid
@@ -35,9 +35,12 @@ items in each workstation yourself.
   cartridge on the cursor to insert or swap it, or use an empty cursor to remove
   the installed cartridge.
 - Press right-click with the device in hand to take a short puff immediately.
-  Smoke or vapor and throat hit build while you hold. At 1.25 seconds, the puff
-  becomes a long one if the device had enough resources when you started.
-  Higher pod power gives longer effects and consumes more resources. Use `[` to
+  Nicotine causes camera drag as you turn, starting with the first puff.
+  Nicotine-free liquid has no camera drag. Smoke or vapor appears on release.
+  At 1.25 seconds, the puff becomes long if you started with enough resources.
+  Higher pod power produces denser clouds and stronger potion doses at a steep
+  resource cost. Better batteries waste less charge, boards extend potion
+  effects, coils last longer and give denser clouds, and tanks save liquid. Use `[` to
   lower power and `]` to raise it by default; both keys can be rebound in
   Controls. An optional screen shows exact readings. An empty tank allows up to
   three short dry hits before you need to vape with liquid again. Dry hits wear

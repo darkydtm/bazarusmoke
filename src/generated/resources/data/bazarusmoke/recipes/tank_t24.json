@@ -1,11 +1,11 @@
 {
 	"type": "minecraft:crafting_shaped",
 	"category": "misc",
-	"pattern": ["ABB", "BBC"],
+	"pattern": ["AAA", "ABC"],
 	"key": {
-		"A": {"item": "minecraft:diamond"},
-		"B": {"item": "minecraft:glass_pane"},
-		"C": {"item": "minecraft:gold_ingot"}
+		"A": {"item": "minecraft:glass_pane"},
+		"B": {"item": "minecraft:gold_ingot"},
+		"C": {"item": "minecraft:netherite_ingot"}
 	},
 	"result": {"item": "bazarusmoke:tank_t24", "count": 1}
 }

@@ -62,6 +62,6 @@ public final class DisposableItem extends PuffItem {
 		} else {
 			Liquid.write(draft, liquid, after);
 		}
-		return new Dose(puff, liquid.resolvePotion(), new PuffRules.Draw(STEP, liquid.nicotine(), false, false, 0, 0, 0), PuffRules.LIQUID_CAPACITY_MULTIPLIER);
+		return new Dose(puff, liquid.resolvePotion(), new PuffRules.Draw(STEP, liquid.nicotine(), false, false, 0, 0, 0));
 	}
 }

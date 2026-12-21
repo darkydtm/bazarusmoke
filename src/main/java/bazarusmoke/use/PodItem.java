@@ -1,5 +1,6 @@
 package bazarusmoke.use;
 
+import bazarusmoke.catalog.Catalog.MaterialTier;
 import bazarusmoke.catalog.ModItems;
 import bazarusmoke.item.InventoryService;
 import bazarusmoke.item.ItemDetails;
@@ -83,11 +84,13 @@ public class PodItem extends PuffItem {
 			return null;
 		}
 		int dryPuffs = StackState.dryPuffs(draft);
-		var puff = (dry ? PuffRules.planDry(power, charge, life, burntPuffs, dryPuffs)
-			: PuffRules.plan(heldTicks, power, units, charge, life, burntPuffs)).orElse(null);
+		var coilPart = ModItems.definition(coil).orElseThrow();
+		var hardware = new PuffRules.Hardware(tier(battery), tier(parts.board()), coilPart.tier().orElseThrow(), tier(tank));
+		var puff = (dry ? PuffRules.planDry(power, charge, life, burntPuffs, dryPuffs, hardware)
+			: PuffRules.planPod(heldTicks, power, units, charge, life, burntPuffs, hardware)).orElse(null);
 		if (puff == null) {
 			String key = life == 0 && burntPuffs == 0 ? "message.bazarusmoke.pod.replace_coil"
-				: charge < (power + 1) / 2 ? "message.bazarusmoke.pod.low_charge"
+				: charge < hardware.chargeCost(power) ? "message.bazarusmoke.pod.low_charge"
 				: dry ? "message.bazarusmoke.pod.empty_tank" : "message.bazarusmoke.pod.low_liquid";
 			player.displayClientMessage(Component.translatable(key), true);
 			return null;
@@ -114,9 +117,11 @@ public class PodItem extends PuffItem {
 			|| !StackState.setBattery(draft, battery) || !StackState.setDryPuffs(draft, dry ? dryPuffs + 1 : 0)) {
 			return null;
 		}
-		var coilPart = ModItems.definition(coil).orElseThrow();
 		return new Dose(puff, dry ? Potions.EMPTY : liquid.resolvePotion(),
-			new PuffRules.Draw(power, dry ? 0 : liquid.nicotine(), false, puff.burnt(), coilPart.maxStep(), coilPart.capacity(), life),
-			PuffRules.LIQUID_CAPACITY_MULTIPLIER);
+			new PuffRules.Draw(power, dry ? 0 : liquid.nicotine(), false, puff.burnt(), hardware.coil().ordinal(), coilPart.capacity(), life));
+	}
+
+	private static MaterialTier tier(ItemStack part) {
+		return ModItems.definition(part).orElseThrow().tier().orElseThrow();
 	}
 }
