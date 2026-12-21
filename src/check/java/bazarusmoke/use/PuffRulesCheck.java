@@ -16,8 +16,10 @@ public final class PuffRulesCheck {
 		checkHoldTimes();
 		checkLongFallback();
 		checkCoilExhaustion();
+		checkWetResourceRequirements();
 		checkDryPuffs();
 		checkInvalidInputs();
+		checkLongerTorque();
 		checkLiveStrength();
 		System.out.println("PuffRulesCheck passed");
 	}
@@ -58,6 +60,23 @@ public final class PuffRulesCheck {
 	}
 
 	private static void checkDryPuffs() {
+		for (int used = 0; used < 3; used++) {
+			expect(new Puff(false, 0, 2, 2, 0, true), PuffRules.planDry(4, 8, 40, 3, used));
+		}
+		expect(new Puff(false, 0, 2, 0, 0, true), PuffRules.planDry(4, 8, 0, 1, 0));
+		assert PuffRules.planDry(4, 8, 40, 3, 3).isEmpty() : "exhausted dry limit";
+		assert PuffRules.planDry(4, 1, 40, 3, 0).isEmpty() : "low charge";
+		assert PuffRules.planDry(4, 8, 0, 0, 0).isEmpty() : "exhausted coil";
+		assert PuffRules.planDry(4, 8, 40, 3, -1).isEmpty() : "negative dry counter";
+	}
+
+	private static void checkLongerTorque() {
+		var nicotineFree = new PuffRules.Draw(2, 0, false, false, 4, 40, 40);
+		assert nicotineFree.at(0).ticks() == 50 : "Torque should last 2.5 seconds after a tap";
+		assert nicotineFree.at(25).ticks() > nicotineFree.at(0).ticks() : "longer holds should extend Torque";
+	}
+
+	private static void checkWetResourceRequirements() {
 		for (int life : new int[] {0, 1, 40}) {
 			assert plan(25, 8, 0, 8, life, 3).isEmpty() : "empty tank";
 			assert plan(25, 8, 4, 0, life, 3).isEmpty() : "empty battery";

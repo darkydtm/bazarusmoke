@@ -5,6 +5,7 @@ import bazarusmoke.catalog.Catalog;
 import bazarusmoke.catalog.Catalog.Family;
 import bazarusmoke.catalog.Catalog.Kind;
 import bazarusmoke.catalog.ModItems;
+import bazarusmoke.item.InventoryService;
 import bazarusmoke.item.Liquid;
 import bazarusmoke.item.StackState;
 import java.util.ArrayList;
@@ -103,7 +104,7 @@ final class WorkstationOperations {
 		if (liquid == null || bottle.isEmpty()) {
 			return false;
 		}
-		Liquid.write(bottle, liquid, 12);
+		Liquid.write(bottle, liquid, InventoryService.BOTTLE_CAPACITY);
 		if (!insert(stacks, RESULT, bottle) || !insert(stacks, 4, new ItemStack(Items.GLASS_BOTTLE))) {
 			return false;
 		}
@@ -157,7 +158,7 @@ final class WorkstationOperations {
 		}
 		ItemStack input = inventory.getItem(0);
 		ItemStack updatedBattery = battery.copy();
-		StackState.setCharge(updatedBattery, Math.min(capacity(battery), StackState.charge(battery) + 24));
+		StackState.setCharge(updatedBattery, Math.min(capacity(battery), StackState.charge(battery) + WorkstationBlockEntity.CHARGE_PER_REDSTONE));
 		ItemStack target = updatedBattery;
 		if (input != battery) {
 			target = input.copy();

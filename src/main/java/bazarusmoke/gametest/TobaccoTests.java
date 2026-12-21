@@ -96,12 +96,12 @@ public final class TobaccoTests {
 			helper.assertTrue(DisposableItem.fuel(disposable) == 0 && DisposableItem.appearance(disposable) == 1,
 				"uninitialized disposable has fuel");
 			DisposableItem.initialize(disposable, liquid("swiftness"));
-			helper.assertTrue(DisposableItem.fuel(disposable) == 6 && DisposableItem.appearance(disposable) == 0,
+			helper.assertTrue(DisposableItem.fuel(disposable) == 48 && DisposableItem.appearance(disposable) == 0,
 				"initialized disposable has wrong fuel");
 			player.puff(disposable, 0);
-			helper.assertTrue(DisposableItem.fuel(disposable) == 5 && player.hasEffect(MobEffects.MOVEMENT_SPEED),
+			helper.assertTrue(DisposableItem.fuel(disposable) == 47 && player.hasEffect(MobEffects.MOVEMENT_SPEED),
 				"tap did not spend fuel and apply the effect");
-			for (int fuel : new int[]{3, 1}) {
+			for (int fuel = 45; fuel >= 1; fuel -= 2) {
 				player.removeEffect(MobEffects.MOVEMENT_SPEED);
 				player.puff(disposable, 25);
 				var effect = player.getEffect(MobEffects.MOVEMENT_SPEED);

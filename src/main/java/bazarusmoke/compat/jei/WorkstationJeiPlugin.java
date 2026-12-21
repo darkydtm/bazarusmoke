@@ -7,6 +7,7 @@ import bazarusmoke.catalog.Catalog;
 import bazarusmoke.catalog.Catalog.Family;
 import bazarusmoke.catalog.Catalog.Kind;
 import bazarusmoke.catalog.ModItems;
+import bazarusmoke.item.InventoryService;
 import bazarusmoke.item.Liquid;
 import bazarusmoke.item.StackState;
 import java.util.ArrayList;
@@ -37,7 +38,6 @@ import net.minecraft.world.level.block.Block;
 
 @JeiPlugin
 public final class WorkstationJeiPlugin implements IModPlugin {
-	private static final int CHARGE_PER_REDSTONE = 24;
 	private static final ResourceLocation ID = new ResourceLocation(Bazarusmoke.MOD_ID, "workstations");
 
 	@Override
@@ -114,7 +114,7 @@ public final class WorkstationJeiPlugin implements IModPlugin {
 					break;
 				}
 				ItemStack bottle = new ItemStack(ModItems.byId("liquid_bottle"));
-				Liquid.write(bottle, liquid, 12);
+				Liquid.write(bottle, liquid, InventoryService.BOTTLE_CAPACITY);
 				Component potionName = Component.translatable(potion.getName("item.minecraft.potion.effect."));
 				List<Slot> input = doses == 0 ? List.of(new Slot(forms))
 					: List.of(new Slot(forms), new Slot(new ItemStack(concentrate, doses)));
@@ -133,7 +133,7 @@ public final class WorkstationJeiPlugin implements IModPlugin {
 				ItemStack depleted = new ItemStack(ModItems.part(part));
 				StackState.setCharge(depleted, 0);
 				ItemStack charged = depleted.copy();
-				StackState.setCharge(charged, Math.min(part.capacity(), CHARGE_PER_REDSTONE));
+				StackState.setCharge(charged, Math.min(part.capacity(), WorkstationBlockEntity.CHARGE_PER_REDSTONE));
 				displays.add(charge(depleted, charged, charged));
 			} else if (part.kind() == Kind.POD) {
 				Family family = part.family();
@@ -143,7 +143,7 @@ public final class WorkstationJeiPlugin implements IModPlugin {
 				ItemStack depleted = assemble(family, Kind.POD, parts(family, Kind.HOUSING).get(0), battery,
 					parts(Family.UNIVERSAL, Kind.BOARD).get(0));
 				ItemStack charged = depleted.copy();
-				StackState.setCharge(battery, CHARGE_PER_REDSTONE);
+				StackState.setCharge(battery, WorkstationBlockEntity.CHARGE_PER_REDSTONE);
 				StackState.setBattery(charged, battery);
 				displays.add(charge(depleted, charged, battery));
 			}
@@ -154,7 +154,7 @@ public final class WorkstationJeiPlugin implements IModPlugin {
 	private static Display charge(ItemStack depleted, ItemStack charged, ItemStack chargedBattery) {
 		return new Display(Component.translatable("gui.bazarusmoke.jei.charge"),
 			List.of(new Slot(depleted, note("needs_charge")), new Slot(new ItemStack(Items.REDSTONE),
-				note("charge", CHARGE_PER_REDSTONE, WorkstationBlockEntity.CHARGE_DURATION / 20))),
+				note("charge", WorkstationBlockEntity.CHARGE_PER_REDSTONE, WorkstationBlockEntity.CHARGE_DURATION / 20))),
 			List.of(new Slot(charged, note("charge_example", StackState.charge(chargedBattery),
 				ModItems.definition(chargedBattery).orElseThrow().capacity()))));
 	}

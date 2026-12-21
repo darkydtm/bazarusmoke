@@ -10,7 +10,7 @@ import net.minecraft.world.item.alchemy.Potion;
 public final class PotionEffects {
 	private PotionEffects() {}
 
-	public static void apply(ServerLevel level, LivingEntity target, Potion potion, int durationTicks, int spentUnits, boolean burnt) {
+	public static void apply(ServerLevel level, LivingEntity target, Potion potion, int durationTicks, double spentUnits, boolean burnt) {
 		double dose = spentUnits / (burnt ? 24.0 : 12.0);
 		for (var effect : potion.getEffects()) {
 			var type = effect.getEffect();
