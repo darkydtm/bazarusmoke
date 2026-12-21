@@ -4,10 +4,14 @@ import bazarusmoke.use.PotionEffects;
 import bazarusmoke.use.PuffItem;
 import bazarusmoke.use.PuffRules;
 import bazarusmoke.use.PuffVisuals;
+import java.util.List;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 
 public final class DisposableItem extends PuffItem {
 	private static final int CAPACITY = 6;
@@ -16,6 +20,11 @@ public final class DisposableItem extends PuffItem {
 
 	public DisposableItem(Properties properties) {
 		super(properties);
+	}
+
+	@Override
+	public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
+		ItemDetails.appendLiquid(stack, tooltip, fuel(stack), CAPACITY);
 	}
 
 	public static void initialize(ItemStack stack, Liquid liquid) {

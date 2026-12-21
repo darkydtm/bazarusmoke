@@ -6,7 +6,9 @@ import bazarusmoke.block.TobaccoCropBlock;
 import bazarusmoke.item.CapsuleItem;
 import bazarusmoke.item.CigaretteItem;
 import bazarusmoke.item.DisposableItem;
+import bazarusmoke.item.InventoryService;
 import bazarusmoke.item.Liquid;
+import bazarusmoke.item.LiquidContainerItem;
 import bazarusmoke.item.PartItem;
 import bazarusmoke.use.PodItem;
 import java.util.List;
@@ -62,9 +64,9 @@ public final class ModItems {
 		ITEMS.register("leaf_dried", () -> new Item(new Item.Properties()));
 		ITEMS.register("filter", () -> new Item(new Item.Properties()));
 		ITEMS.register("capsule_empty", () -> new CapsuleItem(new Item.Properties()));
-		ITEMS.register("capsule_filled", () -> new Item(new Item.Properties().stacksTo(1)));
+		ITEMS.register("capsule_filled", () -> new LiquidContainerItem(new Item.Properties().stacksTo(1), CapsuleItem.CAPACITY, true));
 		ITEMS.register("cigarette", () -> new CigaretteItem(new Item.Properties().stacksTo(1)));
-		ITEMS.register("liquid_bottle", () -> new Item(new Item.Properties().stacksTo(1)));
+		ITEMS.register("liquid_bottle", () -> new LiquidContainerItem(new Item.Properties().stacksTo(1), InventoryService.BOTTLE_CAPACITY, false));
 		ITEMS.register("liquid_concentrate", () -> new Item(new Item.Properties()));
 		TABS.register("parts", () -> CreativeModeTab.builder()
 			.title(Component.literal("Bazarusmoke"))

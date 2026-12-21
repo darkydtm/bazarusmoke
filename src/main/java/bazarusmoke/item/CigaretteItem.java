@@ -4,8 +4,10 @@ import bazarusmoke.use.PotionEffects;
 import bazarusmoke.use.PuffItem;
 import bazarusmoke.use.PuffRules;
 import bazarusmoke.use.PuffVisuals;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.SlotAccess;
@@ -14,6 +16,8 @@ import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 
 public final class CigaretteItem extends PuffItem {
 	private static final int CAPACITY = 6;
@@ -23,6 +27,15 @@ public final class CigaretteItem extends PuffItem {
 
 	public CigaretteItem(Properties properties) {
 		super(properties);
+	}
+
+	@Override
+	public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
+		int remaining = fuel(stack);
+		tooltip.add(Component.translatable("tooltip.bazarusmoke.contents.tobacco", remaining, CAPACITY));
+		if (remaining > 0 && Liquid.units(stack) == CapsuleItem.CAPACITY) {
+			ItemDetails.appendComposition(stack, tooltip);
+		}
 	}
 
 	public static int fuel(ItemStack stack) {

@@ -2,6 +2,7 @@ package bazarusmoke.use;
 
 import bazarusmoke.catalog.ModItems;
 import bazarusmoke.item.InventoryService;
+import bazarusmoke.item.ItemDetails;
 import bazarusmoke.item.Liquid;
 import bazarusmoke.item.PartItem;
 import bazarusmoke.item.StackState;
@@ -51,6 +52,7 @@ public class PodItem extends PuffItem {
 	@Override
 	public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
 		ModItems.definition(stack).ifPresent(part -> PartItem.appendPartTooltip(part, tooltip));
+		ItemDetails.appendPod(stack, tooltip);
 	}
 
 	@Override
