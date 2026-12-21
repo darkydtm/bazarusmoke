@@ -3,6 +3,7 @@ package bazarusmoke.client;
 import bazarusmoke.Bazarusmoke;
 import bazarusmoke.catalog.Catalog;
 import bazarusmoke.catalog.ModItems;
+import bazarusmoke.item.DisposableItem;
 import bazarusmoke.item.Liquid;
 import bazarusmoke.item.StackState;
 import bazarusmoke.net.ModNetwork;
@@ -16,6 +17,7 @@ import net.minecraftforge.client.gui.overlay.ForgeGui;
 final class PodHud {
 	private static final ResourceLocation GAUGES = texture("pod-gauges");
 	private static final ResourceLocation SCREEN = texture("pod-display");
+	private static final ResourceLocation DISPOSABLE = texture("disposable-gauge");
 	private static final int X = 8;
 	private static final int Y = 8;
 	private static final int HEIGHT = 28;
@@ -30,11 +32,22 @@ final class PodHud {
 				|| minecraft.player.isSpectator() || minecraft.screen != null) {
 			return;
 		}
-		ItemStack pod = ModNetwork.selectedPod(minecraft.player);
+		var player = minecraft.player;
+		ItemStack main = player.getMainHandItem();
+		ItemStack offhand = player.getOffhandItem();
+		ItemStack active = player.isUsingItem() ? player.getItemInHand(player.getUsedItemHand()) : main;
 		gui.setupOverlayRenderState(true, false);
+		if (active.getItem() instanceof DisposableItem) {
+			renderDisposable(graphics, active);
+			return;
+		}
+		ItemStack pod = ModNetwork.selectedPod(player);
 		if (pod.isEmpty()) {
-			if (minecraft.player.getMainHandItem().getItem() instanceof PodItem
-					|| minecraft.player.getOffhandItem().getItem() instanceof PodItem) {
+			if (main.getItem() instanceof DisposableItem) {
+				renderDisposable(graphics, main);
+			} else if (offhand.getItem() instanceof DisposableItem) {
+				renderDisposable(graphics, offhand);
+			} else if (main.getItem() instanceof PodItem || offhand.getItem() instanceof PodItem) {
 				renderGauges(graphics, -1, 0, -1, 0);
 			}
 			return;
@@ -58,6 +71,11 @@ final class PodHud {
 		}
 	}
 
+	private static void renderDisposable(GuiGraphics graphics, ItemStack stack) {
+		graphics.blit(DISPOSABLE, X, Y, 0, 0, 48, 17, 48, 17);
+		renderGauge(graphics, Y + 6, DisposableItem.fuel(stack), DisposableItem.CAPACITY, LIQUID_COLOR);
+	}
+
 	private static void renderGauges(GuiGraphics graphics, int charge, int chargeCapacity, int units, int tankCapacity) {
 		graphics.blit(GAUGES, X, Y, 0, 0, 48, HEIGHT, 48, HEIGHT);
 		renderGauge(graphics, Y + 7, charge, chargeCapacity, CHARGE_COLOR);
@@ -78,11 +96,18 @@ final class PodHud {
 	}
 
 	private static void renderGauge(GuiGraphics graphics, int y, int value, int capacity, int color) {
-		int level = value > 0 && capacity > 0 ? (3 * value + capacity - 1) / capacity : 0;
-		for (int segment = 0; segment < level; segment++) {
-			int x = X + 16 + 8 * segment;
-			graphics.fill(x, y, x + 7, y + 4, color);
+		if (value < 0 || capacity <= 0) {
+			graphics.drawString(Minecraft.getInstance().font, "-", X + 26, y - 2, color, false);
+			return;
 		}
+		int remaining = gaugeWidth(value, capacity);
+		for (int x = X + 16; remaining > 0; x += 8, remaining -= 7) {
+			graphics.fill(x, y, x + Math.min(7, remaining), y + 4, color);
+		}
+	}
+
+	private static int gaugeWidth(int value, int capacity) {
+		return value <= 0 || capacity <= 0 ? 0 : Math.max(1, (int) (21L * Math.min(value, capacity) / capacity));
 	}
 
 	private static String amount(int value, int capacity) {

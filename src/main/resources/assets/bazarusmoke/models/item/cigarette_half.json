@@ -178,8 +178,8 @@
 	"display": {
 		"gui": {
 			"rotation": [12, -22, -30],
-			"translation": [1.32, 2.11, 0],
-			"scale": [1, 1, 1]
+			"translation": [1.4256, 2.2788, 0],
+			"scale": [1.08, 1.08, 1.08]
 		},
 		"ground": {
 			"translation": [0, 2.5, 0],

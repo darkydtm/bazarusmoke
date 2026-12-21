@@ -86,14 +86,21 @@ def check_item_display(models):
 		elements, display = resolve_item_model(models, name)
 		if not elements:
 			raise SystemExit(f"Missing item geometry: {name}")
+		electronic = name.startswith(("pod_", "disposable_"))
 		for context in (*HANDS, "ground", "fixed"):
-			scale = model_scale(display, name, context)
-			if name.startswith("pod_") and context == "ground" and not all(0.03 <= value <= 0.065 for value in scale):
-				raise SystemExit(f"Invalid pod drop scale: {name}")
-			if not context.endswith("hand"):
+			model_scale(display, name, context)
+			if not (device or context.endswith("hand")):
 				continue
 			side = -1 if context.endswith("lefthand") else 1
 			corners = list(display_corners(elements, display[context], side))
+			if electronic and context == "ground":
+				y = [point[1] for point in corners]
+				if not 2.2 <= max(y) - min(y) <= 4 or min(y) < 0:
+					errors.append(f"{name} (ground): drop is too small, too large, or below its anchor")
+			if electronic and context == "fixed":
+				x, y, _ = zip(*corners)
+				if max(max(x) - min(x), max(y) - min(y)) < 7.5 or max(map(abs, (*x, *y))) > 7.8:
+					errors.append(f"{name} (fixed): projection is outside frame bounds")
 			if device and context.startswith("firstperson"):
 				edge = firstperson_edge(corners, side)
 				if not 0.80 <= edge <= 0.95:
@@ -102,10 +109,11 @@ def check_item_display(models):
 				y = [point[1] for point in corners]
 				if not min(y) <= 0 <= max(y):
 					errors.append(f"{name} ({context}): held mesh misses the palm plane")
-			if device:
+			if device and context.endswith("hand"):
 				span = max(max(axis) - min(axis) for axis in zip(*corners))
-				if not 1.5 <= span <= 6:
-					errors.append(f"{name} ({context}): held span {span:.2f} outside 1.5-6 model units")
+				minimum = 6 if electronic else 2.5 if name == "cigarette_spent" else 4
+				if not minimum <= span <= 9:
+					errors.append(f"{name} ({context}): held span {span:.2f} outside {minimum}-9 model units")
 
 		gui_elements, gui_display = resolve_item_model(models, name, "gui")
 		if not gui_elements and name == "cigarette_capsule":
@@ -113,7 +121,7 @@ def check_item_display(models):
 		model_scale(gui_display, name, "gui")
 		x, y, _ = zip(*display_corners(gui_elements, gui_display["gui"], 1))
 		width, height = max(x) - min(x), max(y) - min(y)
-		minimum = 6 if name == "cigarette_spent" else 9 if name == "cigarette_half" else 10
+		minimum = 12.5 if electronic else 7.8 if name == "cigarette_spent" else 9 if name == "cigarette_half" else 10
 		if max(width, height) < minimum or max(map(abs, (*x, *y))) > 7.8:
 			errors.append(f"{name} (gui): {width:.2f} x {height:.2f} pixels outside slot bounds")
 		if any(abs(min(axis) + max(axis)) / 2 > 0.8 for axis in (x, y)):

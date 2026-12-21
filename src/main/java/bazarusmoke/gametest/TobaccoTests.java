@@ -172,7 +172,7 @@ public final class TobaccoTests {
 			helper.assertTrue(DisposableItem.fuel(disposable) == 48, "zero-tick click spent fuel");
 			for (int fuel = 47; fuel >= 1; fuel--) {
 				player.removeEffect(MobEffects.MOVEMENT_SPEED);
-				player.puff(disposable, 25);
+				player.puff(disposable, 37 + (fuel & 1));
 				var effect = player.getEffect(MobEffects.MOVEMENT_SPEED);
 				helper.assertTrue(DisposableItem.fuel(disposable) == fuel && effect != null && effect.getDuration() == 79,
 					"draw did not spend one unit or apply its effect");
@@ -182,7 +182,7 @@ public final class TobaccoTests {
 			player.puff(disposable, 1);
 			helper.assertTrue(player.hasEffect(MobEffects.POISON) && DisposableItem.fuel(disposable) == 1,
 				"last unit did not give a burnt hit");
-			player.puff(disposable, 24);
+			player.puff(disposable, 36);
 			helper.assertTrue(DisposableItem.fuel(disposable) == 0, "last unit did not run out");
 			disposable = ItemStack.of(disposable.save(new CompoundTag()));
 			DisposableItem.initialize(disposable, liquid("water"));

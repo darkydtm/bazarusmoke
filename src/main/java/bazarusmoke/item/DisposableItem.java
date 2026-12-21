@@ -11,7 +11,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 public final class DisposableItem extends PuffItem {
-	private static final int CAPACITY = 6 * PuffRules.LIQUID_CAPACITY_MULTIPLIER;
+	public static final int CAPACITY = 6 * PuffRules.LIQUID_CAPACITY_MULTIPLIER;
 	private static final int STEP = 2;
 	private static final String INITIALIZED = "Initialized";
 
@@ -55,7 +55,7 @@ public final class DisposableItem extends PuffItem {
 	protected Dose drawTick(ItemStack draft, ServerPlayer player, boolean probing) {
 		int remaining = fuel(draft);
 		Liquid liquid = Liquid.read(draft).orElseThrow();
-		int after = spend(draft, "LiquidProgress", remaining, 3);
+		int after = spend(draft, "LiquidProgress", remaining, PuffRules.BASE_RATE * 2 / 3);
 		if (after == 0) {
 			Liquid.clear(draft);
 		} else {

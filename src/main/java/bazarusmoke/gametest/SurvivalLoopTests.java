@@ -50,23 +50,23 @@ public final class SurvivalLoopTests {
 		var topBefore = resources(top);
 		helper.assertTrue(StackState.power(base) == 2 && StackState.power(top) == 2, "fresh pods must start at the same power");
 		helper.assertTrue(baseBefore.charge() == 96 && topBefore.charge() == 384, "fresh batteries must be charged");
-		assertPuff(helper, player, base, 79);
-		assertPuff(helper, player, top, 109);
+		assertPuff(helper, player, base, 25, 79);
+		assertPuff(helper, player, top, 25, 109);
 		var baseLow = resources(base);
 		var topLow = resources(top);
-		helper.assertTrue(baseBefore.charge() - baseLow.charge() == 1 && topBefore.charge() - topLow.charge() == 1,
-			"same-power first puffs must spend one charge each");
-		helper.assertTrue(baseBefore.liquid() - baseLow.liquid() == 1 && topBefore.liquid() - topLow.liquid() == 1,
-			"same-power first puffs must spend one liquid each");
+		helper.assertTrue(baseBefore.charge() == baseLow.charge() && topBefore.charge() == topLow.charge(),
+			"short low-power puffs must not spend a whole charge");
+		helper.assertTrue(baseBefore.liquid() == baseLow.liquid() && topBefore.liquid() == topLow.liquid(),
+			"short low-power puffs must not spend a whole liquid unit");
 
 		for (int step = 2; step < 8; step++) {
 			helper.assertTrue(PodItem.changePower(top, 1), "top pod did not advance to its next power step");
 		}
 		helper.assertTrue(StackState.power(top) == 8, "top pod did not reach power 4");
-		assertPuff(helper, player, top, 199);
+		assertPuff(helper, player, top, 25, 199);
 		var topHigh = resources(top);
-		helper.assertTrue(topLow.charge() - topHigh.charge() == 6 && topLow.liquid() - topHigh.liquid() == 2
-			&& topLow.life() - topHigh.life() == 3, "top pod at higher power did not spend more resources");
+		helper.assertTrue(topLow.charge() - topHigh.charge() == 3 && topLow.liquid() - topHigh.liquid() == 2
+			&& topLow.life() - topHigh.life() == 2, "top pod at higher power did not spend more resources");
 
 		var usedBaseCartridge = cartridge(base);
 		var usedTopCartridge = cartridge(top);
@@ -103,13 +103,13 @@ public final class SurvivalLoopTests {
 		var battery = part("battery_bx_24");
 		StackState.setCharge(battery, 1);
 		var coil = part("coil_cx_w2");
-		helper.assertTrue(StackState.setCoilState(coil, 1, 3), "could not set up a worn coil");
+		helper.assertTrue(StackState.setCoilState(coil, 2, 3), "could not set up a worn coil");
 		var bottle = mix(helper, mixer);
 		var tank = part("tank_t08");
 		Liquid.write(tank, Liquid.read(bottle).orElseThrow(), 4);
 		var pod = assemble(helper, assembly, part("housing_xros"), battery, part("board_px_200"));
 		player.clickPod(pod, assemble(helper, assembly, tank, coil, part("mouthpiece")));
-		assertPuff(helper, player, pod, 79);
+		assertPuff(helper, player, pod, 50, 79);
 		var empty = resources(pod);
 		helper.assertTrue(empty.equals(new Resources(0, 3, 0, 3)), "last normal puff must empty the battery and wear out the coil");
 		assertBlockedPuff(helper, player, pod);
@@ -124,8 +124,8 @@ public final class SurvivalLoopTests {
 				var chargedPod = inv.removeItemNoUpdate(0);
 				helper.assertTrue(resources(chargedPod).equals(new Resources(96, 3, 0, 3)), "charging changed more than the battery");
 				for (int burnt = 1; burnt <= 3; burnt++) {
-					assertPuff(helper, player, chargedPod, 40);
-					helper.assertTrue(resources(chargedPod).equals(new Resources(96 - burnt, 3 - burnt, 0, 3 - burnt)),
+					assertPuff(helper, player, chargedPod, 25, 40);
+					helper.assertTrue(resources(chargedPod).equals(new Resources(96 - burnt / 2, 3 - (25 + burnt * 50) / 75, 0, 3 - burnt)),
 						"wrong resources after burnt puff " + burnt);
 				}
 				player.clickPod(chargedPod, bottle);
@@ -135,8 +135,8 @@ public final class SurvivalLoopTests {
 			.thenSucceed();
 	}
 
-	private static void assertPuff(GameTestHelper helper, PuffPlayer player, ItemStack pod, int duration) {
-		helper.assertTrue(player.shortPuff(helper, pod), "player did not start using the registered pod");
+	private static void assertPuff(GameTestHelper helper, PuffPlayer player, ItemStack pod, int ticks, int duration) {
+		helper.assertTrue(player.puff(helper, pod, ticks), "player did not start using the registered pod");
 		var effect = player.getEffect(MobEffects.MOVEMENT_SPEED);
 		helper.assertTrue(effect != null && effect.getAmplifier() == 1 && effect.getDuration() == duration,
 			"expected Swiftness II for " + duration + " ticks");
@@ -144,7 +144,7 @@ public final class SurvivalLoopTests {
 
 	private static void assertBlockedPuff(GameTestHelper helper, PuffPlayer player, ItemStack pod) {
 		var before = pod.copy();
-		helper.assertTrue(!player.shortPuff(helper, pod) && !player.hasEffect(MobEffects.MOVEMENT_SPEED)
+		helper.assertTrue(!player.puff(helper, pod, 25) && !player.hasEffect(MobEffects.MOVEMENT_SPEED)
 			&& ItemStack.matches(pod, before), "blocked puff started, changed the pod, or applied an effect");
 	}
 
@@ -203,13 +203,13 @@ public final class SurvivalLoopTests {
 			return result;
 		}
 
-		private boolean shortPuff(GameTestHelper helper, ItemStack pod) {
+		private boolean puff(GameTestHelper helper, ItemStack pod, int ticks) {
 			removeEffect(MobEffects.MOVEMENT_SPEED);
 			setItemInHand(InteractionHand.MAIN_HAND, pod);
 			helper.assertTrue(getMainHandItem() == pod, "pod is not in the selected hotbar slot");
 			pod.getItem().use(level(), this, InteractionHand.MAIN_HAND);
 			boolean started = isUsingItem() && getUseItem() == pod;
-			for (int tick = 0; tick < 25 && isUsingItem(); tick++) {
+			for (int tick = 0; tick < ticks && isUsingItem(); tick++) {
 				tickEffects();
 				updateUsingItem(pod);
 			}

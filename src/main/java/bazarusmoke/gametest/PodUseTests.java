@@ -5,7 +5,6 @@ import bazarusmoke.item.Liquid;
 import bazarusmoke.item.StackState;
 import bazarusmoke.use.ModParticles;
 import bazarusmoke.use.PodItem;
-import bazarusmoke.use.PuffRules;
 import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,8 +17,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -46,47 +47,69 @@ public final class PodUseTests {
 		assertResources(helper, pod, 96, 12, 96, 3);
 		pod = ItemStack.of(pod.save(new CompoundTag()));
 		puff(player, pod, 1);
-		assertResources(helper, pod, 95, 11, 95, 3);
+		assertResources(helper, pod, 96, 12, 95, 3);
+		puff(player, pod, 13);
+		assertResources(helper, pod, 96, 11, 95, 3);
+		puff(player, pod, 12);
+		assertResources(helper, pod, 95, 11, 94, 3);
 		ItemStack cartridge = StackState.children(pod).orElseThrow().cartridge().orElseThrow();
 		helper.assertTrue(cartridge.hasCustomHoverName() && cartridge.getTag().getString("custom_marker").equals("preserve me"),
 			"puff lost cartridge data");
 		puff(player, pod, 100);
-		assertResources(helper, pod, 91, 7, 91, 3);
+		assertResources(helper, pod, 94, 9, 91, 3);
 		helper.succeed();
 	}
 
 	@GameTest(template = "empty")
-	public static void overheatPoisonsWithoutBurntCloud(GameTestHelper helper) {
+	public static void longPuffStopsAndCoughsOnce(GameTestHelper helper) {
 		PuffPlayer player = player(helper);
 		var level = helper.getLevel();
 		var clouds = new ArrayList<ClientboundLevelParticlesPacket>();
+		var coughs = new ArrayList<ClientboundSoundPacket>();
 		player.connection = new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND), player) {
 			@Override
 			public void send(Packet<?> packet) {
 				if (packet instanceof ClientboundLevelParticlesPacket cloud) {
 					clouds.add(cloud);
+				} else if (packet instanceof ClientboundSoundPacket sound && sound.getSound().value() == SoundEvents.PANDA_SNEEZE) {
+					coughs.add(sound);
 				}
 			}
 		};
 		level.players().add(player);
+		var connectedPlayers = level.getServer().getPlayerList().getPlayers();
+		connectedPlayers.add(player);
 		try {
-			player.startPuff(pod());
-			player.advanceUse(PuffRules.OVERHEAT_TICKS - 1);
-			helper.assertTrue(!player.hasEffect(MobEffects.POISON) && clouds.isEmpty(), "burn or cloud before threshold");
+			ItemStack pod = pod();
+			player.startPuff(pod);
+			player.advanceUse(79);
+			helper.assertTrue(player.isUsingItem() && coughs.isEmpty() && clouds.isEmpty(), "draw stopped before four seconds");
 			player.advanceUse(1);
-			helper.assertTrue(player.isUsingItem() && player.hasEffect(MobEffects.POISON) && player.damage == 0,
-				"long draw must poison without dealing instant damage or ending use");
-			helper.assertTrue(clouds.isEmpty(), "overheat emitted particles before release");
+			helper.assertTrue(!player.isUsingItem() && !player.hasEffect(MobEffects.POISON) && player.damage == 0,
+				"long draw must stop without poisoning or hurting the player");
+			helper.assertTrue(player.getCooldowns().isOnCooldown(pod.getItem()) && coughs.size() == 1,
+				"long draw did not cough or set a cooldown");
+			var cloud = clouds.size() == 1 ? clouds.get(0) : null;
+			helper.assertTrue(cloud != null && cloud.getParticle() instanceof ModParticles.Cloud vapor
+				&& vapor.getType() == ModParticles.VAPOR.get() && vapor.lifetime() > 26 && cloud.getCount() > 128,
+				"cough must exhale one regular cloud with the larger particle count and lifetime");
+			ItemStack stopped = pod.copy();
 			player.releaseUsingItem();
-			player.releaseUsingItem();
-			helper.assertTrue(clouds.size() == 1 && clouds.get(0).getParticle() == ModParticles.VAPOR.get(),
-				"overheating must release exactly one regular vapor cloud");
-			player.startPuff(pod());
+			player.startPuff(pod);
+			player.advanceUse(20);
+			helper.assertTrue(!player.isUsingItem() && ItemStack.matches(pod, stopped) && clouds.size() == 1 && coughs.size() == 1,
+				"stopped draw spent resources, coughed, or exhaled again");
+			for (int tick = 0; tick < 20; tick++) {
+				player.getCooldowns().tick();
+			}
+			player.startPuff(pod);
+			helper.assertTrue(player.isUsingItem(), "new draw did not start after cooldown");
 			player.advanceUse(25);
 			player.stopUsingItem();
 			player.releaseUsingItem();
-			helper.assertTrue(clouds.size() == 1, "cancelled draw released vapor");
+			helper.assertTrue(clouds.size() == 1 && coughs.size() == 1, "cancelled draw released vapor or coughed");
 		} finally {
+			connectedPlayers.remove(player);
 			level.players().remove(player);
 		}
 		helper.succeed();
@@ -142,8 +165,12 @@ public final class PodUseTests {
 		player.startPuff(pod);
 		helper.assertTrue(!player.hasEffect(MobEffects.MOVEMENT_SPEED), "press without a tick gave a potion");
 		player.advanceUse(1);
-		helper.assertTrue(player.getEffect(MobEffects.MOVEMENT_SPEED).getDuration() == 75, "wrong short duration");
-		player.advanceUse(24);
+		helper.assertTrue(player.getEffect(MobEffects.MOVEMENT_SPEED).getDuration() == 4, "wrong duration on the first tick");
+		player.advanceUse(1);
+		player.releaseUsingItem();
+		helper.assertTrue(player.getEffect(MobEffects.MOVEMENT_SPEED).getDuration() == 9, "release ignored the tick after the first pulse");
+		player.startPuff(pod);
+		player.advanceUse(25);
 		helper.assertTrue(player.getEffect(MobEffects.MOVEMENT_SPEED).getDuration() == 109, "wrong long duration");
 		player.releaseUsingItem();
 		helper.succeed();
@@ -172,14 +199,14 @@ public final class PodUseTests {
 		helper.assertTrue(player.hasEffect(MobEffects.POISON) && player.damage == 0, "dry draw must poison instead of instant damage");
 		player.advanceUse(74);
 		player.releaseUsingItem();
-		assertResources(helper, pod, 93, 0, 93, 3);
+		assertResources(helper, pod, 95, 0, 93, 3);
 		pod = ItemStack.of(pod.save(new CompoundTag()));
 		player.startPuff(pod);
 		helper.assertTrue(!player.isUsingItem(), "dry allowance did not persist");
 		helper.assertTrue(StackState.setCartridge(pod, cartridge("coil_cx_m4", 96, 3, 1)), "invalid wet cartridge");
 		puff(player, pod, 25);
-		puff(player, pod, 25);
-		assertResources(helper, pod, 91, 0, 94, 3);
+		puff(player, pod, 13);
+		assertResources(helper, pod, 94, 0, 95, 3);
 		helper.succeed();
 	}
 

@@ -92,7 +92,7 @@ public class PodItem extends PuffItem {
 		var rates = PuffRules.rates(power, tier(battery), tier(coil), tier(tank));
 		StackState.setCharge(battery, spend(battery, "ChargeProgress", charge, rates.charge()));
 		if (life == 0) {
-			burntPuffs = spend(coil, "BurntProgress", burntPuffs, 3);
+			burntPuffs = spend(coil, "BurntProgress", burntPuffs, PuffRules.BASE_RATE);
 		} else {
 			life = spend(coil, "WearProgress", life, rates.wear());
 		}
@@ -100,7 +100,7 @@ public class PodItem extends PuffItem {
 			return null;
 		}
 		if (dry) {
-			dryPuffs = PuffRules.MAX_DRY_PUFFS - spend(draft, "DryProgress", PuffRules.MAX_DRY_PUFFS - dryPuffs, 3);
+			dryPuffs = PuffRules.MAX_DRY_PUFFS - spend(draft, "DryProgress", PuffRules.MAX_DRY_PUFFS - dryPuffs, PuffRules.BASE_RATE);
 		} else {
 			int units = spend(tank, "LiquidProgress", Liquid.units(tank), rates.liquid());
 			if (units == 0) {

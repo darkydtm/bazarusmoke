@@ -1,7 +1,7 @@
 {
 	"parent": "bazarusmoke:item/geometry/knight80_unloaded",
 	"display": {
-		"gui": {"rotation": [15, -25, 0], "translation": [0, 0.3253, 0], "scale": [0.81313, 0.81313, 0.81313]}
+		"gui": {"rotation": [15, -25, 0], "translation": [0, 0.36434, 0], "scale": [0.91071, 0.91071, 0.91071]}
 	},
 	"elements": [
 		{

@@ -7,7 +7,6 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
-import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -17,7 +16,8 @@ import net.minecraftforge.fml.common.Mod;
 public final class VaporParticle extends TextureSheetParticle {
 	private final SpriteSet sprites;
 
-	private VaporParticle(ClientLevel level, double x, double y, double z, double dx, double dy, double dz, SpriteSet sprites) {
+	private VaporParticle(ClientLevel level, double x, double y, double z, double dx, double dy, double dz, SpriteSet sprites,
+		int cloudLifetime) {
 		super(level, x, y, z);
 		this.sprites = sprites;
 		xd = dx;
@@ -25,7 +25,7 @@ public final class VaporParticle extends TextureSheetParticle {
 		zd = dz;
 		hasPhysics = false;
 		friction = 0.96F;
-		lifetime = 18 + random.nextInt(9);
+		lifetime = cloudLifetime + random.nextInt(9);
 		quadSize = 0.12F + random.nextFloat() * 0.08F;
 		setSpriteFromAge(sprites);
 	}
@@ -51,7 +51,7 @@ public final class VaporParticle extends TextureSheetParticle {
 		event.registerSpriteSet(ModParticles.BURNT.get(), VaporParticle::provider);
 	}
 
-	private static ParticleProvider<SimpleParticleType> provider(SpriteSet sprites) {
-		return (type, level, x, y, z, dx, dy, dz) -> new VaporParticle(level, x, y, z, dx, dy, dz, sprites);
+	private static ParticleProvider<ModParticles.Cloud> provider(SpriteSet sprites) {
+		return (cloud, level, x, y, z, dx, dy, dz) -> new VaporParticle(level, x, y, z, dx, dy, dz, sprites, cloud.lifetime());
 	}
 }

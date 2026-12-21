@@ -36,11 +36,11 @@ items in each workstation yourself.
   the installed cartridge.
 - Hold right-click to draw and release to exhale. Liquid, charge, and coil life
   drain with time held, not per click. Nicotine adds camera drag and a slight
-  blur; nicotine-free liquid does not. A draw of four seconds or longer causes
-  poison without turning the cloud black. Dry tanks, worn-out coils, and the
+  blur; nicotine-free liquid does not. After four seconds, the player coughs
+  out the cloud and stops drawing briefly. Dry tanks, worn-out coils, and the
   last unit of a disposable can produce black smoke and poison.
-  Higher pod power makes denser clouds and uses resources faster. Better
-  batteries waste less charge, boards extend potion effects, coils last longer
+  Higher pod power makes denser clouds that linger longer and uses resources
+  faster. Better batteries waste less charge, boards extend potion effects, coils last longer
   and give denser clouds, and tanks save liquid. Use `[` to lower power and `]`
   to raise it by default. An optional screen shows exact readings.
 - Put a battery or assembled pod and redstone in the Charger. Each charging

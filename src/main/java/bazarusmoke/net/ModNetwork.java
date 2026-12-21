@@ -20,7 +20,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-	private static final String VERSION = "1";
+	private static final String VERSION = "2";
 	private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
 		new ResourceLocation(Bazarusmoke.MOD_ID, "play"), () -> VERSION, VERSION::equals, VERSION::equals);
 	private static final Map<ServerGamePacketListenerImpl, Integer> LAST_CHANGE = new WeakHashMap<>();

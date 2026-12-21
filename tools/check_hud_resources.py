@@ -44,9 +44,37 @@ class Check {
 """ + formatter + "\n}\n")
 		self.assertEqual(result.returncode, 0, result.stderr)
 
+	def test_gauge_fill_distinguishes_partial_levels(self):
+		source = HUD.read_text(encoding="ascii")
+		fill = re.search(r"private static int gaugeWidth\([^\n]*\n[^}]*\}", source)
+		self.assertIsNotNone(fill, "HUD gauges need proportional fill")
+		result = run_java("""
+class Check {
+	public static void main(String[] args) {
+		check(-1, 96, 0);
+		check(0, 0, 0);
+		check(0, 96, 0);
+		check(1, 96, 1);
+		check(24, 96, 5);
+		check(48, 96, 10);
+		check(95, 96, 20);
+		check(96, 96, 21);
+		check(Integer.MAX_VALUE, Integer.MAX_VALUE, 21);
+	}
+
+	private static void check(int value, int capacity, int expected) {
+		int actual = gaugeWidth(value, capacity);
+		if (actual != expected) {
+			throw new AssertionError(value + "/" + capacity + ": expected " + expected + ", got " + actual);
+		}
+	}
+""" + fill.group() + "\n}\n")
+		self.assertEqual(result.returncode, 0, result.stderr)
+
 	def test_hud_frames_have_icons_without_baked_readings(self):
 		source = HUD.read_text(encoding="ascii")
-		frames = dict(re.findall(r'(GAUGES|SCREEN) = texture\("([\w-]+)"\)', source))
+		frames = dict(re.findall(r'(GAUGES|SCREEN|DISPOSABLE) = texture\("([\w-]+)"\)', source))
+		self.assertIn("DISPOSABLE", frames, "disposable HUD needs a liquid-only frame")
 		self.assertNotIn("Component.translatable", source)
 		result = run_java("""
 import java.io.File;
@@ -58,13 +86,15 @@ class Check {
 			String path = args[i];
 			var image = ImageIO.read(new File(path));
 			boolean screen = i == 1;
+			boolean disposable = i == 2;
 			int width = screen ? 68 : 48;
-			if (image.getWidth() != width || image.getHeight() != 28) {
+			int height = disposable ? 17 : 28;
+			if (image.getWidth() != width || image.getHeight() != height) {
 				throw new AssertionError(path + ": wrong HUD size");
 			}
 			int chargeY = screen ? 2 : 5;
-			int liquidY = screen ? 10 : 15;
-			if (!bright(image.getRGB(13, chargeY + 3)) || bright(image.getRGB(13, chargeY + 1))) {
+			int liquidY = disposable ? 4 : screen ? 10 : 15;
+			if (!disposable && (!bright(image.getRGB(13, chargeY + 3)) || bright(image.getRGB(13, chargeY + 1)))) {
 				throw new AssertionError(path + ": missing battery terminal");
 			}
 			if (!bright(image.getRGB(9, liquidY)) || bright(image.getRGB(7, liquidY))
@@ -74,7 +104,10 @@ class Check {
 			if (screen && !bright(image.getRGB(9, 18))) {
 				throw new AssertionError(path + ": missing power icon");
 			}
-			for (int y = 2; y < 26; y++) {
+			if (disposable && bright(image.getRGB(13, 8))) {
+				throw new AssertionError(path + ": unexpected battery terminal");
+			}
+			for (int y = 2; y < height - 2; y++) {
 				for (int x = 16; x < width - 2; x++) {
 					if (bright(image.getRGB(x, y))) {
 						throw new AssertionError(path + ": baked readings overlap live values");
@@ -88,7 +121,7 @@ class Check {
 		return ((pixel >> 16) & 255) >= 100 || ((pixel >> 8) & 255) >= 100 || (pixel & 255) >= 100;
 	}
 }
-""", *(TEXTURES / "interface" / f"{frames[slot]}.png" for slot in ("GAUGES", "SCREEN")))
+""", *(TEXTURES / "interface" / f"{frames[slot]}.png" for slot in ("GAUGES", "SCREEN", "DISPOSABLE")))
 		self.assertEqual(result.returncode, 0, result.stderr)
 
 	def test_tobacco_sprites_are_distinct_transparent_pixel_art(self):

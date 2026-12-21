@@ -122,7 +122,7 @@ public final class CigaretteItem extends PuffItem {
 	protected Dose drawTick(ItemStack draft, ServerPlayer player, boolean probing) {
 		int remaining = fuel(draft);
 		Liquid liquid = isSoaked(draft) ? Liquid.read(draft).orElseThrow() : null;
-		int after = spend(draft, "TobaccoProgress", remaining, 3);
+		int after = spend(draft, "TobaccoProgress", remaining, PuffRules.BASE_RATE);
 		draft.getOrCreateTag().putInt(TOBACCO, after);
 		if (after == 0) {
 			if (liquid != null) {
