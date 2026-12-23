@@ -89,10 +89,14 @@ public class PodItem extends PuffItem {
 			return null;
 		}
 		int power = StackState.power(draft);
-		var rates = PuffRules.rates(power, tier(battery), tier(coil), tier(tank));
+		var coilPart = ModItems.definition(coil).orElseThrow();
+		var draw = new PuffRules.Draw(power, dry ? 0 : liquid.nicotine(), false, dry || originalLife == 0,
+			tier(coil).ordinal(), coilPart.capacity(), originalLife);
+		int burntRate = draw.resourceRate(PuffRules.BASE_RATE, PuffRules.DRY_REFERENCE_VAPOR);
+		var rates = PuffRules.rates(draw, tier(battery), tier(coil), tier(tank));
 		StackState.setCharge(battery, spend(battery, "ChargeProgress", charge, rates.charge()));
 		if (life == 0) {
-			burntPuffs = spend(coil, "BurntProgress", burntPuffs, PuffRules.BASE_RATE);
+			burntPuffs = spend(coil, "BurntProgress", burntPuffs, burntRate);
 		} else {
 			life = spend(coil, "WearProgress", life, rates.wear());
 		}
@@ -100,7 +104,7 @@ public class PodItem extends PuffItem {
 			return null;
 		}
 		if (dry) {
-			dryPuffs = PuffRules.MAX_DRY_PUFFS - spend(draft, "DryProgress", PuffRules.MAX_DRY_PUFFS - dryPuffs, PuffRules.BASE_RATE);
+			dryPuffs = PuffRules.MAX_DRY_PUFFS - spend(draft, "DryProgress", PuffRules.MAX_DRY_PUFFS - dryPuffs, burntRate);
 		} else {
 			int units = spend(tank, "LiquidProgress", Liquid.units(tank), rates.liquid());
 			if (units == 0) {
@@ -118,10 +122,7 @@ public class PodItem extends PuffItem {
 			|| !StackState.setBattery(draft, battery) || !StackState.setDryPuffs(draft, dryPuffs)) {
 			return null;
 		}
-		var coilPart = ModItems.definition(coil).orElseThrow();
-		return new Dose(dry ? Potions.EMPTY : liquid.resolvePotion(),
-			new PuffRules.Draw(power, dry ? 0 : liquid.nicotine(), false, dry || originalLife == 0,
-				tier(coil).ordinal(), coilPart.capacity(), originalLife), tier(parts.board()).ordinal(), dry,
+		return new Dose(dry ? Potions.EMPTY : liquid.resolvePotion(), draw, tier(parts.board()).ordinal(), dry,
 			dry ? 0 : PuffRules.effectUnitsPerTick(power, true));
 	}
 

@@ -17,15 +17,19 @@ public final class PuffRulesCheck {
 		assert PuffRules.effectDuration(2, 0, 25, true) == 40;
 		assert PuffRules.effectDuration(2, 4, 25, false) == 109;
 		assert PuffRules.effectDuration(8, 0, 25, false) == 169;
-		var low = PuffRules.rates(2, COPPER, COPPER, COPPER);
-		var high = PuffRules.rates(8, COPPER, COPPER, COPPER);
+		var normalDraw = new PuffRules.Draw(2, 0, false, false, 2, 96, 96);
+		var highDraw = new PuffRules.Draw(8, 0, false, false, 2, 96, 96);
+		var low = PuffRules.rates(normalDraw, COPPER, COPPER, COPPER);
+		var high = PuffRules.rates(highDraw, COPPER, COPPER, COPPER);
 		assert low.liquid() * 75 == 2 * PuffRules.UNIT : "75 low-power ticks must spend exactly two liquid units";
 		assert low.charge() * 50 == PuffRules.UNIT : "50 low-power ticks must spend exactly one charge unit";
 		assert low.wear() * 25 == PuffRules.UNIT;
-		assert high.liquid() * 225 == 34 * PuffRules.UNIT;
-		assert high.charge() * 50 == 11 * PuffRules.UNIT;
-		assert high.wear() * 25 == 11 * PuffRules.UNIT;
-		var efficient = PuffRules.rates(8, NETHERITE, NETHERITE, NETHERITE);
+		assert highDraw.vaporRate() > normalDraw.vaporRate();
+		assert high.liquid() > low.liquid() && high.charge() > low.charge() && high.wear() > low.wear();
+		assert Math.abs(high.liquid() * normalDraw.vaporRate() - low.liquid() * highDraw.vaporRate()) <= normalDraw.vaporRate() / 2;
+		assert Math.abs(high.charge() * normalDraw.vaporRate() - low.charge() * highDraw.vaporRate()) <= normalDraw.vaporRate() / 2;
+		assert Math.abs(high.wear() * normalDraw.vaporRate() - low.wear() * highDraw.vaporRate()) <= normalDraw.vaporRate() / 2;
+		var efficient = PuffRules.rates(highDraw, NETHERITE, NETHERITE, NETHERITE);
 		assert efficient.liquid() < high.liquid() && efficient.charge() < high.charge() && efficient.wear() < high.wear();
 		var remaining = new PuffRules.Spend(12, 0);
 		for (int tick = 1; tick <= 200; tick++) {
@@ -40,11 +44,11 @@ public final class PuffRulesCheck {
 		assert noNicotine.at(25).strength() == 0 && noNicotine.at(25).ticks() == 0;
 		assert nicotine.at(0).ticks() == 0 && nicotine.at(1).ticks() == 2 && nicotine.at(25).ticks() == 40
 			: "camera effect duration must scale from zero";
-		assert nicotine.at(1).particles() == 62 : "short puff must produce twice the previous particle count";
-		assert nicotine.at(25).particles() > nicotine.at(1).particles();
-		assert nicotine.at(80).particles() > nicotine.at(25).particles();
-		assert nicotine.at(120).particles() > nicotine.at(80).particles() : "cloud growth must not stop at a particle cap";
-		assert highPower.at(25).particles() > nicotine.at(25).particles();
+		assert nicotine.vaporRate() > noNicotine.vaporRate();
+		assert highPower.vaporRate() > nicotine.vaporRate();
+		var smoke = new PuffRules.Draw(2, 0, true, false, 0, 0, 0);
+		var nicotineSmoke = new PuffRules.Draw(2, 3, true, false, 0, 0, 0);
+		assert nicotineSmoke.resourceRate(PuffRules.BASE_RATE, smoke.vaporRate()) > PuffRules.BASE_RATE;
 		assert nicotine.at(1).lifetime() > 26 : "even low-power vapor must linger longer than before";
 		assert highPower.at(25).lifetime() > nicotine.at(25).lifetime();
 		assert nicotine.at(25).lifetime() > nicotine.at(1).lifetime();

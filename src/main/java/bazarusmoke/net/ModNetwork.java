@@ -1,6 +1,7 @@
 package bazarusmoke.net;
 
 import bazarusmoke.Bazarusmoke;
+import bazarusmoke.client.DrawSounds;
 import bazarusmoke.client.TorqueView;
 import bazarusmoke.item.StackState;
 import bazarusmoke.use.PodItem;
@@ -20,7 +21,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-	private static final String VERSION = "3";
+	private static final String VERSION = "4";
 	private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
 		new ResourceLocation(Bazarusmoke.MOD_ID, "play"), () -> VERSION, VERSION::equals, VERSION::equals);
 	private static final Map<ServerGamePacketListenerImpl, Integer> LAST_CHANGE = new WeakHashMap<>();
@@ -46,6 +47,15 @@ public final class ModNetwork {
 				? new TorquePulse(buffer.readInt(), buffer.readInt(), buffer.readBoolean()) : new TorquePulse(0, 0, false))
 			.consumerMainThread((message, context) -> receiveTorque(message))
 			.add();
+		CHANNEL.messageBuilder(DrawSound.class, 2, NetworkDirection.PLAY_TO_CLIENT)
+			.encoder((message, buffer) -> {
+				buffer.writeInt(message.entityId());
+				buffer.writeByte(message.cue().ordinal());
+			})
+			.decoder(buffer -> buffer.readableBytes() == Integer.BYTES + 1
+				? decodeDrawSound(buffer.readInt(), buffer.readUnsignedByte()) : new DrawSound(-1, DrawCue.STOP))
+			.consumerMainThread((message, context) -> receiveDrawSound(message))
+			.add();
 	}
 
 	public static void sendPowerChange(int direction) {
@@ -57,6 +67,18 @@ public final class ModNetwork {
 	public static void sendTorque(ServerPlayer player, int strength, int ticks, boolean passive) {
 		if (!(player instanceof FakePlayer)) {
 			CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new TorquePulse(strength, ticks, passive));
+		}
+	}
+
+	public static void sendDrawSound(ServerPlayer player, DrawCue cue) {
+		if (!(player instanceof FakePlayer)) {
+			CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), new DrawSound(player.getId(), cue));
+		}
+	}
+
+	public static void syncDrawSound(ServerPlayer listener, ServerPlayer player) {
+		if (!(listener instanceof FakePlayer)) {
+			CHANNEL.send(PacketDistributor.PLAYER.with(() -> listener), new DrawSound(player.getId(), DrawCue.START));
 		}
 	}
 
@@ -97,9 +119,19 @@ public final class ModNetwork {
 		}
 	}
 
+	private static void receiveDrawSound(DrawSound sound) {
+		if (sound.entityId() >= 0) {
+			DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientAccess.receive(sound));
+		}
+	}
+
 	private static final class ClientAccess {
 		private static void receive(TorquePulse pulse) {
 			TorqueView.receivePulse(pulse.strength(), pulse.ticks(), pulse.passive());
+		}
+
+		private static void receive(DrawSound sound) {
+			DrawSounds.receive(sound.entityId(), sound.cue());
 		}
 	}
 
@@ -107,5 +139,17 @@ public final class ModNetwork {
 	}
 
 	private record TorquePulse(int strength, int ticks, boolean passive) {
+	}
+
+	public enum DrawCue {
+		START, STOP, BURN, COUGH
+	}
+
+	private static DrawSound decodeDrawSound(int entityId, int cue) {
+		var cues = DrawCue.values();
+		return cue < cues.length ? new DrawSound(entityId, cues[cue]) : new DrawSound(-1, DrawCue.STOP);
+	}
+
+	private record DrawSound(int entityId, DrawCue cue) {
 	}
 }

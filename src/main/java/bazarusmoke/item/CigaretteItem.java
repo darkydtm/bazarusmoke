@@ -19,6 +19,7 @@ import net.minecraft.world.level.Level;
 public final class CigaretteItem extends PuffItem {
 	private static final int CAPACITY = 6;
 	private static final int STEP = 2;
+	private static final int REFERENCE_VAPOR = new PuffRules.Draw(STEP, 0, true, false, 0, 0, 0).vaporRate();
 	private static final String TOBACCO = "Tobacco";
 	private static final String LIT = "Lit";
 	private static final String CAPSULE = "Capsule";
@@ -122,7 +123,8 @@ public final class CigaretteItem extends PuffItem {
 	protected Dose drawTick(ItemStack draft, ServerPlayer player, boolean probing) {
 		int remaining = fuel(draft);
 		Liquid liquid = isSoaked(draft) ? Liquid.read(draft).orElseThrow() : null;
-		int after = spend(draft, "TobaccoProgress", remaining, PuffRules.BASE_RATE);
+		var draw = new PuffRules.Draw(STEP, liquid == null ? 0 : liquid.nicotine(), true, false, 0, 0, 0);
+		int after = spend(draft, "TobaccoProgress", remaining, draw.resourceRate(PuffRules.BASE_RATE, REFERENCE_VAPOR));
 		draft.getOrCreateTag().putInt(TOBACCO, after);
 		if (after == 0) {
 			if (liquid != null) {
@@ -130,8 +132,7 @@ public final class CigaretteItem extends PuffItem {
 			}
 			Liquid.clear(draft);
 		}
-		return new Dose(liquid == null ? Potions.WATER : liquid.resolvePotion(),
-			new PuffRules.Draw(STEP, liquid == null ? 0 : liquid.nicotine(), true, false, 0, 0, 0),
+		return new Dose(liquid == null ? Potions.WATER : liquid.resolvePotion(), draw,
 			0, false, PuffRules.effectUnitsPerTick(STEP, false));
 	}
 

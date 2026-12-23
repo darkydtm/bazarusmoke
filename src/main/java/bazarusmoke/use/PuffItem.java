@@ -1,6 +1,8 @@
 package bazarusmoke.use;
 
 import bazarusmoke.Bazarusmoke;
+import bazarusmoke.net.ModNetwork;
+import bazarusmoke.net.ModNetwork.DrawCue;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerLevel;
@@ -17,6 +19,7 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.util.thread.EffectiveSide;
@@ -47,7 +50,7 @@ public abstract class PuffItem extends Item {
 		if (!(player instanceof ServerPlayer serverPlayer)) {
 			return InteractionResultHolder.fail(stack);
 		}
-		ACTIVE_PUFFS.remove(serverPlayer);
+		endPuff(serverPlayer);
 		if (!canPuff(stack)) {
 			explainFailedStart(stack, serverPlayer);
 			return InteractionResultHolder.fail(stack);
@@ -64,7 +67,7 @@ public abstract class PuffItem extends Item {
 			return InteractionResultHolder.fail(player.getItemInHand(hand));
 		}
 		ACTIVE_PUFFS.put(serverPlayer, new ActivePuff(stack, hand, original));
-		PuffVisuals.startDraw(serverPlayer.serverLevel(), serverPlayer);
+		ModNetwork.sendDrawSound(serverPlayer, DrawCue.START);
 		return InteractionResultHolder.consume(stack);
 	}
 
@@ -98,14 +101,14 @@ public abstract class PuffItem extends Item {
 			return;
 		}
 		if (!ItemStack.matches(stack, active.expected)) {
-			ACTIVE_PUFFS.remove(player);
+			endPuff(player);
 			player.stopUsingItem();
 			return;
 		}
 		ItemStack draft = stack.copy();
 		Dose dose = canPuff(draft) ? drawTick(draft, player, false) : null;
 		if (dose == null || (active.last != null && dose.dry() != active.last.dry())) {
-			ACTIVE_PUFFS.remove(player);
+			endPuff(player);
 			player.stopUsingItem();
 			active.finish(server, player);
 			return;
@@ -116,19 +119,20 @@ public abstract class PuffItem extends Item {
 		boolean newlyBurnt = dose.draw().burnt() && (active.last == null || !active.last.draw().burnt());
 		active.last = dose;
 		int held = ++active.ticks;
+		active.vapor += dose.draw().vaporRate();
 		if (newlyBurnt) {
-			PuffVisuals.burn(server, player);
+			ModNetwork.sendDrawSound(player, DrawCue.BURN);
 		}
 		if (newlyBurnt || (dose.draw().burnt() && held % 40 == 0)) {
 			player.addEffect(new MobEffectInstance(MobEffects.POISON, 40));
 		}
 		active.instantUnits += dose.instantUnits() * (dose.draw().burnt() ? 0.5 : 1);
 		if (held >= PuffRules.COUGH_TICKS) {
-			ACTIVE_PUFFS.remove(player);
+			endPuff(player);
 			player.stopUsingItem();
 			player.getCooldowns().addCooldown(this, COUGH_COOLDOWN);
 			player.swing(active.hand, true);
-			PuffVisuals.cough(server, player);
+			ModNetwork.sendDrawSound(player, DrawCue.COUGH);
 			active.finish(server, player);
 			return;
 		}
@@ -146,7 +150,7 @@ public abstract class PuffItem extends Item {
 		if (!(level instanceof ServerLevel server) || !(entity instanceof ServerPlayer player)) {
 			return;
 		}
-		ActivePuff active = ACTIVE_PUFFS.remove(player);
+		ActivePuff active = endPuff(player);
 		if (active != null && active.stack == stack && active.stillHeldBy(player)) {
 			active.finish(server, player);
 		}
@@ -157,9 +161,27 @@ public abstract class PuffItem extends Item {
 		if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player) {
 			ActivePuff active = ACTIVE_PUFFS.get(player);
 			if (active != null && !active.stillHeldBy(player)) {
-				ACTIVE_PUFFS.remove(player);
+				endPuff(player);
 			}
 		}
+	}
+
+	@SubscribeEvent
+	public static void onStartTracking(PlayerEvent.StartTracking event) {
+		if (event.getEntity() instanceof ServerPlayer listener && event.getTarget() instanceof ServerPlayer player) {
+			ActivePuff active = ACTIVE_PUFFS.get(player);
+			if (active != null && active.stillHeldBy(player)) {
+				ModNetwork.syncDrawSound(listener, player);
+			}
+		}
+	}
+
+	private static ActivePuff endPuff(ServerPlayer player) {
+		ActivePuff active = ACTIVE_PUFFS.remove(player);
+		if (active != null) {
+			ModNetwork.sendDrawSound(player, DrawCue.STOP);
+		}
+		return active;
 	}
 
 	protected boolean canPuff(ItemStack stack) {
@@ -194,6 +216,7 @@ public abstract class PuffItem extends Item {
 		private ItemStack expected;
 		private Dose last;
 		private int ticks;
+		private int vapor;
 		private double instantUnits;
 
 		private ActivePuff(ItemStack stack, InteractionHand hand, ItemStack expected) {
@@ -211,7 +234,7 @@ public abstract class PuffItem extends Item {
 			if (last != null) {
 				applyTimed(level, player);
 				applyInstant(level, player);
-				PuffVisuals.exhale(level, player, last.draw(), ticks);
+				PuffVisuals.exhale(level, player, last.draw(), ticks, vapor);
 			}
 		}
 

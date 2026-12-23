@@ -13,6 +13,7 @@ import net.minecraft.world.level.Level;
 public final class DisposableItem extends PuffItem {
 	public static final int CAPACITY = 6 * PuffRules.LIQUID_CAPACITY_MULTIPLIER;
 	private static final int STEP = 2;
+	private static final int REFERENCE_VAPOR = new PuffRules.Draw(STEP, 0, false, false, 0, 0, 0).vaporRate();
 	private static final String INITIALIZED = "Initialized";
 
 	public DisposableItem(Properties properties) {
@@ -55,13 +56,14 @@ public final class DisposableItem extends PuffItem {
 	protected Dose drawTick(ItemStack draft, ServerPlayer player, boolean probing) {
 		int remaining = fuel(draft);
 		Liquid liquid = Liquid.read(draft).orElseThrow();
-		int after = spend(draft, "LiquidProgress", remaining, PuffRules.BASE_RATE * 2 / 3);
+		var draw = new PuffRules.Draw(STEP, liquid.nicotine(), false, remaining == 1, 0, 0, 0);
+		int after = spend(draft, "LiquidProgress", remaining, draw.resourceRate(PuffRules.BASE_RATE * 2 / 3, REFERENCE_VAPOR));
 		if (after == 0) {
 			Liquid.clear(draft);
 		} else {
 			Liquid.write(draft, liquid, after);
 		}
-		return new Dose(liquid.resolvePotion(), new PuffRules.Draw(STEP, liquid.nicotine(), false, remaining == 1, 0, 0, 0),
+		return new Dose(liquid.resolvePotion(), draw,
 			0, false, PuffRules.effectUnitsPerTick(STEP, false));
 	}
 }

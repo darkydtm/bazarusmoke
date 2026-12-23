@@ -1,6 +1,5 @@
 package bazarusmoke.gametest;
 
-import bazarusmoke.Bazarusmoke;
 import bazarusmoke.catalog.ModItems;
 import bazarusmoke.item.Liquid;
 import bazarusmoke.item.StackState;
@@ -18,18 +17,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
-import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -64,40 +60,29 @@ public final class PodUseTests {
 	}
 
 	@GameTest(template = "empty")
-	public static void longPuffStopsAndCoughsOnce(GameTestHelper helper) {
+	public static void longPuffStopsAndExhalesOnce(GameTestHelper helper) {
 		PuffPlayer player = player(helper);
 		var level = helper.getLevel();
 		var clouds = new ArrayList<ClientboundLevelParticlesPacket>();
-		var sounds = new ArrayList<ResourceLocation>();
-		var draw = new ResourceLocation(Bazarusmoke.MOD_ID, "puff_draw");
-		var cough = new ResourceLocation(Bazarusmoke.MOD_ID, "puff_cough");
 		player.connection = new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND), player) {
 			@Override
 			public void send(Packet<?> packet) {
 				if (packet instanceof ClientboundLevelParticlesPacket cloud) {
 					clouds.add(cloud);
-				} else if (packet instanceof ClientboundSoundPacket sound) {
-					sounds.add(sound.getSound().value().getLocation());
 				}
 			}
 		};
-		// use the backing list for sound broadcasts; getPlayers() is read-only
-		List<ServerPlayer> connectedPlayers = ObfuscationReflectionHelper.getPrivateValue(
-			PlayerList.class, level.getServer().getPlayerList(), "f_11196_");
 		try {
 			level.players().add(player);
-			connectedPlayers.add(player);
 			ItemStack pod = pod();
 			player.startPuff(pod);
-			helper.assertTrue(sounds.equals(List.of(draw)), "draw did not play its sound on start");
 			player.advanceUse(79);
 			helper.assertTrue(player.isUsingItem() && clouds.isEmpty(), "draw stopped before four seconds");
-			helper.assertTrue(sounds.equals(List.of(draw)), "draw replayed its sound or coughed early");
 			player.advanceUse(1);
 			helper.assertTrue(!player.isUsingItem() && !player.hasEffect(MobEffects.POISON) && player.damage == 0,
 				"long draw must stop without poisoning or hurting the player");
-			helper.assertTrue(player.getCooldowns().isOnCooldown(pod.getItem()) && sounds.equals(List.of(draw, cough)),
-				"long draw did not play its cough or set a cooldown");
+			helper.assertTrue(player.getCooldowns().isOnCooldown(pod.getItem()),
+				"long draw did not set a cooldown");
 			var cloud = clouds.size() == 1 ? clouds.get(0) : null;
 			helper.assertTrue(cloud != null && cloud.getParticle() instanceof ModParticles.Cloud vapor
 				&& vapor.getType() == ModParticles.VAPOR.get() && vapor.lifetime() > 26 && cloud.getCount() > 128,
@@ -108,7 +93,6 @@ public final class PodUseTests {
 			player.advanceUse(20);
 			helper.assertTrue(!player.isUsingItem() && ItemStack.matches(pod, stopped) && clouds.size() == 1,
 				"stopped draw spent resources or exhaled again");
-			helper.assertTrue(sounds.equals(List.of(draw, cough)), "draw played a sound during cooldown");
 			for (int tick = 0; tick < 20; tick++) {
 				player.getCooldowns().tick();
 			}
@@ -117,10 +101,8 @@ public final class PodUseTests {
 			player.advanceUse(25);
 			player.stopUsingItem();
 			player.releaseUsingItem();
-			helper.assertTrue(clouds.size() == 1 && sounds.equals(List.of(draw, cough, draw)),
-				"second draw did not play its sound once or cancellation produced a cough or cloud");
+			helper.assertTrue(clouds.size() == 1, "cancelled draw produced a cloud");
 		} finally {
-			connectedPlayers.remove(player);
 			level.players().remove(player);
 		}
 		helper.succeed();
@@ -210,7 +192,7 @@ public final class PodUseTests {
 		helper.assertTrue(player.hasEffect(MobEffects.POISON) && player.damage == 0, "dry draw must poison instead of instant damage");
 		player.advanceUse(74);
 		player.releaseUsingItem();
-		assertResources(helper, pod, 95, 0, 93, 3);
+		assertResources(helper, pod, 95, 0, 94, 3);
 		pod = ItemStack.of(pod.save(new CompoundTag()));
 		player.startPuff(pod);
 		helper.assertTrue(!player.isUsingItem(), "dry allowance did not persist");

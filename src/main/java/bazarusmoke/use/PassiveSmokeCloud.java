@@ -11,7 +11,6 @@ final class PassiveSmokeCloud {
 	private static final double PARTICLE_RISE = 0.035;
 	private static final double PARTICLE_FRICTION = 0.96F;
 
-	private final UUID owner;
 	private final double x;
 	private final double y;
 	private final double z;
@@ -21,8 +20,7 @@ final class PassiveSmokeCloud {
 	private final int ticks;
 	private final Set<UUID> exposed = new HashSet<>();
 
-	PassiveSmokeCloud(UUID owner, double x, double y, double z, long born, int particleLifetime, int directStrength, int directTicks) {
-		this.owner = owner;
+	PassiveSmokeCloud(double x, double y, double z, long born, int particleLifetime, int directStrength, int directTicks) {
 		this.x = x;
 		this.y = y;
 		this.z = z;
@@ -45,7 +43,7 @@ final class PassiveSmokeCloud {
 	}
 
 	boolean expose(long now, UUID player, boolean alive, boolean spectator, double eyeX, double eyeY, double eyeZ) {
-		if (strength == 0 || ticks == 0 || expired(now) || !alive || spectator || owner.equals(player)) {
+		if (strength == 0 || ticks == 0 || expired(now) || !alive || spectator) {
 			return false;
 		}
 		// follow the mean vertical drift from vapor particle velocity and friction

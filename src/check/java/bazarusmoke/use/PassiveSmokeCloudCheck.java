@@ -36,7 +36,7 @@ public final class PassiveSmokeCloudCheck {
 
 	private static void exposureEligibility() {
 		var cloud = cloud(50, 20);
-		assert !cloud.expose(BORN, OWNER, true, false, 0, 0, 0) : "owner must be excluded";
+		assert cloud.expose(BORN, OWNER, true, false, 0, 0, 0) : "the source player also qualifies in the cloud";
 		assert !cloud.expose(BORN, NEARBY, false, false, 0, 0, 0) : "dead targets must be excluded";
 		assert !cloud.expose(BORN, NEARBY, true, true, 0, 0, 0) : "spectators must be excluded";
 		assert cloud.expose(BORN, NEARBY, true, false, 0, 0, 0) : "live non-spectator targets qualify";
@@ -52,6 +52,6 @@ public final class PassiveSmokeCloudCheck {
 	}
 
 	private static PassiveSmokeCloud cloud(int strength, int ticks) {
-		return new PassiveSmokeCloud(OWNER, 0, 0, 0, BORN, 30, strength, ticks);
+		return new PassiveSmokeCloud(0, 0, 0, BORN, 30, strength, ticks);
 	}
 }

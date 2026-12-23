@@ -182,7 +182,7 @@ public final class TobaccoTests {
 			player.puff(disposable, 1);
 			helper.assertTrue(player.hasEffect(MobEffects.POISON) && DisposableItem.fuel(disposable) == 1,
 				"last unit did not give a burnt hit");
-			player.puff(disposable, 36);
+			player.puff(disposable, 44);
 			helper.assertTrue(DisposableItem.fuel(disposable) == 0, "last unit did not run out");
 			disposable = ItemStack.of(disposable.save(new CompoundTag()));
 			DisposableItem.initialize(disposable, liquid("water"));

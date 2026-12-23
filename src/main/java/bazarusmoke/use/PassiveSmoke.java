@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -21,9 +20,9 @@ public final class PassiveSmoke {
 
 	private PassiveSmoke() {}
 
-	static void add(ServerLevel level, UUID owner, Vec3 mouth, int lifetime, int strength, int ticks) {
+	static void add(ServerLevel level, Vec3 mouth, int lifetime, int strength, int ticks) {
 		if (strength > 0 && ticks > 0) {
-			var cloud = new PassiveSmokeCloud(owner, mouth.x, mouth.y, mouth.z, level.getGameTime(), lifetime, strength, ticks);
+			var cloud = new PassiveSmokeCloud(mouth.x, mouth.y, mouth.z, level.getGameTime(), lifetime, strength, ticks);
 			CLOUDS.computeIfAbsent(level, key -> new ArrayList<>()).add(cloud);
 		}
 	}
