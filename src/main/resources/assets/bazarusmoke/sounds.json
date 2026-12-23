@@ -2,6 +2,9 @@
 	"puff_draw": {
 		"sounds": ["bazarusmoke:puff_draw"]
 	},
+	"puff_draw_cigarette": {
+		"sounds": ["bazarusmoke:puff_draw_cigarette"]
+	},
 	"puff_cough": {
 		"sounds": ["bazarusmoke:puff_cough"]
 	}

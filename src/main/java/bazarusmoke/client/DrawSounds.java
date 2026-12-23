@@ -86,7 +86,7 @@ public final class DrawSounds {
 			super(event(cue), SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
 			this.player = player;
 			this.cue = cue;
-			looping = cue == DrawCue.START;
+			looping = cue == DrawCue.START || cue == DrawCue.CIGARETTE_START;
 			volume = cue == DrawCue.BURN ? 0.5F : 0.8F;
 			pitch = cue == DrawCue.BURN ? 1.15F : 1.0F;
 			tick();
@@ -102,6 +102,7 @@ public final class DrawSounds {
 		private static SoundEvent event(DrawCue cue) {
 			return switch (cue) {
 				case START -> ModSounds.DRAW.get();
+				case CIGARETTE_START -> ModSounds.CIGARETTE_DRAW.get();
 				case BURN -> SoundEvents.FIRE_EXTINGUISH;
 				case COUGH -> ModSounds.COUGH.get();
 				case STOP -> throw new IllegalArgumentException("Stop has no sound");

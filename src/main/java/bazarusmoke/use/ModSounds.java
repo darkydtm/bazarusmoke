@@ -14,6 +14,8 @@ public final class ModSounds {
 
 	public static final RegistryObject<SoundEvent> DRAW = SOUNDS.register("puff_draw",
 		() -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Bazarusmoke.MOD_ID, "puff_draw")));
+	public static final RegistryObject<SoundEvent> CIGARETTE_DRAW = SOUNDS.register("puff_draw_cigarette",
+		() -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Bazarusmoke.MOD_ID, "puff_draw_cigarette")));
 	public static final RegistryObject<SoundEvent> COUGH = SOUNDS.register("puff_cough",
 		() -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Bazarusmoke.MOD_ID, "puff_cough")));
 

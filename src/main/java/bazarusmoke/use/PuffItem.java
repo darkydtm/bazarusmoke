@@ -1,6 +1,7 @@
 package bazarusmoke.use;
 
 import bazarusmoke.Bazarusmoke;
+import bazarusmoke.item.CigaretteItem;
 import bazarusmoke.net.ModNetwork;
 import bazarusmoke.net.ModNetwork.DrawCue;
 import java.util.Map;
@@ -66,8 +67,9 @@ public abstract class PuffItem extends Item {
 			player.stopUsingItem();
 			return InteractionResultHolder.fail(player.getItemInHand(hand));
 		}
-		ACTIVE_PUFFS.put(serverPlayer, new ActivePuff(stack, hand, original));
-		ModNetwork.sendDrawSound(serverPlayer, DrawCue.START);
+		var active = new ActivePuff(stack, hand, original);
+		ACTIVE_PUFFS.put(serverPlayer, active);
+		ModNetwork.sendDrawSound(serverPlayer, active.startCue());
 		return InteractionResultHolder.consume(stack);
 	}
 
@@ -171,7 +173,7 @@ public abstract class PuffItem extends Item {
 		if (event.getEntity() instanceof ServerPlayer listener && event.getTarget() instanceof ServerPlayer player) {
 			ActivePuff active = ACTIVE_PUFFS.get(player);
 			if (active != null && active.stillHeldBy(player)) {
-				ModNetwork.syncDrawSound(listener, player);
+				ModNetwork.syncDrawSound(listener, player, active.startCue());
 			}
 		}
 	}
@@ -223,6 +225,10 @@ public abstract class PuffItem extends Item {
 			this.stack = stack;
 			this.hand = hand;
 			this.expected = expected;
+		}
+
+		private DrawCue startCue() {
+			return stack.getItem() instanceof CigaretteItem ? DrawCue.CIGARETTE_START : DrawCue.START;
 		}
 
 		private boolean stillHeldBy(ServerPlayer player) {

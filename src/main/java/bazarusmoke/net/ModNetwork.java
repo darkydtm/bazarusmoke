@@ -21,7 +21,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-	private static final String VERSION = "4";
+	private static final String VERSION = "5";
 	private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
 		new ResourceLocation(Bazarusmoke.MOD_ID, "play"), () -> VERSION, VERSION::equals, VERSION::equals);
 	private static final Map<ServerGamePacketListenerImpl, Integer> LAST_CHANGE = new WeakHashMap<>();
@@ -76,9 +76,9 @@ public final class ModNetwork {
 		}
 	}
 
-	public static void syncDrawSound(ServerPlayer listener, ServerPlayer player) {
+	public static void syncDrawSound(ServerPlayer listener, ServerPlayer player, DrawCue cue) {
 		if (!(listener instanceof FakePlayer)) {
-			CHANNEL.send(PacketDistributor.PLAYER.with(() -> listener), new DrawSound(player.getId(), DrawCue.START));
+			CHANNEL.send(PacketDistributor.PLAYER.with(() -> listener), new DrawSound(player.getId(), cue));
 		}
 	}
 
@@ -142,7 +142,7 @@ public final class ModNetwork {
 	}
 
 	public enum DrawCue {
-		START, STOP, BURN, COUGH
+		START, STOP, BURN, COUGH, CIGARETTE_START
 	}
 
 	private static DrawSound decodeDrawSound(int entityId, int cue) {
