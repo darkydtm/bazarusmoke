@@ -22,6 +22,8 @@ jobs:
           python3 -I -B tools/check_hud_resources.py
           python3 -I -B tools/check_tobacco_resources.py
           python3 -I -B src/check/python/village_loot_check.py
+      - name: Check torque shader resources
+        run: python3 -I -B tools/check_torque_view.py
       - name: Check model textures
         run: python3 -I -B tools/check_model_textures.py
       - name: Check localization

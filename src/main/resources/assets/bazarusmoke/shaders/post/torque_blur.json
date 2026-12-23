@@ -1,5 +1,5 @@
 {
-	"targets": ["swap"],
+	"targets": ["swap", "output"],
 	"passes": [
 		{
 			"name": "blur",
@@ -13,7 +13,7 @@
 		{
 			"name": "blur",
 			"intarget": "swap",
-			"outtarget": "minecraft:main",
+			"outtarget": "output",
 			"uniforms": [
 				{"name": "BlurDir", "values": [0, 1]},
 				{"name": "Radius", "values": [2]}

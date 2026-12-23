@@ -1,5 +1,7 @@
 package bazarusmoke.client;
 
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
@@ -16,12 +18,15 @@ import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL30;
 
 @Mod.EventBusSubscriber(modid = "bazarusmoke", value = Dist.CLIENT)
 public final class TorqueView {
 	private static final TorqueMotion MOTION = new TorqueMotion();
 	private static final ResourceLocation BLUR = new ResourceLocation("bazarusmoke", "shaders/post/torque_blur.json");
 	private static PostChain blur;
+	private static RenderTarget blurSource;
 	private static boolean blurUnavailable;
 	private static int blurWidth;
 	private static int blurHeight;
@@ -79,24 +84,56 @@ public final class TorqueView {
 		if (blurUnavailable || !inFirstPerson(client) || MOTION.amount(event.getPartialTick()) < 0.18F) {
 			return;
 		}
-		var target = client.getMainRenderTarget();
+		RenderTarget main = client.getMainRenderTarget();
+		int drawFramebuffer = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+		int readFramebuffer = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
+		if (drawFramebuffer != main.frameBufferId || main.width != main.viewWidth || main.height != main.viewHeight) {
+			return;
+		}
+		boolean blend = GL11.glIsEnabled(GL11.GL_BLEND);
+		boolean depth = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+		boolean cull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+		int depthFunc = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
 		try {
-			if (blur == null) {
-				blur = new PostChain(client.getTextureManager(), client.getResourceManager(), target, BLUR);
+			if (blurSource != main) {
+				reloadBlur();
+				blur = new PostChain(client.getTextureManager(), client.getResourceManager(), main, BLUR);
+				blurSource = main;
 			}
-			if (target.width != blurWidth || target.height != blurHeight) {
-				blurWidth = target.width;
-				blurHeight = target.height;
+			if (main.width != blurWidth || main.height != blurHeight) {
+				blurWidth = main.width;
+				blurHeight = main.height;
 				blur.resize(blurWidth, blurHeight);
 			}
 			RenderSystem.disableBlend();
 			RenderSystem.disableDepthTest();
+			RenderSystem.disableCull();
 			blur.process(event.getPartialTick());
-		} catch (IOException exception) {
+			RenderTarget output = blur.getTempTarget("output");
+			GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, output.frameBufferId);
+			GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, main.frameBufferId);
+			GlStateManager._glBlitFrameBuffer(0, 0, output.width, output.height, 0, 0, main.width, main.height,
+				GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+		} catch (IOException | RuntimeException exception) {
 			blurUnavailable = true;
 			LogUtils.getLogger().warn("Could not load torque blur", exception);
 		} finally {
-			target.bindWrite(true);
+			main.bindWrite(true);
+			GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, readFramebuffer);
+			RenderSystem.depthFunc(depthFunc);
+			if (cull) {
+				RenderSystem.enableCull();
+			}
+			if (depth) {
+				RenderSystem.enableDepthTest();
+			} else {
+				RenderSystem.disableDepthTest();
+			}
+			if (blend) {
+				RenderSystem.enableBlend();
+			} else {
+				RenderSystem.disableBlend();
+			}
 		}
 	}
 
@@ -105,6 +142,7 @@ public final class TorqueView {
 			blur.close();
 			blur = null;
 		}
+		blurSource = null;
 		blurUnavailable = false;
 		blurWidth = 0;
 		blurHeight = 0;
