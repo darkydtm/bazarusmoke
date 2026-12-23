@@ -6,6 +6,7 @@ import bazarusmoke.loot.VillageLootModifier;
 import bazarusmoke.menu.ModMenus;
 import bazarusmoke.net.ModNetwork;
 import bazarusmoke.use.ModParticles;
+import bazarusmoke.use.ModSounds;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
@@ -19,6 +20,7 @@ public final class Bazarusmoke {
 		ModItems.register(bus);
 		ModMenus.register(bus);
 		ModParticles.register(bus);
+		ModSounds.register(bus);
 		ModNetwork.register();
 		VillageLootModifier.register(bus, ModItems::villageLoot);
 	}

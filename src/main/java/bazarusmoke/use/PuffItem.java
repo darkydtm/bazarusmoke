@@ -64,6 +64,7 @@ public abstract class PuffItem extends Item {
 			return InteractionResultHolder.fail(player.getItemInHand(hand));
 		}
 		ACTIVE_PUFFS.put(serverPlayer, new ActivePuff(stack, hand, original));
+		PuffVisuals.startDraw(serverPlayer.serverLevel(), serverPlayer);
 		return InteractionResultHolder.consume(stack);
 	}
 

@@ -1,0 +1,8 @@
+{
+	"puff_draw": {
+		"sounds": ["bazarusmoke:puff_draw"]
+	},
+	"puff_cough": {
+		"sounds": ["bazarusmoke:puff_cough"]
+	}
+}

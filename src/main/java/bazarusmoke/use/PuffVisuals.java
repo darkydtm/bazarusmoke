@@ -25,9 +25,14 @@ final class PuffVisuals {
 			SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.5F, 1.15F);
 	}
 
+	static void startDraw(ServerLevel level, ServerPlayer player) {
+		level.playSound(null, player.getX(), player.getY(), player.getZ(),
+			ModSounds.DRAW.get(), SoundSource.PLAYERS, 0.8F, 1.0F);
+	}
+
 	static void cough(ServerLevel level, ServerPlayer player) {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(),
-			SoundEvents.PANDA_SNEEZE, SoundSource.PLAYERS, 0.8F, 0.75F);
+			ModSounds.COUGH.get(), SoundSource.PLAYERS, 0.8F, 1.0F);
 	}
 
 	static void draw(ServerPlayer player, PuffRules.Draw draw, int heldTicks) {

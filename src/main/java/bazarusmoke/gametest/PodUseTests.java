@@ -1,5 +1,6 @@
 package bazarusmoke.gametest;
 
+import bazarusmoke.Bazarusmoke;
 import bazarusmoke.catalog.ModItems;
 import bazarusmoke.item.Liquid;
 import bazarusmoke.item.StackState;
@@ -22,7 +23,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.players.PlayerList;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -68,14 +68,16 @@ public final class PodUseTests {
 		PuffPlayer player = player(helper);
 		var level = helper.getLevel();
 		var clouds = new ArrayList<ClientboundLevelParticlesPacket>();
-		var coughs = new ArrayList<ClientboundSoundPacket>();
+		var sounds = new ArrayList<ResourceLocation>();
+		var draw = new ResourceLocation(Bazarusmoke.MOD_ID, "puff_draw");
+		var cough = new ResourceLocation(Bazarusmoke.MOD_ID, "puff_cough");
 		player.connection = new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND), player) {
 			@Override
 			public void send(Packet<?> packet) {
 				if (packet instanceof ClientboundLevelParticlesPacket cloud) {
 					clouds.add(cloud);
-				} else if (packet instanceof ClientboundSoundPacket sound && sound.getSound().value() == SoundEvents.PANDA_SNEEZE) {
-					coughs.add(sound);
+				} else if (packet instanceof ClientboundSoundPacket sound) {
+					sounds.add(sound.getSound().value().getLocation());
 				}
 			}
 		};
@@ -87,13 +89,15 @@ public final class PodUseTests {
 			connectedPlayers.add(player);
 			ItemStack pod = pod();
 			player.startPuff(pod);
+			helper.assertTrue(sounds.equals(List.of(draw)), "draw did not play its sound on start");
 			player.advanceUse(79);
-			helper.assertTrue(player.isUsingItem() && coughs.isEmpty() && clouds.isEmpty(), "draw stopped before four seconds");
+			helper.assertTrue(player.isUsingItem() && clouds.isEmpty(), "draw stopped before four seconds");
+			helper.assertTrue(sounds.equals(List.of(draw)), "draw replayed its sound or coughed early");
 			player.advanceUse(1);
 			helper.assertTrue(!player.isUsingItem() && !player.hasEffect(MobEffects.POISON) && player.damage == 0,
 				"long draw must stop without poisoning or hurting the player");
-			helper.assertTrue(player.getCooldowns().isOnCooldown(pod.getItem()) && coughs.size() == 1,
-				"long draw did not cough or set a cooldown");
+			helper.assertTrue(player.getCooldowns().isOnCooldown(pod.getItem()) && sounds.equals(List.of(draw, cough)),
+				"long draw did not play its cough or set a cooldown");
 			var cloud = clouds.size() == 1 ? clouds.get(0) : null;
 			helper.assertTrue(cloud != null && cloud.getParticle() instanceof ModParticles.Cloud vapor
 				&& vapor.getType() == ModParticles.VAPOR.get() && vapor.lifetime() > 26 && cloud.getCount() > 128,
@@ -102,8 +106,9 @@ public final class PodUseTests {
 			player.releaseUsingItem();
 			player.startPuff(pod);
 			player.advanceUse(20);
-			helper.assertTrue(!player.isUsingItem() && ItemStack.matches(pod, stopped) && clouds.size() == 1 && coughs.size() == 1,
-				"stopped draw spent resources, coughed, or exhaled again");
+			helper.assertTrue(!player.isUsingItem() && ItemStack.matches(pod, stopped) && clouds.size() == 1,
+				"stopped draw spent resources or exhaled again");
+			helper.assertTrue(sounds.equals(List.of(draw, cough)), "draw played a sound during cooldown");
 			for (int tick = 0; tick < 20; tick++) {
 				player.getCooldowns().tick();
 			}
@@ -112,7 +117,8 @@ public final class PodUseTests {
 			player.advanceUse(25);
 			player.stopUsingItem();
 			player.releaseUsingItem();
-			helper.assertTrue(clouds.size() == 1 && coughs.size() == 1, "cancelled draw released vapor or coughed");
+			helper.assertTrue(clouds.size() == 1 && sounds.equals(List.of(draw, cough, draw)),
+				"second draw did not play its sound once or cancellation produced a cough or cloud");
 		} finally {
 			connectedPlayers.remove(player);
 			level.players().remove(player);
