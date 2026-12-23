@@ -37,9 +37,9 @@ public final class TorqueView {
 	private TorqueView() {
 	}
 
-	public static boolean receivePulse(int strength, int ticks) {
+	public static boolean receivePulse(int strength, int ticks, boolean passive) {
 		Minecraft client = Minecraft.getInstance();
-		return client.isSameThread() && client.level != null && client.player != null && MOTION.pulse(strength, ticks);
+		return client.isSameThread() && client.level != null && client.player != null && MOTION.pulse(strength, ticks, passive);
 	}
 
 	@SubscribeEvent

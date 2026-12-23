@@ -5,18 +5,19 @@ public final class TorqueMotionCheck {
 
 	public static void main(String[] args) {
 		boundsAndExpiry();
+		passiveExposure();
 		fade();
 		wrappedAngles();
 		frameTime();
-		System.out.println("TorqueMotionCheck: 4 checks passed");
+		System.out.println("TorqueMotionCheck: 5 checks passed");
 	}
 
 	private static void boundsAndExpiry() {
 		TorqueMotion motion = new TorqueMotion();
-		check(!motion.pulse(0, 10), "zero strength must not start a pulse");
-		check(!motion.pulse(10, -1), "negative duration must not start a pulse");
+		check(!motion.pulse(0, 10, false), "zero strength must not start a pulse");
+		check(!motion.pulse(10, -1, false), "negative duration must not start a pulse");
 		check(!motion.active(), "invalid pulses must leave torque inactive");
-		check(motion.pulse(Integer.MAX_VALUE, Integer.MAX_VALUE), "positive pulse must start");
+		check(motion.pulse(Integer.MAX_VALUE, Integer.MAX_VALUE, false), "positive pulse must start");
 		near(motion.amount(0), 1, "strength cap");
 		for (int tick = 0; tick < 100; tick++) {
 			motion.tick();
@@ -25,22 +26,37 @@ public final class TorqueMotionCheck {
 		motion.tick();
 		check(!motion.active(), "duration cap must expire the pulse");
 		near(motion.amount(0), 0, "expired pulse");
-		motion.pulse(100, 50);
-		motion.pulse(40, 1);
-		check(!motion.pulse(-1, 90), "invalid input must not replace the pulse");
+		motion.pulse(100, 50, false);
+		motion.pulse(40, 1, false);
+		check(!motion.pulse(-1, 90, false), "invalid input must not replace the pulse");
 		near(motion.amount(0), 0.4F, "valid pulse must replace rather than accumulate");
 		motion.tick();
 		check(motion.active(), "a one-tick pulse must survive its delivery tick");
 		motion.tick();
 		check(!motion.active(), "replacement duration must take effect");
-		motion.pulse(50, 20);
+		motion.pulse(50, 20, false);
 		motion.clear();
 		check(!motion.active(), "clear must cancel active torque");
 	}
 
+	private static void passiveExposure() {
+		TorqueMotion motion = new TorqueMotion();
+		check(motion.pulse(15, 2, true), "passive exposure must start while idle");
+		motion.tick();
+		check(!motion.pulse(20, 8, true), "another cloud must not refresh active passive torque");
+		near(motion.amount(0), 0.15F, "overlap must preserve passive strength");
+		motion.tick();
+		motion.tick();
+		check(!motion.active(), "overlap must preserve passive expiry");
+		check(motion.pulse(15, 2, true), "passive exposure must start again after expiry");
+		check(motion.pulse(90, 30, false), "direct hit must replace active passive torque");
+		check(!motion.pulse(20, 8, true), "passive exposure must not replace active direct torque");
+		near(motion.amount(0), 0.9F, "overlap must preserve direct strength");
+	}
+
 	private static void fade() {
 		TorqueMotion motion = new TorqueMotion();
-		motion.pulse(50, 20);
+		motion.pulse(50, 20, false);
 		near(motion.amount(0), 0.5F, "half strength");
 		for (int tick = 0; tick < 20; tick++) {
 			motion.tick();

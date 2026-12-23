@@ -10,8 +10,8 @@ final class TorqueMotion {
 	private int fadeTicks;
 	private boolean fresh;
 
-	boolean pulse(int strength, int ticks) {
-		if (strength <= 0 || ticks <= 0) {
+	boolean pulse(int strength, int ticks, boolean passive) {
+		if (strength <= 0 || ticks <= 0 || (passive && active())) {
 			return false;
 		}
 		this.strength = Math.min(strength, MAX_STRENGTH) / (float) MAX_STRENGTH;

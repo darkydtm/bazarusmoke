@@ -17,6 +17,7 @@ final class PuffVisuals {
 		var particle = new ModParticles.Cloud(type, strength.lifetime());
 		Vec3 mouth = player.getEyePosition().add(player.getLookAngle().scale(0.55)).add(0, -0.15, 0);
 		level.sendParticles(particle, mouth.x, mouth.y, mouth.z, strength.particles(), 0.12, 0.08, 0.12, 0.025);
+		PassiveSmoke.add(level, player.getUUID(), mouth, particle.lifetime(), strength.strength(), strength.ticks());
 	}
 
 	static void burn(ServerLevel level, ServerPlayer player) {
@@ -32,7 +33,7 @@ final class PuffVisuals {
 	static void draw(ServerPlayer player, PuffRules.Draw draw, int heldTicks) {
 		PuffRules.Strength strength = draw.at(heldTicks);
 		if (strength.strength() > 0) {
-			ModNetwork.sendTorque(player, strength.strength(), strength.ticks());
+			ModNetwork.sendTorque(player, strength.strength(), strength.ticks(), false);
 		}
 	}
 }

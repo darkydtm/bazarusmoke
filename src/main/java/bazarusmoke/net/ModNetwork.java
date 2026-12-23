@@ -20,7 +20,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-	private static final String VERSION = "2";
+	private static final String VERSION = "3";
 	private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
 		new ResourceLocation(Bazarusmoke.MOD_ID, "play"), () -> VERSION, VERSION::equals, VERSION::equals);
 	private static final Map<ServerGamePacketListenerImpl, Integer> LAST_CHANGE = new WeakHashMap<>();
@@ -40,9 +40,10 @@ public final class ModNetwork {
 			.encoder((message, buffer) -> {
 				buffer.writeInt(message.strength());
 				buffer.writeInt(message.ticks());
+				buffer.writeBoolean(message.passive());
 			})
-			.decoder(buffer -> buffer.readableBytes() == 2 * Integer.BYTES
-				? new TorquePulse(buffer.readInt(), buffer.readInt()) : new TorquePulse(0, 0))
+			.decoder(buffer -> buffer.readableBytes() == 2 * Integer.BYTES + 1
+				? new TorquePulse(buffer.readInt(), buffer.readInt(), buffer.readBoolean()) : new TorquePulse(0, 0, false))
 			.consumerMainThread((message, context) -> receiveTorque(message))
 			.add();
 	}
@@ -53,9 +54,9 @@ public final class ModNetwork {
 		}
 	}
 
-	public static void sendTorque(ServerPlayer player, int strength, int ticks) {
+	public static void sendTorque(ServerPlayer player, int strength, int ticks, boolean passive) {
 		if (!(player instanceof FakePlayer)) {
-			CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new TorquePulse(strength, ticks));
+			CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new TorquePulse(strength, ticks, passive));
 		}
 	}
 
@@ -98,13 +99,13 @@ public final class ModNetwork {
 
 	private static final class ClientAccess {
 		private static void receive(TorquePulse pulse) {
-			TorqueView.receivePulse(pulse.strength(), pulse.ticks());
+			TorqueView.receivePulse(pulse.strength(), pulse.ticks(), pulse.passive());
 		}
 	}
 
 	private record PowerChange(byte direction) {
 	}
 
-	private record TorquePulse(int strength, int ticks) {
+	private record TorquePulse(int strength, int ticks, boolean passive) {
 	}
 }
