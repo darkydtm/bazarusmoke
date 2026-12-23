@@ -40,16 +40,16 @@ public final class PodUseTests {
 			puff(player, pod, 0);
 		}
 		assertResources(helper, pod, 96, 12, 96, 3);
-		for (int i = 0; i < 24; i++) {
+		for (int i = 0; i < 26; i++) {
 			puff(player, pod, 1);
 		}
 		assertResources(helper, pod, 96, 12, 96, 3);
 		pod = ItemStack.of(pod.save(new CompoundTag()));
 		puff(player, pod, 1);
 		assertResources(helper, pod, 96, 12, 95, 3);
-		puff(player, pod, 13);
+		puff(player, pod, 14);
 		assertResources(helper, pod, 96, 11, 95, 3);
-		puff(player, pod, 12);
+		puff(player, pod, 16);
 		assertResources(helper, pod, 95, 11, 94, 3);
 		ItemStack cartridge = StackState.children(pod).orElseThrow().cartridge().orElseThrow();
 		helper.assertTrue(cartridge.hasCustomHoverName() && cartridge.getTag().getString("custom_marker").equals("preserve me"),
@@ -192,14 +192,22 @@ public final class PodUseTests {
 		helper.assertTrue(player.hasEffect(MobEffects.POISON) && player.damage == 0, "dry draw must poison instead of instant damage");
 		player.advanceUse(74);
 		player.releaseUsingItem();
+		puff(player, pod, 9);
 		assertResources(helper, pod, 95, 0, 94, 3);
 		pod = ItemStack.of(pod.save(new CompoundTag()));
 		player.startPuff(pod);
-		helper.assertTrue(!player.isUsingItem(), "dry allowance did not persist");
+		helper.assertTrue(player.isUsingItem(), "last dry tick must be available after reloading");
+		player.advanceUse(1);
+		player.releaseUsingItem();
+		pod = ItemStack.of(pod.save(new CompoundTag()));
+		player.startPuff(pod);
+		helper.assertTrue(!player.isUsingItem(), "exhausted dry allowance must block use after reloading");
 		helper.assertTrue(StackState.setCartridge(pod, cartridge("coil_cx_m4", 96, 3, 1)), "invalid wet cartridge");
-		puff(player, pod, 25);
-		puff(player, pod, 13);
+		puff(player, pod, 41);
 		assertResources(helper, pod, 94, 0, 95, 3);
+		player.startPuff(pod);
+		helper.assertTrue(player.isUsingItem(), "wet draw did not reset the dry allowance");
+		player.releaseUsingItem();
 		helper.succeed();
 	}
 

@@ -63,10 +63,10 @@ public final class SurvivalLoopTests {
 			helper.assertTrue(PodItem.changePower(top, 1), "top pod did not advance to its next power step");
 		}
 		helper.assertTrue(StackState.power(top) == 8, "top pod did not reach power 4");
-		assertPuff(helper, player, top, 25, 199);
+		assertPuff(helper, player, top, 40, 199);
 		var topHigh = resources(top);
-		helper.assertTrue(topLow.charge() - topHigh.charge() == 3 && topLow.liquid() - topHigh.liquid() == 2
-			&& topLow.life() - topHigh.life() == 3, "top pod at higher power did not spend more resources");
+		helper.assertTrue(topLow.charge() - topHigh.charge() == 1 && topLow.liquid() - topHigh.liquid() == 2
+			&& topLow.life() - topHigh.life() == 2, "top pod at higher power did not spend more resources");
 
 		var usedBaseCartridge = cartridge(base);
 		var usedTopCartridge = cartridge(top);
@@ -109,7 +109,8 @@ public final class SurvivalLoopTests {
 		Liquid.write(tank, Liquid.read(bottle).orElseThrow(), 4);
 		var pod = assemble(helper, assembly, part("housing_xros"), battery, part("board_px_200"));
 		player.clickPod(pod, assemble(helper, assembly, tank, coil, part("mouthpiece")));
-		assertPuff(helper, player, pod, 50, 79);
+		helper.assertTrue(StackState.setPower(pod, 4), "could not set pod to power 2");
+		assertPuff(helper, player, pod, 65, 97);
 		var empty = resources(pod);
 		helper.assertTrue(empty.equals(new Resources(0, 3, 0, 3)), "last normal puff must empty the battery and wear out the coil");
 		assertBlockedPuff(helper, player, pod);
@@ -123,10 +124,12 @@ public final class SurvivalLoopTests {
 			.thenExecute(() -> {
 				var chargedPod = inv.removeItemNoUpdate(0);
 				helper.assertTrue(resources(chargedPod).equals(new Resources(96, 3, 0, 3)), "charging changed more than the battery");
-				for (int burnt = 1; burnt <= 3; burnt++) {
-					assertPuff(helper, player, chargedPod, 25, 40);
-					helper.assertTrue(resources(chargedPod).equals(new Resources(96 - burnt / 2, 3 - (25 + burnt * 50) / 75, 0, 3 - burnt)),
-						"wrong resources after burnt puff " + burnt);
+				var afterBurntPuffs = new Resources[] {
+					new Resources(96, 3, 0, 2), new Resources(96, 2, 0, 1), new Resources(95, 2, 0, 0)
+				};
+				for (var expected : afterBurntPuffs) {
+					assertPuff(helper, player, chargedPod, 35, 49);
+					helper.assertTrue(resources(chargedPod).equals(expected), "wrong resources after burnt puff; expected " + expected);
 				}
 				player.clickPod(chargedPod, bottle);
 				helper.assertTrue(resources(chargedPod).liquid() == 64, "spent coil test requires a refilled tank");
