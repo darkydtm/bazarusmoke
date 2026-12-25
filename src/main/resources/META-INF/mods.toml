@@ -6,6 +6,7 @@ license = "GPL-3.0-only"
 modId = "bazarusmoke"
 version = "${mod_version}"
 displayName = "Bazarusmoke"
+logoFile = "mod-avatar.png"
 
 [[dependencies.bazarusmoke]]
 modId = "forge"
