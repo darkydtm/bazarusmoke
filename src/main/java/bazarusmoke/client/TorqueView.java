@@ -30,12 +30,10 @@ public final class TorqueView {
 	private static final TorqueMotion MOTION = new TorqueMotion();
 	private static final BlendMode HUD_BLEND = new BlendMode(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL14.GL_FUNC_ADD);
 	private static final ResourceLocation BLUR = new ResourceLocation("bazarusmoke", "shaders/post/torque_blur.json");
-	private static final boolean DEBUG = Boolean.getBoolean("bazarusmoke.torqueDebug");
 	private static final Set<String> LOGGED_BLOCKS = new HashSet<>();
 	private static PostChain blur;
 	private static RenderTarget blurSource;
 	private static boolean blurUnavailable;
-	private static boolean loggedBlackSamples;
 	private static int blurWidth;
 	private static int blurHeight;
 	private static float yaw;
@@ -110,8 +108,6 @@ public final class TorqueView {
 		boolean cull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
 		int depthFunc = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
 		try {
-			String before = DEBUG ? TorqueRenderGuard.state() : null;
-			int sourceSamples = DEBUG ? TorqueRenderGuard.nonBlackSamples(main.frameBufferId, main.width, main.height) : -1;
 			if (blurSource != main) {
 				reloadBlur();
 				blur = new PostChain(client.getTextureManager(), client.getResourceManager(), main, BLUR);
@@ -133,14 +129,6 @@ public final class TorqueView {
 				HUD_BLEND.apply();
 			}
 			RenderTarget output = blur.getTempTarget("output");
-			if (sourceSamples > 0 && TorqueRenderGuard.nonBlackSamples(output.frameBufferId, output.width, output.height) == 0) {
-				if (!loggedBlackSamples) {
-					loggedBlackSamples = true;
-					LogUtils.getLogger().warn("Skipping torque blur: {} of 9 source RGB samples nonblack, all 9 output samples black; before: {}; after: {}",
-						sourceSamples, before, TorqueRenderGuard.state());
-				}
-				return;
-			}
 			GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, output.frameBufferId);
 			GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, main.frameBufferId);
 			GlStateManager._glBlitFrameBuffer(0, 0, output.width, output.height, 0, 0, main.width, main.height,

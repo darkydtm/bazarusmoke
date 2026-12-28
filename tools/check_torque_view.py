@@ -20,6 +20,8 @@ def main():
 	]:
 		raise SystemExit("torque blur must leave the visible main target untouched")
 	view = VIEW.read_text()
+	if "torqueDebug" in view or "nonBlackSamples" in view:
+		raise SystemExit("torque blur must not require diagnostic flags or pixel readbacks")
 	for marker in ("GL_READ_FRAMEBUFFER", "glBlitFrameBuffer", "main.frameBufferId"):
 		if marker not in view:
 			raise SystemExit(f"torque view is missing safe framebuffer copy: {marker}")
@@ -28,7 +30,7 @@ def main():
 		"new PostChain(",
 		"TorqueRenderGuard.prepareSampler()",
 		"blur.process(",
-		"TorqueRenderGuard.nonBlackSamples(output.frameBufferId",
+		"HUD_BLEND.apply()",
 		"glBlitFrameBuffer(",
 	)
 	positions = [view.find(step) for step in ordered_steps]

@@ -1,7 +1,6 @@
 package bazarusmoke.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import java.nio.ByteBuffer;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
@@ -25,9 +24,8 @@ public final class TorqueRenderGuardCheck {
 			RenderSystem.initGameThread(false);
 			blockReasons();
 			samplerBinding();
-			samples();
 			check(GL11.glGetError() == GL11.GL_NO_ERROR, "unexpected OpenGL error");
-			System.out.println("TorqueRenderGuardCheck: 3 checks passed on " + GL11.glGetString(GL11.GL_RENDERER));
+			System.out.println("TorqueRenderGuardCheck: 2 checks passed on " + GL11.glGetString(GL11.GL_RENDERER));
 		} finally {
 			if (window != 0) {
 				GLFW.glfwDestroyWindow(window);
@@ -78,29 +76,6 @@ public final class TorqueRenderGuardCheck {
 		RenderSystem.bindTexture(0);
 		RenderSystem.activeTexture(GL13.GL_TEXTURE0);
 		GL11.glDeleteTextures(texture);
-	}
-
-	private static void samples() {
-		int framebuffer = GL30.glGenFramebuffers();
-		int texture = GL11.glGenTextures();
-		RenderSystem.bindTexture(texture);
-		GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA8, 32, 32, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, (ByteBuffer) null);
-		GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, framebuffer);
-		GL30.glFramebufferTexture2D(GL30.GL_DRAW_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D, texture, 0);
-		GL11.glClearColor(0.25F, 0.5F, 0.75F, 1);
-		GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
-		check(TorqueRenderGuard.nonBlackSamples(framebuffer, 32, 32) == 9, "nonblack samples must be counted");
-		GL11.glClearColor(0, 0, 0, 1);
-		GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
-		check(TorqueRenderGuard.nonBlackSamples(framebuffer, 32, 32) == 0, "black RGB must ignore alpha");
-		check(GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING) == 0, "sampling must restore the read framebuffer");
-		check(GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING) == framebuffer, "sampling must preserve the draw framebuffer");
-		GL11.glPixelStorei(GL11.GL_PACK_SKIP_PIXELS, 1);
-		check(TorqueRenderGuard.nonBlackSamples(framebuffer, 32, 32) == -1, "unsupported pixel packing must not be sampled");
-		GL11.glPixelStorei(GL11.GL_PACK_SKIP_PIXELS, 0);
-		RenderSystem.bindTexture(0);
-		GL11.glDeleteTextures(texture);
-		GL30.glDeleteFramebuffers(framebuffer);
 	}
 
 	private static void check(boolean condition, String reason) {
