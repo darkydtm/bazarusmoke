@@ -2,9 +2,12 @@ package bazarusmoke.client;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.shaders.BlendMode;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.PostChain;
@@ -19,12 +22,15 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GL30;
 
 @Mod.EventBusSubscriber(modid = "bazarusmoke", value = Dist.CLIENT)
 public final class TorqueView {
 	private static final TorqueMotion MOTION = new TorqueMotion();
+	private static final BlendMode HUD_BLEND = new BlendMode(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL14.GL_FUNC_ADD);
 	private static final ResourceLocation BLUR = new ResourceLocation("bazarusmoke", "shaders/post/torque_blur.json");
+	private static final Set<String> LOGGED_BLOCKS = new HashSet<>();
 	private static PostChain blur;
 	private static RenderTarget blurSource;
 	private static boolean blurUnavailable;
@@ -90,6 +96,13 @@ public final class TorqueView {
 		if (drawFramebuffer != main.frameBufferId || main.width != main.viewWidth || main.height != main.viewHeight) {
 			return;
 		}
+		String blockReason = TorqueRenderGuard.blockReason();
+		if (blockReason != null) {
+			if (LOGGED_BLOCKS.add(blockReason)) {
+				LogUtils.getLogger().warn("Skipping torque blur: {}", blockReason);
+			}
+			return;
+		}
 		boolean blend = GL11.glIsEnabled(GL11.GL_BLEND);
 		boolean depth = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
 		boolean cull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
@@ -108,7 +121,13 @@ public final class TorqueView {
 			RenderSystem.disableBlend();
 			RenderSystem.disableDepthTest();
 			RenderSystem.disableCull();
-			blur.process(event.getPartialTick());
+			TorqueRenderGuard.prepareSampler();
+			try {
+				blur.process(event.getPartialTick());
+			} finally {
+				// prime the shader blend cache before the vignette sets its own factors
+				HUD_BLEND.apply();
+			}
 			RenderTarget output = blur.getTempTarget("output");
 			GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, output.frameBufferId);
 			GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, main.frameBufferId);
