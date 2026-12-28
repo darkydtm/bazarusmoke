@@ -2,6 +2,7 @@ package bazarusmoke.client;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.shaders.BlendMode;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
@@ -21,11 +22,13 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GL30;
 
 @Mod.EventBusSubscriber(modid = "bazarusmoke", value = Dist.CLIENT)
 public final class TorqueView {
 	private static final TorqueMotion MOTION = new TorqueMotion();
+	private static final BlendMode HUD_BLEND = new BlendMode(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL14.GL_FUNC_ADD);
 	private static final ResourceLocation BLUR = new ResourceLocation("bazarusmoke", "shaders/post/torque_blur.json");
 	private static final boolean DEBUG = Boolean.getBoolean("bazarusmoke.torqueDebug");
 	private static final Set<String> LOGGED_BLOCKS = new HashSet<>();
@@ -123,7 +126,12 @@ public final class TorqueView {
 			RenderSystem.disableDepthTest();
 			RenderSystem.disableCull();
 			TorqueRenderGuard.prepareSampler();
-			blur.process(event.getPartialTick());
+			try {
+				blur.process(event.getPartialTick());
+			} finally {
+				// prime the shader blend cache before the vignette sets its own factors
+				HUD_BLEND.apply();
+			}
 			RenderTarget output = blur.getTempTarget("output");
 			if (sourceSamples > 0 && TorqueRenderGuard.nonBlackSamples(output.frameBufferId, output.width, output.height) == 0) {
 				if (!loggedBlackSamples) {
